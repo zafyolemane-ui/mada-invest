@@ -1,15 +1,22 @@
-
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1b31"><title>MADA INVEST — V7</title>
+<meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — plateforme digitale"><title>MADA INVEST — Plateforme</title>
 <style>
 :root{--navy:#0b1b31;--teal:#39c99b;--blue:#315be8;--bg:#f3f6fb;--ink:#17263b;--muted:#77869a;--line:#e7edf4}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#09172a,#173c58)}
-.auth-card{width:min(100%,440px);background:#fff;border-radius:22px;padding:25px;box-shadow:0 20px 60px #0003}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px 16px;background:radial-gradient(circle at 15% 10%,#4dd6b0 0,transparent 32%),radial-gradient(circle at 90% 90%,#4b78e8 0,transparent 34%),linear-gradient(145deg,#07172c,#123b56 58%,#0a263d)}
+.auth-card{width:min(100%,460px);background:rgba(255,255,255,.97);border:1px solid #ffffff80;border-radius:26px;padding:25px;box-shadow:0 24px 70px #00142655;backdrop-filter:blur(12px)}
+.entry-hero{margin:-25px -25px 22px;padding:25px 24px 22px;border-radius:26px 26px 20px 20px;background:linear-gradient(125deg,#0c2942,#126b70 62%,#269b86);color:white;position:relative;overflow:hidden}
+.entry-hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff30;border-radius:50%;right:-55px;top:-70px;box-shadow:0 0 0 22px #ffffff0d,0 0 0 44px #ffffff08}
+.entry-brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:900;letter-spacing:.5px;position:relative;z-index:1}
+.entry-brand .logo{width:48px;height:48px;background:linear-gradient(135deg,#b8ffe5,#57d6c0);color:#07344a;border:1px solid #ffffff55}
+.entry-kicker{display:inline-block;margin-top:18px;padding:6px 10px;border-radius:20px;background:#ffffff20;color:#d7fff2;font-size:10px;font-weight:900;letter-spacing:1.4px}
+.entry-hero h1{font-size:25px;line-height:1.15;margin:10px 0 7px;max-width:310px;position:relative;z-index:1}
+.entry-hero p{font-size:12px;line-height:1.6;color:#d9f2ee;margin:0;max-width:340px;position:relative;z-index:1}
+.entry-mark{display:flex;gap:7px;margin-top:17px;position:relative;z-index:1}.entry-mark i{display:block;width:25px;height:4px;border-radius:9px;background:#76e5c5}.entry-mark i:nth-child(2){width:14px;background:#e9d28a}.entry-mark i:nth-child(3){width:8px;background:#8eb9ff}
 .brand,.head-brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:900;color:#0b1b31;margin-bottom:22px}
 .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#54dfb6,#2396c5);display:grid;place-items:center;font-size:24px;color:#08233b}
 .auth-card h1{font-size:22px;margin:0 0 8px}.sub,.muted{color:var(--muted);font-size:12px;line-height:1.5}
@@ -40,6 +47,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 .metric:nth-child(2){background:#eafaf4}.metric:nth-child(3){background:#edf2ff}
 .metric small{font-size:9px;color:#8794a5;display:block;margin-bottom:5px}.metric b{font-size:11px}
 .notice{background:#fff7df;border:1px solid #f0d98a;color:#815b12;padding:11px;border-radius:11px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.payment-number{display:block;font-size:25px;line-height:1.2;font-weight:900;letter-spacing:1px;color:#075f4b;background:#e8fff5;border:1px solid #b7ead7;border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-variant-numeric:tabular-nums}.payment-label{font-size:11px;font-weight:800;color:#735314}.task-gain{font-size:11px;font-weight:800;color:#087b58;background:#e8faf2;border-radius:8px;padding:6px 8px;display:inline-block;margin-top:8px}.task-daily-gain{color:#087b58;font-weight:900}
 .list-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .status{font-size:10px;font-weight:bold;border-radius:18px;padding:6px 8px;background:#fff4d7;color:#946200}
 .status.ok{background:#def8ec;color:#117452}.status.no{background:#ffebed;color:#b73545}
@@ -74,7 +82,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 </head>
 <body>
 <section class="auth-wrap" id="authScreen"><div class="auth-card">
-<div class="brand"><span class="logo">M</span>MADA INVEST</div>
+<div class="entry-hero"><div class="entry-brand"><span class="logo">M</span><span>MADA INVEST</span></div><span class="entry-kicker">PLATEFORME DIGITALE</span><h1>Bienvenue sur MADA INVEST</h1><p>Votre espace personnel pour consulter votre compte, vos plans et vos activités en toute simplicité.</p><div class="entry-mark"><i></i><i></i><i></i></div></div>
 <div class="switch" id="authSwitch"><button id="tabReg" class="active" type="button">Inscription membre</button><button id="tabLogin" type="button">Connexion membre</button></div>
 <form id="regForm"><h1>Créer votre compte</h1><p class="sub">Inscrivez-vous pour accéder à votre espace membre.</p>
 <div class="field"><label>Nom complet</label><input id="rName" required></div>
@@ -97,12 +105,12 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
 <div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
-<section class="page" id="tasks"><div class="panel"><h3>Mes 10 tâches du jour</h3><p class="sub">10 tâches maximum par cycle. Le cycle suivant s’ouvre 24 heures après la fin des 10 tâches. Un plan VIP actif est nécessaire.</p><div class="plan-active-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>État du cycle :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">—</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées</p></div></section>
+<section class="page" id="tasks"><div class="panel"><h3>Mes 10 tâches du jour</h3><p class="sub">10 tâches maximum par cycle. Le cycle suivant s’ouvre 24 heures après la fin des 10 tâches. Un plan VIP actif est nécessaire. Les montants affichés sont des estimations calculées à partir du taux journalier du plan ; aucune somme n’est créditée automatiquement.</p><div class="plan-active-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>Gain journalier indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Valeur indicative par tâche :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>État du cycle :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">—</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées</p></div></section>
 <section class="page" id="plans"><div class="panel"><h3>Nos 8 plans VIP</h3>
 <div class="notice"><b>Information importante :</b> l’achat d’un plan ne garantit aucun bénéfice ni rendement. N’effectuez un paiement qu’après avoir vérifié les conditions, l’identité de l’exploitant et les autorisations applicables.</div>
 <div class="plan-list" id="planList"></div></div></section>
 <section class="page" id="deposit"><div class="panel"><h3>Demande de dépôt</h3>
-<div class="notice"><b>Dépôt minimum : 5 000 Ar</b><br>Orange Money : <b>0329334286</b> — Bénéficiaire : <b>Olemane</b><br>YAS : <b>0385850529</b> — Bénéficiaire : <b>Olemane</b><br><small>Vérifiez le numéro et le bénéficiaire avant tout transfert. Le dépôt n'est crédité qu'après vérification effective par l'administrateur.</small></div>
+<div class="notice"><b>Dépôt minimum : 5 000 Ar</b><div class="payment-label">ORANGE MONEY · Bénéficiaire : Olemane</div><span class="payment-number">0329334286</span><div class="payment-label">YAS · Bénéficiaire : Olemane</div><span class="payment-number">0385850529</span><small>Vérifiez le numéro et le bénéficiaire avant tout transfert. Le dépôt n'est crédité qu'après vérification effective par l'administrateur.</small></div>
 <form id="depForm"><div class="field"><label>Montant (Ar)</label><input id="dAmount" type="number" min="5000" required></div>
 <div class="field"><label>Moyen de paiement</label><select id="dMethod"><option>Orange Money</option><option>YAS</option><option>MVola</option><option>Airtel Money</option><option>Autre</option></select></div>
 <div class="field"><label>Référence de transaction</label><input id="dRef" required></div><div class="field"><label>Numéro expéditeur</label><input id="dSender" required></div><button class="btn primary full">Envoyer demande dépôt</button></form></div></section>
@@ -302,6 +310,12 @@ function fmtCountdown(ms){
 function renderDailyTasks(){
  const el=$("dailyTasks"); if(!el)return;
  const hasPlan=!!profileData.activePlan;
+ const activeCode=profileData.activePlan?.code;
+ const activePlan=plans.find(p=>p[0]===activeCode);
+ const dailyGain=activePlan?Number(String(activePlan[2]).replace(/\s/g,"")):0;
+ const perTaskGain=dailyGain/10;
+ $("taskDailyGain").textContent=activePlan?fmt(dailyGain):"—";
+ $("taskPerGain").textContent=activePlan?fmt(perTaskGain):"—";
  const cooldown=taskCooldownRemaining();
  const done=cooldown>0?(Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[]):(Array.isArray(profileData.dailyTasksDone)&&profileData.dailyTasksDone.length<10?profileData.dailyTasksDone:[]);
  $("taskPlanName").textContent=hasPlan?(profileData.activePlan.code||"Plan actif"):"Aucun plan actif";
@@ -309,7 +323,7 @@ function renderDailyTasks(){
  $("taskCountdown").textContent=cooldown>0?fmtCountdown(cooldown):hasPlan?"Ouvert maintenant":"Bloqué";
  el.innerHTML=DAILY_TASKS.map(t=>{
   const isDone=done.includes(t.id), locked=!hasPlan||cooldown>0||isDone;
-  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cooldown>0?"Réouverture après 24 heures":isDone?"Terminée":"Tâche disponible"}</small></div><span class="task-state ${isDone?"done":""}">${isDone?"Terminée":locked?"Bloquée":"À faire"}</span></div>${locked?"":`<div class="task-progress"><span></span></div><button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Démarrer · 5 s</button>`}</div>`;
+  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cooldown>0?"Réouverture après 24 heures":isDone?"Terminée":"Tâche disponible"}</small><span class="task-gain">Valeur indicative : ${activePlan?fmt(perTaskGain):"—"}</span></div><span class="task-state ${isDone?"done":""}">${isDone?"Terminée":locked?"Bloquée":"À faire"}</span></div>${locked?"":`<div class="task-progress"><span></span></div><button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Démarrer · 5 s</button>`}</div>`;
  }).join("");
  $("taskProgress").textContent=done.length+"/10 terminées dans ce cycle";
  if(taskCountdownTimer)clearInterval(taskCountdownTimer);
