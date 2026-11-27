@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1b31"><title>MADA INVEST — V6</title>
+<meta name="theme-color" content="#0b1b31"><title>MADA INVEST — V7</title>
 <style>
 :root{--navy:#0b1b31;--teal:#39c99b;--blue:#315be8;--bg:#f3f6fb;--ink:#17263b;--muted:#77869a;--line:#e7edf4}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -63,6 +63,12 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 .nav-inner{overflow-x:auto}
 .nav button{min-width:58px}
 @media(min-width:700px){.plan-list{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr)}}
+
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.team-stat{background:#f3f7fb;border-radius:12px;padding:12px;text-align:center}.team-stat b{display:block;font-size:20px;color:#0b6b52}.team-stat small{font-size:10px;color:#66768a}
+.countdown{font-size:19px;font-weight:900;color:#0b6b52;margin-top:6px;font-variant-numeric:tabular-nums}
+.locked{opacity:.68}.plan-active-box{background:#eafaf4;border:1px solid #bdebd9;border-radius:13px;padding:13px;margin:12px 0}
+@media(max-width:390px){.nav button{font-size:9px}.nav button span{font-size:18px}.team-grid{gap:5px}.team-stat{padding:9px 4px}}
 </style>
 </head>
 <body>
@@ -74,7 +80,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 <div class="field"><label>Téléphone</label><input id="rPhone" required placeholder="03XXXXXXXX"></div>
 <div class="field"><label>E-mail</label><input id="rEmail" type="email" required></div>
 <div class="field"><label>Mot de passe</label><input id="rPass" type="password" minlength="6" required></div>
-<div class="field"><label>Code d'invitation</label><input id="rCode" required></div>
+<div class="notice">Inscription par lien personnel. Aucun code d’invitation n’est nécessaire.</div>
 <div class="error" id="rErr"></div><button class="btn primary full" id="regBtn">Créer mon compte</button></form>
 <form id="loginForm" class="hidden"><h1 id="loginTitle">Connexion membre</h1>
 <div class="field"><label>E-mail</label><input id="lEmail" type="email" required></div>
@@ -89,27 +95,27 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 <div class="stats"><div class="stat" data-go="wallet"><small>Solde disponible</small><strong id="myBalance">0 Ar</strong><small id="balanceHint">Choisissez un plan pour débloquer le retrait</small></div><div class="stat" data-go="plans"><small>Plan actif</small><strong id="myActivePlan">Aucun</strong><small>Toucher pour voir les plans</small></div><div class="stat" data-go="history"><small>Demandes en attente</small><strong id="myPending">0</strong><small>Toucher pour consulter</small></div><div class="stat" data-go="history"><small>Compte</small><strong>Actif</strong><small>Historique du compte</small></div></div>
 
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
-<div class="panel"><h3>Mon lien d’invitation</h3><p class="sub">Partagez votre lien personnel.</p><div class="ref-box"><b>Mon code :</b> <span id="myInviteCode">—</span><div class="ref-link" id="myInviteLink">—</div>
-<div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier le lien</button><button class="btn light small" onclick="copyInviteCode()">Copier le code</button></div></div></div></section>
-<section class="page" id="tasks"><div class="panel"><h3>Mes 10 tâches du jour</h3><p class="sub">Chaque tâche présente une animation de 5 secondes. La progression est sauvegardée dans votre compte. Les gains affichés sont indicatifs et ne sont pas crédités automatiquement.</p><div class="ref-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>Gain journalier indicatif :</b> <span id="taskDailyGain">—</span><br><b>Gain indicatif par tâche :</b> <span id="taskUnitGain">—</span></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées aujourd’hui</p></div></section>
+<div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
+<section class="page" id="tasks"><div class="panel"><h3>Mes 10 tâches du jour</h3><p class="sub">10 tâches maximum par cycle. Le cycle suivant s’ouvre 24 heures après la fin des 10 tâches. Un plan VIP actif est nécessaire.</p><div class="plan-active-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>État du cycle :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">—</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées</p></div></section>
 <section class="page" id="plans"><div class="panel"><h3>Nos 8 plans VIP</h3>
-<div class="notice"><b>Attention :</b> les rendements affichés ne sont pas garantis. Un rendement annoncé de 8 % par jour est extrêmement élevé et comporte un risque majeur. Vérifiez les autorisations et la capacité réelle de paiement avant tout investissement. Le choix d'un plan ne déclenche aucun paiement automatique.</div>
+<div class="notice"><b>Information importante :</b> l’achat d’un plan ne garantit aucun bénéfice ni rendement. N’effectuez un paiement qu’après avoir vérifié les conditions, l’identité de l’exploitant et les autorisations applicables.</div>
 <div class="plan-list" id="planList"></div></div></section>
 <section class="page" id="deposit"><div class="panel"><h3>Demande de dépôt</h3>
-<div class="notice"><b>Dépôt minimum : 5 000 Ar</b><br>Envoyez votre paiement au numéro ci-dessous, puis saisissez la référence exacte. Vérifiez le numéro et le bénéficiaire avant tout transfert.<div style="font-size:22px;font-weight:900;margin:12px 0;color:#0b6b52">0329334286</div><button type="button" class="btn light small" onclick="copyDepositNumber()">Copier le numéro</button><br><small>Le dépôt n'est crédité qu'après vérification effective par l'administrateur.</small></div>
+<div class="notice"><b>Dépôt minimum : 5 000 Ar</b><br>Orange Money : <b>0329334286</b> — Bénéficiaire : <b>Olemane</b><br>YAS : <b>0385850529</b> — Bénéficiaire : <b>Olemane</b><br><small>Vérifiez le numéro et le bénéficiaire avant tout transfert. Le dépôt n'est crédité qu'après vérification effective par l'administrateur.</small></div>
 <form id="depForm"><div class="field"><label>Montant (Ar)</label><input id="dAmount" type="number" min="5000" required></div>
-<div class="field"><label>Moyen de paiement</label><select id="dMethod"><option>Orange Money</option><option>MVola</option><option>Airtel Money</option><option>Autre</option></select></div>
+<div class="field"><label>Moyen de paiement</label><select id="dMethod"><option>Orange Money</option><option>YAS</option><option>MVola</option><option>Airtel Money</option><option>Autre</option></select></div>
 <div class="field"><label>Référence de transaction</label><input id="dRef" required></div><div class="field"><label>Numéro expéditeur</label><input id="dSender" required></div><button class="btn primary full">Envoyer demande dépôt</button></form></div></section>
-<section class="page" id="withdraw"><div class="panel"><h3>Demande de retrait</h3><div class="notice">Le retrait est disponible uniquement après activation d'un plan VIP. Le montant demandé doit être inférieur ou égal au solde disponible. Limites : minimum <b>10 000 Ar</b>, maximum <b>230 000 Ar</b>. La demande reste en attente jusqu'au traitement par l'administrateur.</div><div class="ref-box" style="margin-bottom:12px">Solde actuel : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Plan VIP requis</b></div>
-<form id="wForm"><div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="230000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
+<section class="page" id="withdraw"><div class="panel"><h3>Demande de retrait</h3><div class="notice">Le retrait est disponible uniquement après activation d'un plan VIP. Le montant demandé doit être inférieur ou égal au solde disponible. Limites : minimum <b>10 000 Ar</b>, maximum <b>200 000 Ar</b>. Les demandes sont ouvertes du lundi au vendredi, de 09 h à 21 h (heure de Madagascar). En dehors de ces horaires, la demande ne peut pas être envoyée. Elle reste ensuite en attente jusqu'au traitement par l'administrateur.</div><div class="ref-box" style="margin-bottom:12px">Solde actuel : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Plan VIP requis</b></div>
+<form id="wForm"><div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="200000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
 <div class="field"><label>Portefeuille</label><select id="wMethod"><option>Orange Money</option><option>MVola</option><option>Airtel Money</option></select></div>
 <div class="field"><label>Numéro de réception</label><input id="wNumber" required></div><div class="field"><label>Nom du bénéficiaire</label><input id="wName" required></div><button class="btn primary full">Envoyer demande retrait</button></form></div></section>
-<section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Gains">Gains et bonus</button></div><div id="myHistory"></div></div></section>
+<section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
+<section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Bonus indicatifs demandés :</b><br>Niveau 1 : 10 % · Niveau 2 : 2 % · Niveau 3 : 1 %.<br>Ces taux ne sont pas des promesses de gains. Aucun bonus n’est crédité automatiquement. Tout bonus éventuel doit provenir d’une activité réelle, vérifiable et conforme à la loi, et non du simple recrutement ou achat d’un plan.</div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
 <div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
 <div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde du membre une seule fois.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciens dépôts déjà validés</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
 </main>
-<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
+<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
 <div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
 
 <script type="module">
@@ -126,21 +132,20 @@ const firebaseConfig = {
   appId: "1:290910120985:web:2bdb23f65bf8366ef04e88",
   measurementId: "G-XHF2VFQXTZ"
 };
-const ADMIN_UID = "KHBhboQTcdYrXBlpy51HbkPC7xp2";
+const ADMIN_UID = "OnaWeWwrwbhW7JoE2DIrwE9M8c73";
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
-const MASTER_INVITE = "MADA2026";
-const DEPOSIT_NUMBER = "0329334286";
+const DEPOSIT_NUMBERS = {"Orange Money":"0329334286","YAS":"0385850529"};
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
-let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all";
+let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all", taskCountdownTimer = null;
 
 const plans = [
 ["V1","5 000","400","133"],["V2","30 000","2 400","800"],["V3","60 000","4 800","1 600"],["V4","120 000","9 600","3 200"],
 ["V5","250 000","20 000","6 666"],["V6","450 000","36 000","12 000"],["V7","800 000","64 000","21 333"],["V8","1 000 000","80 000","26 666"]
 ];
-$("planList").innerHTML = plans.map(p => `<article class="plan vip"><div class="plan-top"><div class="plan-code">${p[0]}</div><div class="plan-title"><b>Plan ${p[0]}</b><small>${p[1]} Ar</small></div><span class="tag vip">VIP</span></div><div class="metrics"><div class="metric"><small>PRIX</small><b>${p[1]} Ar</b></div><div class="metric"><small>GAIN/JOUR ANNONCÉ</small><b>${p[2]} Ar</b></div><div class="metric"><small>TÂCHES/JOUR</small><b>10</b></div></div><div class="meta">Gain indicatif par tâche : <b>${Math.round(Number(p[2].replace(/\s/g,""))/10).toLocaleString("fr-FR")} Ar</b><br>Durée : <b>60 jours</b></div><button class="btn light plan-buy" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir ce plan</button></article>`).join("");
+$("planList").innerHTML = plans.map(p => `<article class="plan vip"><div class="plan-top"><div class="plan-code">${p[0]}</div><div class="plan-title"><b>Plan ${p[0]}</b><small>${p[1]} Ar</small></div><span class="tag vip">VIP</span></div><div class="metrics"><div class="metric"><small>PRIX</small><b>${p[1]} Ar</b></div><div class="metric"><small>TÂCHES / CYCLE</small><b>10</b></div><div class="metric"><small>DURÉE AFFICHÉE</small><b>60 jours</b></div></div><div class="meta">Aucun rendement ni bénéfice n’est garanti. Vérifiez les conditions et les autorisations avant tout paiement.</div><button class="btn light plan-buy" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir ce plan</button></article>`).join("");
 
 function showError(id, message){ const el=$(id); el.textContent=message; el.style.display="block"; }
 // L’espace Admin n’affiche jamais le formulaire d’inscription.
@@ -163,7 +168,8 @@ const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
 const statusClass = s => s==="Validé"?"ok":s==="Refusé"?"no":"";
 function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
-document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
+window.go=go;
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{go(b.dataset.page);if(b.dataset.page==="team")renderTeam();});
 document.addEventListener("click",e=>{
  const b=e.target.closest("button[data-history-filter]");if(!b)return;
  myHistoryFilter=b.dataset.historyFilter;
@@ -188,24 +194,24 @@ function enter(user){
   $("memberNav").classList.toggle("hidden",isAdmin);$("adminNav").classList.toggle("hidden",!isAdmin);
   go(isAdmin?"admin":"home"); startDataListeners();
 }
-async function createInviteCode(){
-  for(let i=0;i<8;i++){
-    const code="MI"+Math.random().toString(36).slice(2,8).toUpperCase();
-    const ref=doc(db,"inviteCodes",code), snap=await getDoc(ref);
-    if(!snap.exists()) return code;
-  }
-  throw new Error("Impossible de générer un code invitation. Réessayez.");
+async function resolveReferrer(refValue){
+ if(!refValue)return null;
+ // Nouveaux liens utilisent directement l’UID; anciens liens-code restent acceptés pour compatibilité.
+ const direct=await getDoc(doc(db,"users",refValue));
+ if(direct.exists())return refValue;
+ const old=await getDoc(doc(db,"inviteCodes",refValue.toUpperCase()));
+ if(old.exists()&&old.data().ownerUid)return old.data().ownerUid;
+ throw new Error("Lien d’invitation invalide ou expiré.");
 }
 $("regForm").onsubmit=async e=>{
  e.preventDefault();clearError("rErr");$("regBtn").disabled=true;
  try{
-  const name=$("rName").value.trim(),phone=$("rPhone").value.trim(),email=$("rEmail").value.trim().toLowerCase(),password=$("rPass").value,code=$("rCode").value.trim().toUpperCase();
-  if(code!==MASTER_INVITE){const inv=await getDoc(doc(db,"inviteCodes",code));if(!inv.exists())throw new Error("Code invitation incorrect.");}
+  const name=$("rName").value.trim(),phone=$("rPhone").value.trim(),email=$("rEmail").value.trim().toLowerCase(),password=$("rPass").value;
+  const refValue=new URLSearchParams(location.search).get("ref");
+  const referredByUid=await resolveReferrer(refValue);
   const cred=await createUserWithEmailAndPassword(auth,email,password);
   await updateProfile(cred.user,{displayName:name});
-  const inviteCode=await createInviteCode();
-  await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,name,phone,email,inviteCode,referredBy:code,role:"member",createdAt:serverTimestamp()});
-  await setDoc(doc(db,"inviteCodes",inviteCode),{ownerUid:cred.user.uid,createdAt:serverTimestamp()});
+  await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,name,phone,email,role:"member",...(referredByUid?{referredByUid}:{}),createdAt:serverTimestamp()});
  }catch(err){showError("rErr",friendlyError(err));}
  finally{$("regBtn").disabled=false;}
 };
@@ -229,7 +235,7 @@ onAuthStateChanged(auth,user=>{
 });
 function startDataListeners(){
  stopListeners();
- stopProfile=onSnapshot(doc(db,"users",currentUser.uid),snap=>{profileData=snap.exists()?snap.data():{};renderHome();},err=>console.warn("Profil: ",friendlyError(err)));
+ stopProfile=onSnapshot(doc(db,"users",currentUser.uid),snap=>{profileData=snap.exists()?snap.data():{};renderHome();renderTeam();},err=>console.warn("Profil: ",friendlyError(err)));
  const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
  stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
  if(isAdmin){
@@ -238,11 +244,9 @@ function startDataListeners(){
  }
 }
 function personalInvite(){
- getDoc(doc(db,"users",currentUser.uid)).then(s=>{
-  const code=s.exists()?s.data().inviteCode:"";
-  $("myInviteCode").textContent=code||"—";
-  $("myInviteLink").textContent=code?location.origin+location.pathname+"?ref="+encodeURIComponent(code):"—";
- }).catch(()=>{});
+ if(!currentUser)return;
+ const link=location.origin+location.pathname+"?ref="+encodeURIComponent(currentUser.uid);
+ $("myInviteLink").textContent=link;
 }
 function renderHome(){
  renderDailyTasks();
@@ -252,7 +256,8 @@ function renderHome(){
  $("balanceHint").textContent=active?"Retrait possible selon les limites":"Solde bloqué jusqu'au choix d'un plan";
  $("withdrawBalance").textContent=fmt(balance);
  $("withdrawEligibility").textContent=active?"Plan actif — retrait autorisé":"Choisissez d'abord un plan VIP";
- $("wAmount").max=Math.min(230000,balance);
+ $("wAmount").max=Math.min(200000,balance);
+ $("myActivePlan").textContent=active?(active.code||"Actif"):"Aucun";
 }
 function renderMine(){
  $("myPending").textContent=myRequests.filter(r=>(r.status||"En attente")==="En attente").length;
@@ -271,46 +276,78 @@ const DAILY_TASKS = [
  {id:"task06",icon:"📤",label:"Lire les conditions de retrait"},
  {id:"task07",icon:"🧾",label:"Vérifier mes demandes en attente"},
  {id:"task08",icon:"📚",label:"Consulter mon historique"},
- {id:"task09",icon:"👥",label:"Vérifier mon code d’invitation"},
+ {id:"task09",icon:"👥",label:"Vérifier mon lien personnel"},
  {id:"task10",icon:"🔔",label:"Vérifier les informations du compte"}
 ];
-function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function planDailyGain(){
- const active=profileData.activePlan;
- if(!active)return 0;
- const p=plans.find(x=>x[0]===active.code);
- return p?Number(String(p[2]).replace(/\\s/g,"")):0;
+const TASK_CYCLE_MS=24*60*60*1000;
+function completedAtMs(){
+ const v=profileData.dailyTasksCompletedAt;
+ if(v&&typeof v.toMillis==="function")return v.toMillis();
+ if(typeof v==="number")return v;
+ if(typeof v==="string")return Date.parse(v)||0;
+ return 0;
+}
+function taskCooldownRemaining(){
+ const done=Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[];
+ if(done.length<10)return 0;
+ const at=completedAtMs();
+ if(!at)return 0;
+ return Math.max(0,at+TASK_CYCLE_MS-Date.now());
+}
+function fmtCountdown(ms){
+ const total=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;
+ return [h,m,sec].map(n=>String(n).padStart(2,"0")).join(":");
 }
 function renderDailyTasks(){
- const done=(profileData.dailyTasksDate===todayKey()&&Array.isArray(profileData.dailyTasksDone))?profileData.dailyTasksDone:[];
  const el=$("dailyTasks"); if(!el)return;
- const daily=planDailyGain(), perTask=daily/DAILY_TASKS.length;
- $("taskPlanName").textContent=profileData.activePlan?.code||"Aucun plan actif";
- $("taskDailyGain").textContent=daily?fmt(daily):"Aucun gain indicatif";
- $("taskUnitGain").textContent=daily?fmt(perTask):"—";
+ const hasPlan=!!profileData.activePlan;
+ const cooldown=taskCooldownRemaining();
+ const done=cooldown>0?(Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[]):(Array.isArray(profileData.dailyTasksDone)&&profileData.dailyTasksDone.length<10?profileData.dailyTasksDone:[]);
+ $("taskPlanName").textContent=hasPlan?(profileData.activePlan.code||"Plan actif"):"Aucun plan actif";
+ $("taskCycleState").textContent=!hasPlan?"Plan VIP actif requis":cooldown>0?"Cycle terminé — prochaine ouverture dans":"Tâches disponibles";
+ $("taskCountdown").textContent=cooldown>0?fmtCountdown(cooldown):hasPlan?"Ouvert maintenant":"Bloqué";
  el.innerHTML=DAILY_TASKS.map(t=>{
-  const isDone=done.includes(t.id);
-  return `<div class="task-card ${isDone?"completed":""}" id="card-${t.id}">
-   <div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${daily?"Gain indicatif : "+fmt(perTask):"Aucun plan actif"}</small></div>
-   <span class="task-state ${isDone?"done":""}">${isDone?"Validée · Terminée":"À faire"}</span></div>
-   ${isDone?"":`<div class="task-progress"><span></span></div><button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Démarrer · 5 s</button>`}
-  </div>`;
+  const isDone=done.includes(t.id), locked=!hasPlan||cooldown>0||isDone;
+  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cooldown>0?"Réouverture après 24 heures":isDone?"Terminée":"Tâche disponible"}</small></div><span class="task-state ${isDone?"done":""}">${isDone?"Terminée":locked?"Bloquée":"À faire"}</span></div>${locked?"":`<div class="task-progress"><span></span></div><button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Démarrer · 5 s</button>`}</div>`;
  }).join("");
- $("taskProgress").textContent=done.length+"/10 terminées aujourd’hui";
+ $("taskProgress").textContent=done.length+"/10 terminées dans ce cycle";
+ if(taskCountdownTimer)clearInterval(taskCountdownTimer);
+ if(cooldown>0)taskCountdownTimer=setInterval(()=>{
+  const left=taskCooldownRemaining();
+  $("taskCountdown").textContent=left>0?fmtCountdown(left):"Ouvert maintenant";
+  if(left<=0){clearInterval(taskCountdownTimer);taskCountdownTimer=null;profileData.dailyTasksDone=[];profileData.dailyTasksCompletedAt=null;renderDailyTasks();}
+ },1000);
 }
 document.addEventListener("click",async e=>{
  const b=e.target.closest("button[data-task]");if(!b)return;
  if(!currentUser||isAdmin)return;
- const id=b.dataset.task, done=(profileData.dailyTasksDate===todayKey()&&Array.isArray(profileData.dailyTasksDone))?[...profileData.dailyTasksDone]:[];
+ if(!profileData.activePlan){alert("Un plan VIP actif est nécessaire pour effectuer les tâches.");return;}
+ if(taskCooldownRemaining()>0){alert("Les tâches seront à nouveau disponibles après 24 heures.");return;}
+ const id=b.dataset.task, prior=Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[];
+ const done=(taskCooldownRemaining()===0&&prior.length>=10)?[]:[...prior];
  if(!DAILY_TASKS.some(t=>t.id===id)||done.includes(id)||b.disabled)return;
- const card=b.closest(".task-card"); b.disabled=true; card.classList.add("running"); b.textContent="Animation en cours…";
+ const card=b.closest(".task-card");b.disabled=true;card.classList.add("running");b.textContent="Animation en cours…";
  await new Promise(resolve=>setTimeout(resolve,5000));
  try{
   done.push(id);
-  await updateDoc(doc(db,"users",currentUser.uid),{dailyTasksDate:todayKey(),dailyTasksDone:done});
-  profileData.dailyTasksDate=todayKey();profileData.dailyTasksDone=done;renderDailyTasks();
+  const updates={dailyTasksDone:done};
+  if(done.length===10)updates.dailyTasksCompletedAt=serverTimestamp();
+  await updateDoc(doc(db,"users",currentUser.uid),updates);
+  profileData.dailyTasksDone=done;
+  if(done.length===10)profileData.dailyTasksCompletedAt={toMillis:()=>Date.now()};
+  renderDailyTasks();
  }catch(err){alert("Tsy voatahiry ilay tâche: "+friendlyError(err));b.disabled=false;card.classList.remove("running");b.textContent="Avereno · 5 s";}
 });
+async function renderTeam(){
+ if(!currentUser||isAdmin)return;
+ try{
+  const getLevel=async uid=>{const qy=query(collection(db,"users"),where("referredByUid","==",uid));const sn=await getDocs(qy);return sn.docs.map(d=>({id:d.id,...d.data()}));};
+  const l1=await getLevel(currentUser.uid),l2a=await Promise.all(l1.map(x=>getLevel(x.id))),l2=l2a.flat(),l3a=await Promise.all(l2.map(x=>getLevel(x.id))),l3=l3a.flat();
+  $("teamL1").textContent=l1.length;$("teamL2").textContent=l2.length;$("teamL3").textContent=l3.length;
+  const all=[...l1.map(x=>({...x,level:1})),...l2.map(x=>({...x,level:2})),...l3.map(x=>({...x,level:3}))];
+  $("teamMembers").innerHTML=all.length?all.map(m=>`<div class="list-item"><div class="item-top"><b>${esc(m.name||"Membre")}</b><span class="status">Niveau ${m.level}</span></div><div class="meta">Inscription : ${m.createdAt?.toDate?m.createdAt.toDate().toLocaleDateString("fr-FR"):"—"}</div></div>`).join(""):'<div class="empty">Aucun membre inscrit avec votre lien pour le moment.</div>';
+ }catch(err){$("teamMembers").innerHTML='<div class="empty">Impossible de charger l’équipe. Vérifiez les règles Firestore.</div>';console.warn(err);}
+}
 function renderRequestList(type,target){
  const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
  $(target).innerHTML=items.length?items.map(r=>{
@@ -420,15 +457,20 @@ async function selectPlan(code,priceText){
 $("depForm").onsubmit=async e=>{
  e.preventDefault();const amount=+$("dAmount").value;if(amount<5000){alert("Le dépôt minimum est de 5 000 Ar.");return;}
  const btn=e.submitter; if(btn)btn.disabled=true;
- try{await submitRequest("Dépôt",{amount,method:$("dMethod").value,reference:$("dRef").value.trim(),sender:$("dSender").value.trim(),paymentNumber:DEPOSIT_NUMBER});e.target.reset();}
+ try{await submitRequest("Dépôt",{amount,method:$("dMethod").value,reference:$("dRef").value.trim(),sender:$("dSender").value.trim(),paymentNumber:DEPOSIT_NUMBERS[$("dMethod").value]||"Vérifier avec l’administrateur"});e.target.reset();}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
 };
 $("wAmount").addEventListener("input",()=>{
  const amount=Math.max(0,Number($("wAmount").value||0)),fee=Math.round(amount*0.05),net=Math.max(0,amount-fee);
  $("withdrawFeePreview").innerHTML="Frais 5 % : <b>"+fmt(fee)+"</b><br>Montant net estimé : <b>"+fmt(net)+"</b>";
 });
+function isWithdrawWindowOpen(){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Indian/Antananarivo",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+ const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));const day=v.weekday,h=Number(v.hour),m=Number(v.minute);
+ return ["Mon","Tue","Wed","Thu","Fri"].includes(day)&&h>=9&&h<21;
+}
 $("wForm").onsubmit=async e=>{
- e.preventDefault();const amount=+$("wAmount").value;if(amount<10000||amount>230000){alert("Le retrait doit être entre 10 000 Ar et 230 000 Ar.");return;}
+ e.preventDefault();const amount=+$("wAmount").value;if(!isWithdrawWindowOpen()){alert("Les retraits sont ouverts du lundi au vendredi, de 09 h à 21 h (heure de Madagascar).");return;}if(amount<10000||amount>200000){alert("Le retrait doit être entre 10 000 Ar et 200 000 Ar.");return;}
  const btn=e.submitter;if(btn)btn.disabled=true;
  try{await submitRequest("Retrait",{amount,method:$("wMethod").value,number:$("wNumber").value.trim(),beneficiary:$("wName").value.trim(),fee:Math.round(amount*0.05),netAmount:amount-Math.round(amount*0.05)});e.target.reset();}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
@@ -437,12 +479,10 @@ async function copyText(value,label){
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}else{const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();if(!document.execCommand("copy"))throw new Error("copy failed");t.remove();}alert(label+" copié.");}
  catch(_){prompt("Copiez ce texte :",value);}
 }
-window.copyDepositNumber=()=>copyText(DEPOSIT_NUMBER,"Numéro de dépôt");
 window.copyInvite=()=>{const v=$("myInviteLink").textContent;if(!v||v==="—")return alert("Lien invitation non disponible.");copyText(v,"Lien");};
-window.copyInviteCode=()=>{const v=$("myInviteCode").textContent;if(!v||v==="—")return alert("Code invitation non disponible.");copyText(v,"Code");};
 window.selectPlan=selectPlan;
 async function logout(){await signOut(auth);}
 $("memberOut").onclick=logout;$("adminOut").onclick=logout;
-const refParam=new URLSearchParams(location.search).get("ref");if(refParam)$("rCode").value=refParam;
+
 </script>
 </body></html>
