@@ -28,7 +28,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 .stat small{color:var(--muted);font-size:11px}.stat[data-go]{cursor:pointer;transition:transform .15s,box-shadow .15s}.stat[data-go]:active{transform:scale(.98)}.stat strong{display:block;font-size:19px;margin-top:5px}
 .panel{margin:12px 0}.panel h3{margin:0 0 12px;font-size:17px}.page{display:none}.page.active{display:block}
 .nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:8}
-.nav-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.nav-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(7,minmax(58px,1fr))}
 .nav button{background:white;color:#8592a3;padding:8px 1px;font-size:10px;font-weight:bold}
 .nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:var(--blue)}
 .plan-list{display:grid;gap:10px}.plan{position:relative}.plan.vip{border:2px solid #efd15c}
@@ -46,6 +46,22 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 .small{font-size:11px;padding:7px 9px}.empty{text-align:center;padding:20px;color:#8491a2;font-size:13px}
 .ref-box{background:#eafaf4;border:1px solid #bdebd9;border-radius:13px;padding:13px;margin-top:12px}
 .ref-link{word-break:break-all;font-size:12px;color:#17694e;margin:8px 0}.plan-buy{margin-top:12px;width:100%}
+
+.task-card{border:1px solid #dce8e5;border-radius:14px;padding:14px;margin:10px 0;background:#fff}
+.task-head{display:flex;align-items:center;gap:12px}
+.task-icon{width:48px;height:48px;border-radius:13px;background:#e6f8f1;color:#087b58;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.task-info{flex:1;min-width:0}.task-info b{display:block}.task-info small{color:var(--muted);display:block;margin-top:4px}
+.task-state{font-size:11px;font-weight:800;border-radius:20px;padding:7px 10px;background:#edf2f8;color:#526176}
+.task-state.done{background:#d9f8e9;color:#087b58}
+.task-progress{height:7px;background:#e8eef4;border-radius:20px;overflow:hidden;margin-top:12px}
+.task-progress span{display:block;height:100%;width:0;background:var(--teal);transition:width 5s linear}
+.task-card.running .task-progress span{width:100%}
+.history-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 0 10px}
+.history-tabs button{white-space:nowrap;border-radius:22px;padding:10px 15px;background:#edf2f8;color:#536277;font-weight:700}
+.history-tabs button.active{background:var(--navy);color:#fff}
+.fee-preview{background:#edf7ff;border-radius:11px;padding:12px;margin:10px 0;font-size:12px;line-height:1.7}
+.nav-inner{overflow-x:auto}
+.nav button{min-width:58px}
 @media(min-width:700px){.plan-list{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -71,10 +87,11 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 <main class="wrap">
 <section class="page active" id="home"><div class="welcome"><h2>Bienvenue, <span id="helloName">Membre</span> 👋</h2><p>Votre espace MADA INVEST</p></div>
 <div class="stats"><div class="stat" data-go="wallet"><small>Solde disponible</small><strong id="myBalance">0 Ar</strong><small id="balanceHint">Choisissez un plan pour débloquer le retrait</small></div><div class="stat" data-go="plans"><small>Plan actif</small><strong id="myActivePlan">Aucun</strong><small>Toucher pour voir les plans</small></div><div class="stat" data-go="history"><small>Demandes en attente</small><strong id="myPending">0</strong><small>Toucher pour consulter</small></div><div class="stat" data-go="history"><small>Compte</small><strong>Actif</strong><small>Historique du compte</small></div></div>
-<div class="panel"><h3>10 tâches du jour 🚀</h3><p class="sub">Effectuez les tâches puis appuyez sur « Terminer ». Votre progression est enregistrée dans votre compte et se réinitialise chaque jour. Cette checklist ne crédite pas automatiquement de l’argent.</p><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées aujourd’hui</p></div>
+
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
 <div class="panel"><h3>Mon lien d’invitation</h3><p class="sub">Partagez votre lien personnel.</p><div class="ref-box"><b>Mon code :</b> <span id="myInviteCode">—</span><div class="ref-link" id="myInviteLink">—</div>
 <div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier le lien</button><button class="btn light small" onclick="copyInviteCode()">Copier le code</button></div></div></div></section>
+<section class="page" id="tasks"><div class="panel"><h3>Mes 10 tâches du jour</h3><p class="sub">Chaque tâche présente une animation de 5 secondes. La progression est sauvegardée dans votre compte. Les gains affichés sont indicatifs et ne sont pas crédités automatiquement.</p><div class="ref-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>Gain journalier indicatif :</b> <span id="taskDailyGain">—</span><br><b>Gain indicatif par tâche :</b> <span id="taskUnitGain">—</span></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées aujourd’hui</p></div></section>
 <section class="page" id="plans"><div class="panel"><h3>Nos 8 plans VIP</h3>
 <div class="notice"><b>Attention :</b> les rendements affichés ne sont pas garantis. Un rendement annoncé de 8 % par jour est extrêmement élevé et comporte un risque majeur. Vérifiez les autorisations et la capacité réelle de paiement avant tout investissement. Le choix d'un plan ne déclenche aucun paiement automatique.</div>
 <div class="plan-list" id="planList"></div></div></section>
@@ -83,16 +100,16 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 <form id="depForm"><div class="field"><label>Montant (Ar)</label><input id="dAmount" type="number" min="5000" required></div>
 <div class="field"><label>Moyen de paiement</label><select id="dMethod"><option>Orange Money</option><option>MVola</option><option>Airtel Money</option><option>Autre</option></select></div>
 <div class="field"><label>Référence de transaction</label><input id="dRef" required></div><div class="field"><label>Numéro expéditeur</label><input id="dSender" required></div><button class="btn primary full">Envoyer demande dépôt</button></form></div></section>
-<section class="page" id="withdraw"><div class="panel"><h3>Demande de retrait</h3><div class="notice">Le retrait est disponible uniquement après activation d'un plan VIP. Le montant demandé doit être inférieur ou égal au solde disponible. Limites : minimum <b>10 000 Ar</b>, maximum <b>200 000 Ar</b>. La demande reste en attente jusqu'au traitement par l'administrateur.</div><div class="ref-box" style="margin-bottom:12px">Solde actuel : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Plan VIP requis</b></div>
-<form id="wForm"><div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="200000" required></div>
+<section class="page" id="withdraw"><div class="panel"><h3>Demande de retrait</h3><div class="notice">Le retrait est disponible uniquement après activation d'un plan VIP. Le montant demandé doit être inférieur ou égal au solde disponible. Limites : minimum <b>10 000 Ar</b>, maximum <b>230 000 Ar</b>. La demande reste en attente jusqu'au traitement par l'administrateur.</div><div class="ref-box" style="margin-bottom:12px">Solde actuel : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Plan VIP requis</b></div>
+<form id="wForm"><div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="230000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
 <div class="field"><label>Portefeuille</label><select id="wMethod"><option>Orange Money</option><option>MVola</option><option>Airtel Money</option></select></div>
 <div class="field"><label>Numéro de réception</label><input id="wNumber" required></div><div class="field"><label>Nom du bénéficiaire</label><input id="wName" required></div><button class="btn primary full">Envoyer demande retrait</button></form></div></section>
-<section class="page" id="history"><div class="panel"><h3>Mon historique</h3><div id="myHistory"></div></div></section>
+<section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Gains">Gains et bonus</button></div><div id="myHistory"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
 <div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
 <div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde du membre une seule fois.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciens dépôts déjà validés</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
 </main>
-<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
+<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
 <div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
 
 <script type="module">
@@ -117,13 +134,13 @@ const DEPOSIT_NUMBER = "0329334286";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
-let allRequests = [], myRequests = [], profileData = {};
+let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all";
 
 const plans = [
 ["V1","5 000","400","133"],["V2","30 000","2 400","800"],["V3","60 000","4 800","1 600"],["V4","120 000","9 600","3 200"],
 ["V5","250 000","20 000","6 666"],["V6","450 000","36 000","12 000"],["V7","800 000","64 000","21 333"],["V8","1 000 000","80 000","26 666"]
 ];
-$("planList").innerHTML = plans.map(p => `<article class="plan vip"><div class="plan-top"><div class="plan-code">${p[0]}</div><div class="plan-title"><b>Plan ${p[0]}</b><small>${p[1]} Ar</small></div><span class="tag vip">VIP</span></div><div class="metrics"><div class="metric"><small>PRIX</small><b>${p[1]} Ar</b></div><div class="metric"><small>GAIN/JOUR ANNONCÉ</small><b>${p[2]} Ar</b></div><div class="metric"><small>TÂCHES/JOUR</small><b>3</b></div></div><div class="meta">Gain annoncé par tâche : <b>${p[3]} Ar</b><br>Durée : <b>60 jours</b></div><button class="btn light plan-buy" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir ce plan</button></article>`).join("");
+$("planList").innerHTML = plans.map(p => `<article class="plan vip"><div class="plan-top"><div class="plan-code">${p[0]}</div><div class="plan-title"><b>Plan ${p[0]}</b><small>${p[1]} Ar</small></div><span class="tag vip">VIP</span></div><div class="metrics"><div class="metric"><small>PRIX</small><b>${p[1]} Ar</b></div><div class="metric"><small>GAIN/JOUR ANNONCÉ</small><b>${p[2]} Ar</b></div><div class="metric"><small>TÂCHES/JOUR</small><b>10</b></div></div><div class="meta">Gain indicatif par tâche : <b>${Math.round(Number(p[2].replace(/\s/g,""))/10).toLocaleString("fr-FR")} Ar</b><br>Durée : <b>60 jours</b></div><button class="btn light plan-buy" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir ce plan</button></article>`).join("");
 
 function showError(id, message){ const el=$(id); el.textContent=message; el.style.display="block"; }
 // L’espace Admin n’affiche jamais le formulaire d’inscription.
@@ -147,8 +164,14 @@ const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
 const statusClass = s => s==="Validé"?"ok":s==="Refusé"?"no":"";
 function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-history-filter]");if(!b)return;
+ myHistoryFilter=b.dataset.historyFilter;
+ document.querySelectorAll("[data-history-filter]").forEach(x=>x.classList.toggle("active",x===b));
+ renderMine();
+});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
-function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};myRequests=[];allRequests=[];}
+function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};}
 function enter(user){
   const userIsAdmin = user.uid === ADMIN_UID;
   if((AUTH_MODE === "admin" && !userIsAdmin) || (AUTH_MODE === "member" && userIsAdmin)){
@@ -229,17 +252,19 @@ function renderHome(){
  $("balanceHint").textContent=active?"Retrait possible selon les limites":"Solde bloqué jusqu'au choix d'un plan";
  $("withdrawBalance").textContent=fmt(balance);
  $("withdrawEligibility").textContent=active?"Plan actif — retrait autorisé":"Choisissez d'abord un plan VIP";
- $("wAmount").max=Math.min(200000,balance);
+ $("wAmount").max=Math.min(230000,balance);
 }
 function renderMine(){
  $("myPending").textContent=myRequests.filter(r=>(r.status||"En attente")==="En attente").length;
  renderHome();
- $("myHistory").innerHTML=myRequests.length?myRequests.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.type)} — ${fmt(r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${esc(r.date||"")}<br>Référence / numéro : ${esc(r.details?.reference||r.details?.number||"—")}</div></div>`).join(""):'<div class="empty">Aucun historique.</div>';
+ const sorted=myRequests.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  const visible=myHistoryFilter==="all"?sorted:myHistoryFilter==="Gains"?[]:sorted.filter(r=>r.type===myHistoryFilter);
+  $("myHistory").innerHTML=visible.length?visible.map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.type)} — ${fmt(r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${esc(r.date||"")}<br>Référence / numéro : ${esc(r.details?.reference||r.details?.number||"—")}${r.type==="Retrait"?`<br>Frais 5 % : ${fmt(r.details?.fee||0)}<br>Net estimé : ${fmt(r.details?.netAmount??(Number(r.details?.amount||0)-Number(r.details?.fee||0)))}`:""}</div></div>`).join(""):myHistoryFilter==="Gains"?'<div class="empty">Aucun gain confirmé par le serveur.</div>':'<div class="empty">Aucun historique.</div>';
  personalInvite();
 }
 const DAILY_TASKS = [
  {id:"task01",icon:"🏠",label:"Ouvrir et consulter mon espace membre"},
- {id:"task02",icon:"📋",label:"Lire les informations importantes de MADA INVEST"},
+ {id:"task02",icon:"📋",label:"Lire les informations importantes"},
  {id:"task03",icon:"💼",label:"Consulter les détails de mon plan"},
  {id:"task04",icon:"💰",label:"Vérifier mon solde disponible"},
  {id:"task05",icon:"📥",label:"Consulter la rubrique Dépôt"},
@@ -247,30 +272,51 @@ const DAILY_TASKS = [
  {id:"task07",icon:"🧾",label:"Vérifier mes demandes en attente"},
  {id:"task08",icon:"📚",label:"Consulter mon historique"},
  {id:"task09",icon:"👥",label:"Vérifier mon code d’invitation"},
- {id:"task10",icon:"🔔",label:"Vérifier les nouvelles informations du compte"}
+ {id:"task10",icon:"🔔",label:"Vérifier les informations du compte"}
 ];
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function planDailyGain(){
+ const active=profileData.activePlan;
+ if(!active)return 0;
+ const p=plans.find(x=>x[0]===active.code);
+ return p?Number(String(p[2]).replace(/\\s/g,"")):0;
+}
 function renderDailyTasks(){
  const done=(profileData.dailyTasksDate===todayKey()&&Array.isArray(profileData.dailyTasksDone))?profileData.dailyTasksDone:[];
  const el=$("dailyTasks"); if(!el)return;
- el.innerHTML=DAILY_TASKS.map(t=>`<div class="list-item"><div class="item-top"><b>${t.icon} ${t.label}</b><button class="btn ${done.includes(t.id)?"light":"primary"} small" data-task="${t.id}" ${done.includes(t.id)?"disabled":""}>${done.includes(t.id)?"Terminée ✓":"Terminer"}</button></div></div>`).join("");
+ const daily=planDailyGain(), perTask=daily/DAILY_TASKS.length;
+ $("taskPlanName").textContent=profileData.activePlan?.code||"Aucun plan actif";
+ $("taskDailyGain").textContent=daily?fmt(daily):"Aucun gain indicatif";
+ $("taskUnitGain").textContent=daily?fmt(perTask):"—";
+ el.innerHTML=DAILY_TASKS.map(t=>{
+  const isDone=done.includes(t.id);
+  return `<div class="task-card ${isDone?"completed":""}" id="card-${t.id}">
+   <div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${daily?"Gain indicatif : "+fmt(perTask):"Aucun plan actif"}</small></div>
+   <span class="task-state ${isDone?"done":""}">${isDone?"Validée · Terminée":"À faire"}</span></div>
+   ${isDone?"":`<div class="task-progress"><span></span></div><button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Démarrer · 5 s</button>`}
+  </div>`;
+ }).join("");
  $("taskProgress").textContent=done.length+"/10 terminées aujourd’hui";
 }
 document.addEventListener("click",async e=>{
  const b=e.target.closest("button[data-task]");if(!b)return;
  if(!currentUser||isAdmin)return;
  const id=b.dataset.task, done=(profileData.dailyTasksDate===todayKey()&&Array.isArray(profileData.dailyTasksDone))?[...profileData.dailyTasksDone]:[];
- if(!DAILY_TASKS.some(t=>t.id===id)||done.includes(id))return;
- b.disabled=true;
- try{done.push(id);await updateDoc(doc(db,"users",currentUser.uid),{dailyTasksDate:todayKey(),dailyTasksDone:done});}
- catch(err){alert("Tsy voatahiry ilay tâche: "+friendlyError(err));b.disabled=false;}
+ if(!DAILY_TASKS.some(t=>t.id===id)||done.includes(id)||b.disabled)return;
+ const card=b.closest(".task-card"); b.disabled=true; card.classList.add("running"); b.textContent="Animation en cours…";
+ await new Promise(resolve=>setTimeout(resolve,5000));
+ try{
+  done.push(id);
+  await updateDoc(doc(db,"users",currentUser.uid),{dailyTasksDate:todayKey(),dailyTasksDone:done});
+  profileData.dailyTasksDate=todayKey();profileData.dailyTasksDone=done;renderDailyTasks();
+ }catch(err){alert("Tsy voatahiry ilay tâche: "+friendlyError(err));b.disabled=false;card.classList.remove("running");b.textContent="Avereno · 5 s";}
 });
 function renderRequestList(type,target){
  const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
  $(target).innerHTML=items.length?items.map(r=>{
   const d=r.details||{};
   const extra=type==="Dépôt"?`Référence : ${esc(d.reference)}<br>Expéditeur : ${esc(d.sender)}<br>Numéro dépôt : ${esc(d.paymentNumber)}`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}`;
-  return `<div class="list-item"><div class="item-top"><b>${esc(r.memberName)} — ${fmt(d.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">Téléphone : ${esc(r.phone)}<br>E-mail : ${esc(r.email)}<br>Moyen : ${esc(d.method)}<br>${extra}<br>Date : ${esc(r.date)}<br>ID : ${esc(r.id)}</div>${r.status==="En attente"?`<div class="actions"><button class="btn primary small" data-action="approve" data-id="${esc(r.id)}">VALIDER</button><button class="btn danger small" data-action="reject" data-id="${esc(r.id)}">REFUSER</button></div>`:""}</div>`;
+  return `<div class="list-item"><div class="item-top"><b>${esc(r.memberName)} — ${fmt(d.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">Téléphone : ${esc(r.phone)}<br>E-mail : ${esc(r.email)}<br>Moyen : ${esc(d.method)}<br>${extra}${type==="Retrait"?`<br>Frais 5 % : ${fmt(d.fee||0)}<br>Net estimé : ${fmt(d.netAmount??(Number(d.amount||0)-Number(d.fee||0)))}`:""}<br>Date : ${esc(r.date)}<br>ID : ${esc(r.id)}</div>${r.status==="En attente"?`<div class="actions"><button class="btn primary small" data-action="approve" data-id="${esc(r.id)}">VALIDER</button><button class="btn danger small" data-action="reject" data-id="${esc(r.id)}">REFUSER</button></div>`:""}</div>`;
  }).join(""):'<div class="empty">Aucune demande.</div>';
 }
 function renderAdmin(){
@@ -377,10 +423,14 @@ $("depForm").onsubmit=async e=>{
  try{await submitRequest("Dépôt",{amount,method:$("dMethod").value,reference:$("dRef").value.trim(),sender:$("dSender").value.trim(),paymentNumber:DEPOSIT_NUMBER});e.target.reset();}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
 };
+$("wAmount").addEventListener("input",()=>{
+ const amount=Math.max(0,Number($("wAmount").value||0)),fee=Math.round(amount*0.05),net=Math.max(0,amount-fee);
+ $("withdrawFeePreview").innerHTML="Frais 5 % : <b>"+fmt(fee)+"</b><br>Montant net estimé : <b>"+fmt(net)+"</b>";
+});
 $("wForm").onsubmit=async e=>{
- e.preventDefault();const amount=+$("wAmount").value;if(amount<10000||amount>200000){alert("Le retrait doit être entre 10 000 Ar et 200 000 Ar.");return;}
+ e.preventDefault();const amount=+$("wAmount").value;if(amount<10000||amount>230000){alert("Le retrait doit être entre 10 000 Ar et 230 000 Ar.");return;}
  const btn=e.submitter;if(btn)btn.disabled=true;
- try{await submitRequest("Retrait",{amount,method:$("wMethod").value,number:$("wNumber").value.trim(),beneficiary:$("wName").value.trim()});e.target.reset();}
+ try{await submitRequest("Retrait",{amount,method:$("wMethod").value,number:$("wNumber").value.trim(),beneficiary:$("wName").value.trim(),fee:Math.round(amount*0.05),netAmount:amount-Math.round(amount*0.05)});e.target.reset();}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
 };
 async function copyText(value,label){
