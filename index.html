@@ -99,6 +99,7 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 let user=null,profileData=null,isAdmin=false,videoItems=[];
+let registrationInProgress=false,registrationDone=null;
 const today=()=>new Date().toLocaleDateString("en-CA");
 const fmt=n=>Number(n||0).toLocaleString("fr-FR");
 const say=(t,err=false)=>{$("globalMessage").textContent=t;$("globalMessage").className=err?"error":"success"};
@@ -110,16 +111,17 @@ if(role==="membre"){$("authTitle").textContent="Connexion Membre";$("authSub").t
 function authMode(mode){$("loginForm").classList.toggle("hidden",mode!=="login");$("registerForm").classList.toggle("hidden",mode!=="register");$("loginTab").classList.toggle("secondary",mode!=="login");$("registerTab").classList.toggle("secondary",mode!=="register");}
 $("loginTab").onclick=()=>authMode("login");$("registerTab").onclick=()=>authMode("register");
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);authSay("Connexion réussie.");}catch(x){authSay(friendly(x),true);}});
-$("registerForm").addEventListener("submit",async e=>{e.preventDefault();try{
+$("registerForm").addEventListener("submit",async e=>{e.preventDefault();registrationInProgress=true;try{
  const c=await createUserWithEmailAndPassword(auth,$("newEmail").value.trim(),$("newPassword").value);
  const code="MADA"+c.user.uid.slice(0,7).toUpperCase();
  await setDoc(doc(db,"users",c.user.uid),{uid:c.user.uid,name:$("fullName").value.trim(),phone:$("phone").value.trim(),email:$("newEmail").value.trim(),balance:0,inviteCode:code,invitedBy:$("invite").value.trim()||null,createdAt:serverTimestamp()});
- authSay("Voaforona ny kaonty!");
- }catch(x){authSay(friendly(x),true);}});
+ authSay("Voaforona ny kaonty! Miditra ao amin’ny espace membre…");
+ }catch(x){authSay(friendly(x),true);}finally{registrationInProgress=false;if(registrationDone){registrationDone();registrationDone=null;}}});
 $("logout").onclick=()=>signOut(auth);
 $("memberNav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(!b)return;showPage(b.dataset.page);});
 function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(p).classList.remove("hidden");document.querySelectorAll("#memberNav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="wallet")loadHistory();}
 onAuthStateChanged(auth,async u=>{
+ if(registrationInProgress){await new Promise(resolve=>{registrationDone=resolve;});}
  user=u;$("auth").classList.toggle("hidden",!!u);$("logout").classList.toggle("hidden",!u);
  $("member").classList.add("hidden");$("admin").classList.add("hidden");$("memberNav").classList.add("hidden");
  if(!u)return;
