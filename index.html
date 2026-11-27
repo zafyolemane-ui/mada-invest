@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="mg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>MADA INVEST V6</title>
+<style>
+:root{--bg:#0b1220;--panel:#172235;--panel2:#101a2b;--line:#2b3b53;--txt:#f5f7fb;--muted:#aab7c8;--orange:#ff7900;--green:#21b879;--red:#e05a5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,Arial,sans-serif;padding-bottom:75px}
+header{position:sticky;top:0;z-index:5;background:#121d2e;border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:20px;font-weight:900;color:var(--orange)}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+main{max-width:850px;margin:18px auto;padding:0 13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2,h3{margin:0 0 12px}p{line-height:1.5}.muted{color:var(--muted);font-size:13px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+input,textarea{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit}
+button{background:var(--orange);color:#fff;border:0;border-radius:9px;padding:11px 14px;font-weight:750;cursor:pointer;margin:5px 3px 5px 0}
+button.secondary{background:transparent;border:1px solid var(--orange);color:var(--orange)}button.danger{background:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.hidden{display:none!important}.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:var(--panel2);padding:13px;border:1px solid var(--line);border-radius:10px}
+.value{font-size:22px;font-weight:850;color:var(--orange)}.item{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:9px 0;overflow-wrap:anywhere}
+.badge{font-size:11px;padding:4px 8px;border-radius:20px;background:#34445c}.ok{background:#126344}.wait{background:#70500e}.no{background:#702e32}
+nav{position:fixed;bottom:0;left:0;right:0;background:#121d2e;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:7px;z-index:6}
+nav button{background:none;color:var(--muted);font-size:12px;margin:0;padding:8px 4px}nav button.active{color:var(--orange)}
+.video{position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-cover{position:absolute;inset:0;background:#101a2b;display:flex;align-items:center;justify-content:center;z-index:2;color:var(--orange);font-size:22px;font-weight:900}
+.notice{padding:10px;border-radius:9px;background:#302914;color:#ffe0a0;font-size:13px}.success{color:#5ee0a4}.error{color:#ff8989}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}a{color:#ffad66}
+@media(max-width:480px){.card{padding:13px}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">MADA INVEST <small>Plateforme officielle · V6</small></div><button id="logout" class="secondary hidden">Hivoaka</button></header>
+<main>
+<section id="auth" class="card">
+<h2 id="authTitle">Tongasoa eto amin'ny MADA INVEST</h2>
+<p class="muted" id="authSub">Connexion membre na administrateur.</p>
+<div class="tabs"><button id="loginTab">Connexion</button><button id="registerTab" class="secondary">Inscription membre</button></div>
+<form id="loginForm">
+<label>Email</label><input id="email" type="email" autocomplete="username" required>
+<label>Mot de passe</label><input id="password" type="password" autocomplete="current-password" required>
+<button type="submit">Hiditra</button>
+</form>
+<form id="registerForm" class="hidden">
+<label>Anarana feno</label><input id="fullName" required>
+<label>Numéro Orange Money</label><input id="phone" type="tel" placeholder="034... na 032..." required>
+<label>Email</label><input id="newEmail" type="email" required>
+<label>Mot de passe (6 caractères farafahakeliny)</label><input id="newPassword" type="password" minlength="6" required>
+<label>Code invitation (tsy voatery)</label><input id="invite" placeholder="Code membre">
+<button type="submit">Hamorona kaonty</button>
+</form>
+<p id="authMessage" class="muted" role="status"></p>
+</section>
+
+<section id="member" class="hidden">
+<div id="home" class="page">
+<div class="card"><h2>Salama, <span id="nameOut">Membre</span> 👋</h2><p class="muted">Orange Money: <b id="phoneOut">—</b></p>
+<div class="stats"><div class="stat"><div class="muted">Solde</div><div class="value"><span id="balance">0</span> Ar</div></div><div class="stat"><div class="muted">Tâches androany</div><div class="value"><span id="progress">0</span>/10</div></div></div></div>
+<div class="card"><h3>Code invitation</h3><div class="value" id="inviteCode">—</div><input id="inviteUrl" readonly><button id="copyInvite" class="secondary">Adikao ny rohy</button></div>
+<div class="card"><h3>Tâches vidéo 🎬</h3><p class="muted">Mijere vidéo, avy eo tsindrio “Vita” rehefa tena vita. Tâches 10 isan'andro.</p><div id="taskList">Chargement…</div></div>
+</div>
+<div id="wallet" class="page hidden">
+<div class="card"><h2>Dépôt sy retrait</h2><div class="notice">Fangatahana ihany no alefa eto. Tsy mandefa vola ho azy ity pejy ity. Aza ampidirina eto mihitsy ny PIN Orange Money.</div>
+<h3 style="margin-top:15px">Dépôt</h3><form id="depositForm"><label>Montant (Ar)</label><input id="depositAmount" type="number" min="1" required><label>Référence transaction</label><input id="depositReference" required><button type="submit">Mangataka dépôt</button></form>
+<hr><h3>Retrait</h3><form id="withdrawForm"><label>Montant (Ar)</label><input id="withdrawAmount" type="number" min="1" required><label>Numéro Orange Money</label><input id="withdrawPhone" required><button type="submit">Mangataka retrait</button></form></div>
+<div class="card"><h3>Historique</h3><div id="history">Tsy mbola misy.</div></div>
+</div>
+<div id="profile" class="page hidden"><div class="card"><h2>Kaontiko</h2><p>Email: <span id="profileEmail"></span></p><p class="muted">UID: <span id="profileUid"></span></p></div></div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="card"><h2>Admin Dashboard 🔐</h2><p class="muted">Connexion Admin misaraka. Ny UID admin dia tsy maintsy voasoratra ao amin'ny Firestore collection <code>admins</code> ary manana <code>active: true</code>.</p>
+<div class="row"><button data-admin="requests">Demandes</button><button data-admin="members" class="secondary">Membres</button><button data-admin="videos" class="secondary">Vidéos</button></div></div>
+<div id="admin-requests" class="card"><h3>Demandes dépôt / retrait</h3><div id="requestList">Chargement…</div></div>
+<div id="admin-members" class="card hidden"><h3>Lisitra membres</h3><div id="memberList">Chargement…</div></div>
+<div id="admin-videos" class="card hidden"><h3>Vidéos 10 isan'andro</h3><p class="muted">Ampidiro YouTube URL na video ID, iray isaky ny andalana.</p><textarea id="videoInput" rows="10" placeholder="https://www.youtube.com/watch?v=..."></textarea><button id="saveVideoList">Tehirizo</button><p id="videoStatus" class="muted"></p></div>
+</section>
+<p id="globalMessage" class="muted" role="status"></p>
+</main>
+<nav id="memberNav" class="hidden"><button class="active" data-page="home">🏠 Accueil</button><button data-page="wallet">💰 Wallet</button><button data-page="profile">👤 Profil</button></nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,collection,getDocs,query,where,orderBy,serverTimestamp,runTransaction,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* SOLOY NY FIREBASE CONFIG TENA AVY AO AMIN'NY FIREBASE CONSOLE */
+const firebaseConfig={
+ apiKey:"AIzaSyCypnXEzyN5Tdb4ZFVKH1yhOJ7huPXFtww",
+ authDomain:"mada-invest.firebaseapp.com",
+ projectId:"mada-invest",
+ storageBucket:"mada-invest.firebasestorage.app",
+ messagingSenderId:"290910120985",
+ appId:"1:290910120985:web:2bdb23f65bf8366ef04e88",
+ measurementId:"G-XHF2VFQXTZ"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let user=null,profileData=null,isAdmin=false,videoItems=[];
+const today=()=>new Date().toLocaleDateString("en-CA");
+const fmt=n=>Number(n||0).toLocaleString("fr-FR");
+const say=(t,err=false)=>{$("globalMessage").textContent=t;$("globalMessage").className=err?"error":"success"};
+const authSay=(t,err=false)=>{$("authMessage").textContent=t;$("authMessage").className=err?"error":"muted"};
+const friendly=e=>({"auth/email-already-in-use":"Efa ampiasaina io email io.","auth/invalid-credential":"Email na mot de passe diso.","auth/weak-password":"Mot de passe malemy.","auth/invalid-api-key":"Tsy marina ny Firebase API key.","permission-denied":"Tsy ampy permission Firestore. Jereo ny Rules."}[e.code]||e.message||"Nisy olana.");
+const role=new URLSearchParams(location.search).get("role");
+if(role==="admin"){$("authTitle").textContent="Connexion Administrateur";$("authSub").textContent="Ampidiro ny kaonty Admin nomena alalana."; $("registerTab").classList.add("hidden");}
+if(role==="membre"){$("authTitle").textContent="Connexion Membre";$("authSub").textContent="Midira na mamoròna kaonty membre.";}
+function authMode(mode){$("loginForm").classList.toggle("hidden",mode!=="login");$("registerForm").classList.toggle("hidden",mode!=="register");$("loginTab").classList.toggle("secondary",mode!=="login");$("registerTab").classList.toggle("secondary",mode!=="register");}
+$("loginTab").onclick=()=>authMode("login");$("registerTab").onclick=()=>authMode("register");
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);authSay("Connexion réussie.");}catch(x){authSay(friendly(x),true);}});
+$("registerForm").addEventListener("submit",async e=>{e.preventDefault();try{
+ const c=await createUserWithEmailAndPassword(auth,$("newEmail").value.trim(),$("newPassword").value);
+ const code="MADA"+c.user.uid.slice(0,7).toUpperCase();
+ await setDoc(doc(db,"users",c.user.uid),{uid:c.user.uid,name:$("fullName").value.trim(),phone:$("phone").value.trim(),email:$("newEmail").value.trim(),balance:0,inviteCode:code,invitedBy:$("invite").value.trim()||null,createdAt:serverTimestamp()});
+ authSay("Voaforona ny kaonty!");
+ }catch(x){authSay(friendly(x),true);}});
+$("logout").onclick=()=>signOut(auth);
+$("memberNav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(!b)return;showPage(b.dataset.page);});
+function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(p).classList.remove("hidden");document.querySelectorAll("#memberNav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="wallet")loadHistory();}
+onAuthStateChanged(auth,async u=>{
+ user=u;$("auth").classList.toggle("hidden",!!u);$("logout").classList.toggle("hidden",!u);
+ $("member").classList.add("hidden");$("admin").classList.add("hidden");$("memberNav").classList.add("hidden");
+ if(!u)return;
+ try{
+  const ad=await getDoc(doc(db,"admins",u.uid));
+  if(ad.exists()&&ad.data().active===true){isAdmin=true;$("admin").classList.remove("hidden");await loadAdmin();return;}
+  isAdmin=false;
+  const ref=doc(db,"users",u.uid),snap=await getDoc(ref);
+  if(!snap.exists()){await signOut(auth);throw new Error("Tsy misy profil membre. Miverena manao inscription.");}
+  profileData=snap.data();$("member").classList.remove("hidden");$("memberNav").classList.remove("hidden");showPage("home");renderProfile();await loadTasks();
+ }catch(x){say(friendly(x),true);}
+});
+function renderProfile(){
+ $("nameOut").textContent=profileData.name||"Membre";$("phoneOut").textContent=profileData.phone||"—";$("balance").textContent=fmt(profileData.balance);
+ $("inviteCode").textContent=profileData.inviteCode||"—";$("inviteUrl").value=location.origin+location.pathname+"?role=membre&invite="+encodeURIComponent(profileData.inviteCode||"");
+ $("profileEmail").textContent=user.email||"";$("profileUid").textContent=user.uid;$("withdrawPhone").value=profileData.phone||"";
+}
+function ytId(s){s=(s||"").trim();if(/^[\w-]{11}$/.test(s))return s;try{let u=new URL(s);return u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop()||"";}catch{return "";}}
+async function getVideos(){const s=await getDoc(doc(db,"settings","videos"));let arr=s.exists()?s.data().items:[];return Array.isArray(arr)?arr.slice(0,10):[];}
+async function loadTasks(){
+ try{videoItems=await getVideos();const day=await getDoc(doc(db,"users",user.uid,"dailyTasks",today()));const done=day.exists()?(day.data().done||[]):[];$("progress").textContent=done.length;
+ const list=$("taskList");list.innerHTML="";
+ if(!videoItems.length){list.innerHTML='<p class="muted">Mbola tsy nametraka vidéo 10 ny Admin.</p>';return;}
+ videoItems.forEach((raw,i)=>{const id=ytId(raw);const completed=done.includes(i);const box=document.createElement("div");box.className="item";box.innerHTML=`<b>Vidéo ${i+1}</b> <span class="badge ${completed?"ok":"wait"}">${completed?"Vita":"Miandry"}</span><div class="video" style="margin-top:9px"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="MADA INVEST video ${i+1}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="video-cover">MADA INVEST 🚀</div></div><button ${completed?"disabled":""} data-task="${i}">${completed?"Efa vita":"Vita ny vidéo"}</button>`;list.appendChild(box);
+ const cover=box.querySelector(".video-cover");setTimeout(()=>cover.remove(),2000);
+ });
+ list.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>completeTask(Number(b.dataset.task)));
+ }catch(e){say(friendly(e),true);}
+}
+async function completeTask(i){
+ try{const r=doc(db,"users",user.uid,"dailyTasks",today());await runTransaction(db,async tx=>{const s=await tx.get(r);const d=s.exists()?(s.data().done||[]):[];if(!d.includes(i)){d.push(i);tx.set(r,{date:today(),done:d,updatedAt:serverTimestamp()},{merge:true});}});await loadTasks();say("Voatahiry ny tâche.");}catch(e){say(friendly(e),true);}
+}
+async function submitRequest(type,amount,extra){
+ amount=Number(amount);if(!Number.isFinite(amount)||amount<=0){say("Ampidiro vola marina.",true);return;}
+ try{await addDoc(collection(db,"requests"),{uid:user.uid,email:user.email,type,amount,details:extra,status:"pending",createdAt:serverTimestamp()});say("Tafapetraka ny fangatahana. Miandry fanamarinana Admin.");}catch(e){say(friendly(e),true);}
+}
+$("depositForm").onsubmit=async e=>{e.preventDefault();await submitRequest("deposit",$("depositAmount").value,{reference:$("depositReference").value.trim()});e.target.reset();};
+$("withdrawForm").onsubmit=async e=>{e.preventDefault();await submitRequest("withdraw",$("withdrawAmount").value,{phone:$("withdrawPhone").value.trim()});e.target.reset();};
+async function loadHistory(){try{const qy=query(collection(db,"requests"),where("uid","==",user.uid));const s=await getDocs(qy);const arr=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));$("history").innerHTML=arr.length?arr.map(x=>`<div class="item"><b>${x.type==="deposit"?"Dépôt":"Retrait"}</b> — ${fmt(x.amount)} Ar<br><span class="badge ${x.status==="approved"?"ok":x.status==="rejected"?"no":"wait"}">${x.status||"pending"}</span><div class="muted">${x.details?.reference||x.details?.phone||""}</div></div>`).join(""):"Tsy mbola misy."; }catch(e){$("history").textContent=friendly(e);}}
+$("copyInvite").onclick=async()=>{try{await navigator.clipboard.writeText($("inviteUrl").value);say("Voadika ny rohy.");}catch{ $("inviteUrl").select();say("Safidio dia adikao ny rohy.");}};
+document.querySelectorAll("[data-admin]").forEach(b=>b.onclick=()=>{const target=b.dataset.admin;["requests","members","videos"].forEach(k=>$("admin-"+k).classList.toggle("hidden",k!==target));document.querySelectorAll("[data-admin]").forEach(x=>x.classList.toggle("secondary",x!==b));});
+async function loadAdmin(){await Promise.all([loadRequests(),loadMembers(),loadVideoSettings()]);}
+async function loadRequests(){
+ try{const s=await getDocs(query(collection(db,"requests"),where("status","==","pending")));const list=s.docs.map(d=>({id:d.id,...d.data()}));$("requestList").innerHTML=list.length?list.map(x=>`<div class="item"><b>${x.type==="deposit"?"Dépôt":"Retrait"} — ${fmt(x.amount)} Ar</b><br>Email: ${x.email||"—"}<br>UID: <small>${x.uid}</small><br>Détails: ${x.details?.reference||x.details?.phone||"—"}<br><button data-approve="${x.id}">Valider</button><button class="danger" data-reject="${x.id}">Refuser</button></div>`).join(""):"Tsy misy demande miandry.";
+ $("requestList").querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>reviewRequest(b.dataset.approve,true));$("requestList").querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>reviewRequest(b.dataset.reject,false));
+ }catch(e){$("requestList").textContent=friendly(e);}
+}
+async function reviewRequest(id,approve){
+ try{const r=doc(db,"requests",id);await runTransaction(db,async tx=>{const s=await tx.get(r);if(!s.exists()||s.data().status!=="pending")throw new Error("Efa voakarakara ity demande ity.");const d=s.data();if(approve&&(d.type==="deposit"||d.type==="withdraw")){const ur=doc(db,"users",d.uid),us=await tx.get(ur);if(!us.exists())throw new Error("Tsy hita ny compte membre.");const bal=Number(us.data().balance||0),amt=Number(d.amount);if(d.type==="withdraw"&&bal<amt)throw new Error("Tsy ampy ny solde hanaovana retrait.");tx.update(ur,{balance:d.type==="deposit"?bal+amt:bal-amt});}tx.update(r,{status:approve?"approved":"rejected",reviewedAt:serverTimestamp(),reviewedBy:user.uid});});await loadRequests();say("Voatahiry ny fanapahan-kevitra.");}catch(e){say(friendly(e),true);}
+}
+async function loadMembers(){try{const s=await getDocs(collection(db,"users"));$("memberList").innerHTML=s.empty?"Tsy misy membre.":s.docs.map(d=>{const x=d.data();return `<div class="item"><b>${x.name||"Membre"}</b><br>${x.email||""}<br>${x.phone||""}<br>Solde: ${fmt(x.balance)} Ar<br><small>UID: ${d.id}</small></div>`;}).join("");}catch(e){$("memberList").textContent=friendly(e);}}
+async function loadVideoSettings(){try{const a=await getVideos();$("videoInput").value=a.join("\n");}catch(e){$("videoStatus").textContent=friendly(e);}}
+$("saveVideoList").onclick=async()=>{try{const arr=$("videoInput").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,10);if(arr.length!==10)throw new Error("Tokony ho 10 marina ny vidéo.");if(arr.some(x=>!ytId(x)))throw new Error("Misy rohy na ID YouTube tsy marina.");await setDoc(doc(db,"settings","videos"),{items:arr,updatedAt:serverTimestamp(),updatedBy:user.uid});$("videoStatus").textContent="Voatahiry ny vidéo 10.";await loadTasks();}catch(e){$("videoStatus").textContent=friendly(e);}}
+</script>
+</body>
+</html>
