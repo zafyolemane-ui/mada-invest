@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1b31"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2718%27 fill=%27%230b1b31%27/%3E%3Cpath d=%27M13 45V19h8l11 14 11-14h8v26h-9V32L32 44 22 32v13z%27 fill=%27%2339c99b%27/%3E%3C/svg%3E"><title>MADA INVEST — V8</title>
+<style>
+:root{--navy:#0b1b31;--teal:#39c99b;--blue:#315be8;--bg:#f3f6fb;--ink:#17263b;--muted:#77869a;--line:#e7edf4}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#09172a,#173c58)}
+.auth-card{width:min(100%,440px);background:#fff;border-radius:22px;padding:25px;box-shadow:0 20px 60px #0003}
+.brand,.head-brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:900;color:#0b1b31;margin-bottom:22px}
+.logo{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:linear-gradient(135deg,#54dfb6,#2396c5);display:grid;place-items:center;font-size:14px;font-weight:1000;letter-spacing:-1px;color:#08233b;box-shadow:0 4px 12px #0b1b3120;border:1px solid #ffffff90}
+.auth-card h1{font-size:22px;margin:0 0 8px}.sub,.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#536277}
+.field input,.field select{width:100%;border:1px solid #dfe6ef;border-radius:11px;padding:13px;background:#fff}
+.btn{padding:12px 15px;border-radius:11px;font-weight:800}.primary{background:var(--teal);color:#082b25}.dark{background:var(--navy);color:white}
+.light{background:#edf2f8;color:#263b54}.danger{background:#fff0f1;color:#b83243}.full{width:100%}
+.switch{display:flex;gap:7px;margin-bottom:17px}.switch button{flex:1;padding:10px;border-radius:9px;background:#eef2f7;color:#526176;font-weight:bold}
+.switch button.active{background:#dff8ef;color:#117452}.error{display:none;color:#c43b4c;font-size:12px;margin:8px 0}
+header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:0;z-index:5}
+.head-row{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.head-brand{color:white;margin:0;font-size:19px}.head-brand .logo{width:38px;height:38px}.pill{background:#1a304a;padding:9px 11px;border-radius:10px;font-size:12px}
+.wrap{max-width:900px;margin:16px auto;padding:0 13px 90px}.welcome{background:linear-gradient(120deg,#173c58,#0b1b31);color:white;padding:19px;border-radius:18px}
+.welcome h2{margin:0 0 5px}.welcome p{margin:0;color:#cad5e1;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}
+.stat,.panel,.plan{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat small{color:var(--muted);font-size:11px}.stat[data-go]{cursor:pointer;transition:transform .15s,box-shadow .15s}.stat[data-go]:active{transform:scale(.98)}.stat strong{display:block;font-size:19px;margin-top:5px}
+.panel{margin:12px 0}.panel h3{margin:0 0 12px;font-size:17px}.page{display:none}.page.active{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:8}
+.nav-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.nav button{background:white;color:#8592a3;padding:8px 1px;font-size:10px;font-weight:bold}
+.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:var(--blue)}
+.plan-list{display:grid;gap:10px}.plan{position:relative}.plan.vip{border:2px solid #efd15c}
+.plan-top{display:flex;align-items:center;gap:10px;margin-bottom:13px}.plan-code{width:51px;height:51px;border-radius:14px;background:#e2ebff;color:#2d53bc;display:grid;place-items:center;font-size:19px;font-weight:900}
+.vip .plan-code{background:#fff2c8;color:#a35b19}.plan-title{flex:1}.plan-title b{display:block}.plan-title small{color:var(--muted)}
+.tag{font-size:10px;font-weight:800;background:#eef2f7;padding:6px 9px;border-radius:18px}.tag.vip{background:#fff0be;color:#8a560d}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.metric{background:#f7f9fc;border-radius:10px;padding:9px 3px;text-align:center}
+.metric:nth-child(2){background:#eafaf4}.metric:nth-child(3){background:#edf2ff}
+.metric small{font-size:9px;color:#8794a5;display:block;margin-bottom:5px}.metric b{font-size:11px}
+.notice{background:#fff7df;border:1px solid #f0d98a;color:#815b12;padding:11px;border-radius:11px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.list-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.status{font-size:10px;font-weight:bold;border-radius:18px;padding:6px 8px;background:#fff4d7;color:#946200}
+.status.ok{background:#def8ec;color:#117452}.status.no{background:#ffebed;color:#b73545}
+.meta{font-size:12px;color:#66768a;line-height:1.6;margin:8px 0}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.small{font-size:11px;padding:7px 9px}.empty{text-align:center;padding:20px;color:#8491a2;font-size:13px}
+.ref-box{background:#eafaf4;border:1px solid #bdebd9;border-radius:13px;padding:13px;margin-top:12px}
+.ref-link{word-break:break-all;font-size:12px;color:#17694e;margin:8px 0}.plan-buy{margin-top:12px;width:100%}
+
+.task-grid{display:grid;gap:12px;margin:14px 0 24px}
+.task-card{background:#fff;border:1px solid #dceee8;border-radius:18px;padding:15px;box-shadow:0 8px 24px #163c5810}
+.task-card.done{background:#effbf6;border-color:#9cdec5}
+.task-head{display:flex;align-items:center;gap:12px}
+.task-icon{width:48px;height:48px;border-radius:14px;background:#e8f8f1;color:#087c5b;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.task-copy{flex:1;min-width:0}.task-copy b{display:block;font-size:14px}.task-copy small{color:var(--muted);font-size:11px}
+.task-state{font-size:11px;font-weight:800;padding:8px 10px;border-radius:20px;background:#edf2f8;color:#536277;white-space:nowrap}
+.task-card.done .task-state{background:#d7f8e9;color:#08734f}
+.task-video{height:8px;background:#edf2f7;border-radius:20px;overflow:hidden;margin:13px 0 10px}
+.task-video span{display:block;width:0;height:100%;background:linear-gradient(90deg,#39c99b,#2396c5);border-radius:20px}
+.task-card.running .task-video span{animation:taskFiveSeconds 5s linear forwards}
+@keyframes taskFiveSeconds{from{width:0}to{width:100%}}
+.history-tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.history-tabs button{flex:0 0 auto;background:#fff;color:#536277;border:1px solid var(--line);border-radius:22px;padding:10px 16px;font-weight:700}
+.history-tabs button.active{background:var(--navy);color:#fff}
+@media(min-width:700px){.task-grid{grid-template-columns:1fr 1fr}}
+
+@media(min-width:700px){.plan-list{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<section class="auth-wrap" id="authScreen"><div class="auth-card">
+<div class="brand"><span class="logo" aria-label="Logo MADA INVEST">MI</span>MADA INVEST</div>
+<div class="switch" id="authSwitch"><button id="tabReg" class="active" type="button">Inscription membre</button><button id="tabLogin" type="button">Connexion membre</button></div>
+<form id="regForm"><h1>Créer votre compte</h1><p class="sub">Inscrivez-vous pour accéder à votre espace membre.</p>
+<div class="field"><label>Nom complet</label><input id="rName" required></div>
+<div class="field"><label>Téléphone</label><input id="rPhone" required placeholder="03XXXXXXXX"></div>
+<div class="field"><label>E-mail</label><input id="rEmail" type="email" required></div>
+<div class="field"><label>Mot de passe</label><input id="rPass" type="password" minlength="6" required></div>
+<div class="field"><label>Code d'invitation</label><input id="rCode" required></div>
+<div class="error" id="rErr"></div><button class="btn primary full" id="regBtn">Créer mon compte</button></form>
+<form id="loginForm" class="hidden"><h1 id="loginTitle">Connexion membre</h1>
+<div class="field"><label>E-mail</label><input id="lEmail" type="email" required></div>
+<div class="field"><label>Mot de passe</label><input id="lPass" type="password" required></div>
+<div class="error" id="lErr"></div><button class="btn primary full" id="loginBtn">Se connecter</button></form>
+<p class="sub" style="font-size:11px;margin-top:16px">Connexion sécurisée par Firebase Authentication. Les demandes sont enregistrées dans Firestore et synchronisées en ligne.</p>
+</div></section>
+
+<div id="app" class="hidden"><header><div class="head-row"><div class="head-brand"><span class="logo" aria-label="Logo MADA INVEST">MI</span>MADA INVEST</div><span class="pill" id="userPill">Membre</span></div></header>
+<main class="wrap">
+<section class="page active" id="home"><div class="welcome"><h2>Bienvenue, <span id="helloName">Membre</span> 👋</h2><p>Votre espace MADA INVEST</p></div>
+<div class="stats"><div class="stat" data-go="wallet"><small>Solde disponible</small><strong id="myBalance">0 Ar</strong><small id="balanceHint">Choisissez un plan pour débloquer le retrait</small></div><div class="stat" data-go="plans"><small>Plan actif</small><strong id="myActivePlan">Aucun</strong><small>Toucher pour voir les plans</small></div><div class="stat" data-go="history"><small>Demandes en attente</small><strong id="myPending">0</strong><small>Toucher pour consulter</small></div><div class="stat" data-go="history"><small>Compte</small><strong>Actif</strong><small>Historique du compte</small></div></div>
+
+<div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
+<div class="panel"><h3>Mon lien d’invitation</h3><p class="sub">Partagez votre lien personnel.</p><div class="ref-box"><b>Mon code :</b> <span id="myInviteCode">—</span><div class="ref-link" id="myInviteLink">—</div>
+<div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier le lien</button><button class="btn light small" onclick="copyInviteCode()">Copier le code</button></div></div></div></section>
+<section class="page" id="tasks"><div class="welcome"><h2>Mes tâches quotidiennes 🎯</h2><p>10 tâches · animation de 5 secondes par tâche</p></div><div class="stats"><div class="stat"><small>Progression du jour</small><strong id="taskProgress">0/10</strong></div><div class="stat"><small>Gain journalier du plan</small><strong id="dailyPlanGain">—</strong></div><div class="stat"><small>Gain indicatif par tâche</small><strong id="perTaskGain">—</strong></div><div class="stat"><small>Gain du jour</small><strong id="earnedToday">0 Ar</strong></div></div><div class="notice">La progression est enregistrée dans votre compte. Le crédit réel des gains nécessite une validation sécurisée côté serveur Firebase ; cette page ne crédite pas elle-même le solde.</div><div id="dailyTasks" class="task-grid"></div></section>
+<section class="page" id="plans"><div class="panel"><h3>Nos 8 plans VIP</h3>
+<div class="notice"><b>Attention :</b> les rendements affichés ne sont pas garantis. Un rendement annoncé de 8 % par jour est extrêmement élevé et comporte un risque majeur. Vérifiez les autorisations et la capacité réelle de paiement avant tout investissement. Le choix d'un plan ne déclenche aucun paiement automatique.</div>
+<div class="plan-list" id="planList"></div></div></section>
+<section class="page" id="deposit"><div class="panel"><h3>Demande de dépôt</h3>
+<div class="notice"><b>Dépôt minimum : 5 000 Ar</b><br>Envoyez votre paiement au numéro ci-dessous, puis saisissez la référence exacte. Vérifiez le numéro et le bénéficiaire avant tout transfert.<div style="font-size:22px;font-weight:900;margin:12px 0;color:#0b6b52">0329334286</div><button type="button" class="btn light small" onclick="copyDepositNumber()">Copier le numéro</button><br><small>Le dépôt n'est crédité qu'après vérification effective par l'administrateur.</small></div>
+<form id="depForm"><div class="field"><label>Montant (Ar)</label><input id="dAmount" type="number" min="5000" required></div>
+<div class="field"><label>Moyen de paiement</label><select id="dMethod"><option>Orange Money</option><option>MVola</option><option>Airtel Money</option><option>Autre</option></select></div>
+<div class="field"><label>Référence de transaction</label><input id="dRef" required></div><div class="field"><label>Numéro expéditeur</label><input id="dSender" required></div><button class="btn primary full">Envoyer demande dépôt</button></form></div></section>
+<section class="page" id="withdraw"><div class="panel"><h3>Demande de retrait</h3><div class="notice">Après activation d'un plan VIP, vous pouvez demander un retrait de <b>10 000 Ar à 230 000 Ar</b>, dans la limite de votre solde disponible. Frais de service : <b>5 %</b>. Le montant net estimé vous sera affiché avant l'envoi. Une seule demande par jour. La demande reste en attente jusqu'à vérification par l'administrateur.</div><div class="ref-box" style="margin-bottom:12px">Solde actuel : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Plan VIP requis</b></div>
+<form id="wForm"><div class="field"><label>Montant brut demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="230000" step="1" required></div>
+<div class="metrics"><div class="metric"><small>FRAIS (5 %)</small><b id="withdrawFee">0 Ar</b></div><div class="metric"><small>VOUS RECEVEZ</small><b id="withdrawNet">0 Ar</b></div><div class="metric"><small>FRÉQUENCE</small><b>1 / jour</b></div></div>
+<div class="field"><label>Portefeuille de réception</label><select id="wMethod"><option>Orange Money</option><option>MVola</option><option>Airtel Money</option></select></div>
+<div class="field"><label>Numéro qui recevra l'argent</label><input id="wNumber" inputmode="tel" placeholder="034 00 000 00" required></div><div class="field"><label>Nom du bénéficiaire</label><input id="wName" required></div><p class="sub">Numéro de service dépôt : <b>0329334286</b>. Les demandes de retrait apparaissent dans le panneau Admin Firebase ; l'envoi d'un SMS automatique vers ce numéro nécessite une passerelle SMS externe.</p><button class="btn primary full">Envoyer demande retrait</button></form></div></section>
+<section class="page" id="history"><div class="welcome"><h2>Historique</h2><p>Suivez tous vos mouvements de compte</p><h2 style="margin-top:14px">Solde actuel : <span id="historyBalance">0 Ar</span></h2></div><div class="history-tabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Gain">Gains</button><button data-history-filter="Bonus">Bonus</button></div><div class="panel"><div id="myHistory"></div></div></section>
+<section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
+<div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
+<div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde du membre une seule fois.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciens dépôts déjà validés</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
+</main>
+<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
+<div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCypnXEzyN5Tdb4ZFVKH1yhOJ7huPXFtww",
+  authDomain: "mada-invest.firebaseapp.com",
+  projectId: "mada-invest",
+  storageBucket: "mada-invest.firebasestorage.app",
+  messagingSenderId: "290910120985",
+  appId: "1:290910120985:web:2bdb23f65bf8366ef04e88",
+  measurementId: "G-XHF2VFQXTZ"
+};
+const ADMIN_UID = "KHBhboQTcdYrXBlpy51HbkPC7xp2";
+// Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
+const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
+const MASTER_INVITE = "MADA2026";
+const DEPOSIT_NUMBER = "0329334286";
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
+let allRequests = [], myRequests = [], profileData = {};
+
+const plans = [
+["V1","5 000","400","133"],["V2","30 000","2 400","800"],["V3","60 000","4 800","1 600"],["V4","120 000","9 600","3 200"],
+["V5","250 000","20 000","6 666"],["V6","450 000","36 000","12 000"],["V7","800 000","64 000","21 333"],["V8","1 000 000","80 000","26 666"]
+];
+$("planList").innerHTML = plans.map(p => `<article class="plan vip"><div class="plan-top"><div class="plan-code">${p[0]}</div><div class="plan-title"><b>Plan ${p[0]}</b><small>${p[1]} Ar</small></div><span class="tag vip">VIP</span></div><div class="metrics"><div class="metric"><small>PRIX</small><b>${p[1]} Ar</b></div><div class="metric"><small>GAIN/JOUR ANNONCÉ</small><b>${p[2]} Ar</b></div><div class="metric"><small>TÂCHES/JOUR</small><b>3</b></div></div><div class="meta">Gain annoncé par tâche : <b>${p[3]} Ar</b><br>Durée : <b>60 jours</b></div><button class="btn light plan-buy" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir ce plan</button></article>`).join("");
+
+function showError(id, message){ const el=$(id); el.textContent=message; el.style.display="block"; }
+// L’espace Admin n’affiche jamais le formulaire d’inscription.
+if(AUTH_MODE === "admin"){
+  $("authSwitch").classList.add("hidden");
+  $("regForm").classList.add("hidden");
+  $("loginTitle").textContent = "Connexion administrateur";
+  $("loginForm").classList.remove("hidden");
+} else {
+  $("loginTitle").textContent = "Connexion membre";
+}
+function clearError(id){$(id).textContent="";$(id).style.display="none";}
+function authTab(which){
+  ["regForm","loginForm"].forEach(id=>$(id).classList.toggle("hidden",id!==which));
+  $("tabReg").classList.toggle("active",which==="regForm"); $("tabLogin").classList.toggle("active",which==="loginForm");
+}
+$("tabReg").onclick=()=>{clearError("rErr");authTab("regForm")};
+$("tabLogin").onclick=()=>{clearError("lErr");authTab("loginForm")};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
+const statusClass = s => s==="Validé"?"ok":s==="Refusé"?"no":"";
+function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
+document.querySelectorAll("[data-history-filter]").forEach(b=>b.onclick=()=>{historyFilter=b.dataset.historyFilter;document.querySelectorAll("[data-history-filter]").forEach(x=>x.classList.toggle("active",x===b));renderMine();});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};myRequests=[];allRequests=[];}
+function enter(user){
+  const userIsAdmin = user.uid === ADMIN_UID;
+  if((AUTH_MODE === "admin" && !userIsAdmin) || (AUTH_MODE === "member" && userIsAdmin)){
+    signOut(auth).then(()=>{
+      $("authScreen").classList.remove("hidden"); $("app").classList.add("hidden");
+      showError("lErr", AUTH_MODE === "admin" ? "Lien réservé à l’administrateur." : "Compte administrateur : utilisez le lien Admin dédié.");
+    });
+    return;
+  }
+  currentUser=user; isAdmin=userIsAdmin;
+  $("authScreen").classList.add("hidden");$("app").classList.remove("hidden");
+  $("userPill").textContent=isAdmin?"ADMIN":(user.displayName||user.email||"Membre");
+  $("helloName").textContent=user.displayName||user.email||"Membre";
+  $("memberNav").classList.toggle("hidden",isAdmin);$("adminNav").classList.toggle("hidden",!isAdmin);
+  go(isAdmin?"admin":"home"); startDataListeners();
+}
+async function createInviteCode(){
+  for(let i=0;i<8;i++){
+    const code="MI"+Math.random().toString(36).slice(2,8).toUpperCase();
+    const ref=doc(db,"inviteCodes",code), snap=await getDoc(ref);
+    if(!snap.exists()) return code;
+  }
+  throw new Error("Impossible de générer un code invitation. Réessayez.");
+}
+$("regForm").onsubmit=async e=>{
+ e.preventDefault();clearError("rErr");$("regBtn").disabled=true;
+ try{
+  const name=$("rName").value.trim(),phone=$("rPhone").value.trim(),email=$("rEmail").value.trim().toLowerCase(),password=$("rPass").value,code=$("rCode").value.trim().toUpperCase();
+  if(code!==MASTER_INVITE){const inv=await getDoc(doc(db,"inviteCodes",code));if(!inv.exists())throw new Error("Code invitation incorrect.");}
+  const cred=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(cred.user,{displayName:name});
+  const inviteCode=await createInviteCode();
+  await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,name,phone,email,inviteCode,referredBy:code,role:"member",createdAt:serverTimestamp()});
+  await setDoc(doc(db,"inviteCodes",inviteCode),{ownerUid:cred.user.uid,createdAt:serverTimestamp()});
+ }catch(err){showError("rErr",friendlyError(err));}
+ finally{$("regBtn").disabled=false;}
+};
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();clearError("lErr");$("loginBtn").disabled=true;
+ try{await signInWithEmailAndPassword(auth,$("lEmail").value.trim(),$("lPass").value);}
+ catch(err){showError("lErr",friendlyError(err));}
+ finally{$("loginBtn").disabled=false;}
+};
+function friendlyError(err){
+ const code=err?.code||"";
+ if(code==="auth/email-already-in-use")return "E-mail déjà utilisé.";
+ if(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found")return "E-mail ou mot de passe incorrect.";
+ if(code==="auth/weak-password")return "Le mot de passe doit contenir au moins 6 caractères.";
+ if(code==="permission-denied")return "Accès refusé par les règles Firestore. Vérifiez les règles de sécurité.";
+ return err?.message||"Une erreur est survenue.";
+}
+onAuthStateChanged(auth,user=>{
+ if(user)enter(user);
+ else{stopListeners();currentUser=null;isAdmin=false;$("app").classList.add("hidden");$("authScreen").classList.remove("hidden");if(AUTH_MODE === "admin"){$("loginForm").classList.remove("hidden");$("regForm").classList.add("hidden");}else{authTab("regForm");}}
+});
+function startDataListeners(){
+ stopListeners();
+ stopProfile=onSnapshot(doc(db,"users",currentUser.uid),snap=>{profileData=snap.exists()?snap.data():{};renderHome();},err=>console.warn("Profil: ",friendlyError(err)));
+ const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
+ stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
+ if(isAdmin){
+  stopRequests=onSnapshot(collection(db,"requests"),snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();},err=>alert("Erreur demandes Admin: "+friendlyError(err)));
+  stopMembers=onSnapshot(collection(db,"users"),snap=>{renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));},err=>alert("Erreur membres: "+friendlyError(err)));
+ }
+}
+function personalInvite(){
+ getDoc(doc(db,"users",currentUser.uid)).then(s=>{
+  const code=s.exists()?s.data().inviteCode:"";
+  $("myInviteCode").textContent=code||"—";
+  $("myInviteLink").textContent=code?location.origin+location.pathname+"?ref="+encodeURIComponent(code):"—";
+ }).catch(()=>{});
+}
+function renderHome(){
+ renderDailyTasks();
+ const balance=Number(profileData.balance||0), active=profileData.activePlan||null;
+ $("myBalance").textContent=fmt(balance);
+  if($("historyBalance"))$("historyBalance").textContent=fmt(balance);
+ $("myActivePlan").textContent=active?(active.code||"Actif"):"Aucun";
+ $("balanceHint").textContent=active?"Retrait possible selon les limites":"Solde bloqué jusqu'au choix d'un plan";
+ $("withdrawBalance").textContent=fmt(balance);
+ $("withdrawEligibility").textContent=active?"Plan actif — retrait autorisé":"Choisissez d'abord un plan VIP";
+ $("wAmount").max=Math.min(230000,balance);
+  updateWithdrawPreview();
+}
+let historyFilter="all";
+function renderMine(){
+ $("myPending").textContent=myRequests.filter(r=>(r.status||"En attente")==="En attente").length;
+ renderHome();
+ if($("historyBalance"))$("historyBalance").textContent=fmt(profileData.balance||0);
+ const filtered=myRequests.filter(r=>historyFilter==="all"||r.type===historyFilter).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ $("myHistory").innerHTML=filtered.length?filtered.map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.type)} — ${fmt(r.details?.netAmount??r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${esc(r.date||"")}<br>${r.type==="Retrait"?"Frais 5 % : "+fmt(r.details?.fee||0)+" · Net : "+fmt(r.details?.netAmount||0)+"<br>":""}Référence / numéro : ${esc(r.details?.reference||r.details?.number||"—")}</div></div>`).join(""):'<div class="empty">Aucun mouvement dans cette catégorie.</div>';
+ personalInvite();
+}
+const DAILY_TASKS = [
+ {id:"task01",icon:"🏠",label:"Consulter mon espace membre"},
+ {id:"task02",icon:"📋",label:"Lire les informations du jour"},
+ {id:"task03",icon:"💼",label:"Consulter mon plan VIP"},
+ {id:"task04",icon:"💰",label:"Vérifier mon solde"},
+ {id:"task05",icon:"📥",label:"Consulter mes informations de dépôt"},
+ {id:"task06",icon:"📤",label:"Lire les conditions de retrait"},
+ {id:"task07",icon:"🧾",label:"Vérifier mes demandes"},
+ {id:"task08",icon:"📚",label:"Consulter mon historique"},
+ {id:"task09",icon:"👥",label:"Vérifier mon code d’invitation"},
+ {id:"task10",icon:"🔔",label:"Consulter les notifications du compte"}
+];
+const DAILY_PLAN_GAINS={"V1":400,"V2":2400,"V3":4800,"V4":9600,"V5":20000,"V6":36000,"V7":64000,"V8":80000};
+let runningTaskId=null;
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function renderDailyTasks(){
+ const done=(profileData.dailyTasksDate===todayKey()&&Array.isArray(profileData.dailyTasksDone))?profileData.dailyTasksDone:[];
+ const el=$("dailyTasks"); if(!el)return;
+ const activeCode=profileData.activePlan?.code||"";
+ const dailyGain=DAILY_PLAN_GAINS[activeCode]||0;
+ $("taskProgress").textContent=done.length+"/10";
+ $("dailyPlanGain").textContent=dailyGain?fmt(dailyGain):"—";
+ $("perTaskGain").textContent=dailyGain?fmt(dailyGain/10):"—";
+ $("earnedToday").textContent=fmt(done.length===10?dailyGain:0);
+ el.innerHTML=DAILY_TASKS.map(t=>{
+  const isDone=done.includes(t.id),isRunning=runningTaskId===t.id;
+  return `<article class="task-card ${isDone?"done":""} ${isRunning?"running":""}">
+   <div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-copy"><b>${t.label}</b><small>${isDone?"Validée · Terminée":isRunning?"Animation en cours · 5 secondes":"Vidéo / animation · 5 secondes"}</small></div><span class="task-state">${isDone?"Terminée ✓":isRunning?"En cours…":"À faire"}</span></div>
+   <div class="task-video"><span></span></div>
+   <button class="btn ${isDone?"light":"primary"} small full data-task="${t.id}" ${isDone||isRunning?"disabled":""}>${isDone?"Validée ✓":isRunning?"Veuillez patienter…":"Lancer la tâche (5 s)"}</button>
+  </article>`;
+ }).join("");
+}
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function renderDailyTasks(){
+ const done=(profileData.dailyTasksDate===todayKey()&&Array.isArray(profileData.dailyTasksDone))?profileData.dailyTasksDone:[];
+ const el=$("dailyTasks"); if(!el)return;
+ el.innerHTML=DAILY_TASKS.map(t=>`<div class="list-item"><div class="item-top"><b>${t.icon} ${t.label}</b><button class="btn ${done.includes(t.id)?"light":"primary"} small" data-task="${t.id}" ${done.includes(t.id)?"disabled":""}>${done.includes(t.id)?"Terminée ✓":"Terminer"}</button></div></div>`).join("");
+ $("taskProgress").textContent=done.length+"/10 terminées aujourd’hui";
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-task]");if(!b)return;
+ if(!currentUser||isAdmin)return;
+ const id=b.dataset.task, done=(profileData.dailyTasksDate===todayKey()&&Array.isArray(profileData.dailyTasksDone))?[...profileData.dailyTasksDone]:[];
+ if(!DAILY_TASKS.some(t=>t.id===id)||done.includes(id)||runningTaskId)return;
+ runningTaskId=id;renderDailyTasks();
+ await new Promise(resolve=>setTimeout(resolve,5000));
+ try{
+  const latest=await getDoc(doc(db,"users",currentUser.uid));
+  const data=latest.exists()?latest.data():{};
+  const latestDone=(data.dailyTasksDate===todayKey()&&Array.isArray(data.dailyTasksDone))?[...data.dailyTasksDone]:[];
+  if(!latestDone.includes(id))latestDone.push(id);
+  await updateDoc(doc(db,"users",currentUser.uid),{dailyTasksDate:todayKey(),dailyTasksDone:latestDone});
+  profileData={...profileData,dailyTasksDate:todayKey(),dailyTasksDone:latestDone};
+ }catch(err){alert("Tsy voatahiry ilay tâche: "+friendlyError(err));}
+ finally{runningTaskId=null;renderDailyTasks();}
+});}
+ catch(err){alert("Tsy voatahiry ilay tâche: "+friendlyError(err));b.disabled=false;}
+});
+function renderRequestList(type,target){
+ const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ $(target).innerHTML=items.length?items.map(r=>{
+  const d=r.details||{};
+  const extra=type==="Dépôt"?`Référence : ${esc(d.reference)}<br>Expéditeur : ${esc(d.sender)}<br>Numéro dépôt : ${esc(d.paymentNumber)}`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}<br>Frais 5 % : ${fmt(d.fee||0)}<br>Montant net : ${fmt(d.netAmount||d.amount)}<br>Numéro service : ${esc(d.serviceNumber||DEPOSIT_NUMBER)}`;
+  return `<div class="list-item"><div class="item-top"><b>${esc(r.memberName)} — ${fmt(d.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">Téléphone : ${esc(r.phone)}<br>E-mail : ${esc(r.email)}<br>Moyen : ${esc(d.method)}<br>${extra}<br>Date : ${esc(r.date)}<br>ID : ${esc(r.id)}</div>${r.status==="En attente"?`<div class="actions"><button class="btn primary small" data-action="approve" data-id="${esc(r.id)}">VALIDER</button><button class="btn danger small" data-action="reject" data-id="${esc(r.id)}">REFUSER</button></div>`:""}</div>`;
+ }).join(""):'<div class="empty">Aucune demande.</div>';
+}
+function renderAdmin(){
+ $("nDep").textContent=allRequests.filter(r=>r.type==="Dépôt"&&r.status==="En attente").length;
+ $("nWith").textContent=allRequests.filter(r=>r.type==="Retrait"&&r.status==="En attente").length;
+ $("nAll").textContent=allRequests.length;
+ renderRequestList("Dépôt","depList");renderRequestList("Retrait","withList");
+ const history=[...allRequests].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ $("adminHistory").innerHTML=history.length?history.map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.memberName||"Membre")} — ${esc(r.type)} — ${fmt(r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${esc(r.phone||"")} · ${esc(r.email||"")}<br>${esc(r.date||"")}<br>ID membre : ${esc(r.uid||"")}</div></div>`).join(""):'<div class="empty">Aucun historique.</div>';
+}
+function renderMembers(members){
+ $("nMembers").textContent=members.length;
+ $("memberList").innerHTML=members.length?members.map(m=>`<div class="list-item"><b>${esc(m.name)}</b><div class="meta">${esc(m.phone)}<br>${esc(m.email)}</div></div>`).join(""):'<div class="empty">Aucun membre.</div>';
+}
+async function reviewRequest(requestId, status){
+ await runTransaction(db,async tx=>{
+  const reqRef=doc(db,"requests",requestId), reqSnap=await tx.get(reqRef);
+  if(!reqSnap.exists())throw new Error("Demande introuvable.");
+  const r=reqSnap.data();
+  if(r.status!=="En attente")throw new Error("Cette demande a déjà été traitée.");
+  const userRef=doc(db,"users",r.uid), userSnap=await tx.get(userRef);
+  if(!userSnap.exists())throw new Error("Profil membre introuvable.");
+  const u=userSnap.data(), amount=Number(r.details?.amount||0);
+  const updates={status,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid};
+  if(r.type==="Dépôt" && status==="Validé"){
+   if(!r.balanceCredited){tx.update(userRef,{balance:Number(u.balance||0)+amount});updates.balanceCredited=true;updates.creditedAmount=amount;}
+  }
+  if(r.type==="Retrait"){
+   if(status==="Validé"){
+    if(Number(u.balance||0)<amount)throw new Error("Solde insuffisant pour valider ce retrait.");
+    tx.update(userRef,{balance:Number(u.balance||0)-amount});
+    updates.balanceDebited=true;
+   }
+  }
+  tx.update(reqRef,updates);
+ });
+}
+async function syncLegacyDeposits(){
+ const old=allRequests.filter(r=>r.type==="Dépôt"&&r.status==="Validé"&&!r.balanceCredited);
+ let count=0;
+ for(const r of old){
+  await runTransaction(db,async tx=>{
+   const reqRef=doc(db,"requests",r.id), reqSnap=await tx.get(reqRef);
+   if(!reqSnap.exists())return;
+   const data=reqSnap.data();
+   if(data.status!=="Validé"||data.balanceCredited)return;
+   const userRef=doc(db,"users",data.uid), userSnap=await tx.get(userRef);
+   if(!userSnap.exists())throw new Error("Profil membre absent pour le dépôt "+r.id);
+   const amount=Number(data.details?.amount||0);
+   tx.update(userRef,{balance:Number(userSnap.data().balance||0)+amount});
+   tx.update(reqRef,{balanceCredited:true,creditedAmount:amount,creditedAt:serverTimestamp(),creditedBy:currentUser.uid});
+  });
+  count++;
+ }
+ alert(count?count+" ancien(s) dépôt(s) synchronisé(s). Vérifiez les soldes.":"Aucun ancien dépôt validé à synchroniser.");
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-action]");if(!b)return;
+ if(!isAdmin||currentUser?.uid!==ADMIN_UID){alert("Action réservée à l'administrateur.");return;}
+ b.disabled=true;
+ try{
+  if(b.dataset.action==="sync-legacy")await syncLegacyDeposits();
+  else{
+   const status=b.dataset.action==="approve"?"Validé":"Refusé";
+   if(!confirm("Confirmer "+status+" ? Pour un dépôt, vérifiez la transaction avant validation."))return;
+   await reviewRequest(b.dataset.id,status);
+  }
+ }catch(err){alert("Opération impossible : "+friendlyError(err));}
+ finally{b.disabled=false;}
+});
+async function submitRequest(type,details){
+ if(!currentUser||isAdmin)throw new Error("Compte membre requis.");
+ const userRef=doc(db,"users",currentUser.uid);
+ const profileSnap=await getDoc(userRef),profile=profileSnap.exists()?profileSnap.data():{};
+ if(type==="Retrait"){
+  if(!profile.activePlan)throw new Error("Tsy mbola nisafidy plan VIP ianao. Tsy mbola azo alaina ny solde.");
+  const today=new Date().toLocaleDateString("fr-CA");
+  const alreadyToday=myRequests.some(r=>r.type==="Retrait"&&r.dateKey===today);
+  if(alreadyToday)throw new Error("Une seule demande de retrait est autorisée par jour.");
+  const pending=myRequests.filter(r=>r.type==="Retrait"&&r.status==="En attente").reduce((sum,r)=>sum+Number(r.details?.amount||0),0);
+  if(Number(details.amount||0)>Number(profile.balance||0)-pending)throw new Error("Solde disponible insuffisant (en tenant compte des retraits en attente).");
+ }
+ await addDoc(collection(db,"requests"),{uid:currentUser.uid,memberName:profile.name||currentUser.displayName||"",email:currentUser.email||"",phone:profile.phone||"",type,details,status:"En attente",date:new Date().toLocaleString("fr-FR"),dateKey:new Date().toLocaleDateString("fr-CA"),serviceNumber:DEPOSIT_NUMBER,createdAt:serverTimestamp()});
+ alert("Demande enregistrée dans Firebase. Statut : En attente.");
+}
+async function selectPlan(code,priceText){
+ if(!currentUser||isAdmin){alert("Compte membre requis.");return;}
+ const price=Number(String(priceText).replace(/\s/g,""));
+ if(!Number.isFinite(price)||price<=0)return;
+ if(profileData.activePlan){alert("Vous avez déjà un plan actif.");return;}
+ if(!confirm("Activer le plan "+code+" pour "+fmt(price)+" ? Le prix sera déduit du solde."))return;
+ try{
+  await runTransaction(db,async tx=>{
+   const ref=doc(db,"users",currentUser.uid),snap=await tx.get(ref);
+   if(!snap.exists())throw new Error("Profil membre introuvable.");
+   const u=snap.data(),balance=Number(u.balance||0);
+   if(u.activePlan)throw new Error("Un plan est déjà actif sur ce compte.");
+   if(balance<price)throw new Error("Solde insuffisant. Effectuez un dépôt et attendez sa validation.");
+   tx.update(ref,{balance:balance-price,activePlan:{code,price,activatedAt:new Date().toISOString(),status:"Actif"},planActivatedAt:serverTimestamp()});
+  });
+  alert("Plan "+code+" activé. Le solde restant est disponible selon les règles de retrait.");go("home");
+ }catch(err){alert(friendlyError(err));}
+}
+$("depForm").onsubmit=async e=>{
+ e.preventDefault();const amount=+$("dAmount").value;if(amount<5000){alert("Le dépôt minimum est de 5 000 Ar.");return;}
+ const btn=e.submitter; if(btn)btn.disabled=true;
+ try{await submitRequest("Dépôt",{amount,method:$("dMethod").value,reference:$("dRef").value.trim(),sender:$("dSender").value.trim(),paymentNumber:DEPOSIT_NUMBER});e.target.reset();}
+ catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
+};
+function updateWithdrawPreview(){
+ const amount=Number($("wAmount")?.value||0),fee=Math.round(amount*0.05),net=Math.max(0,amount-fee);
+ if($("withdrawFee"))$("withdrawFee").textContent=fmt(fee);
+ if($("withdrawNet"))$("withdrawNet").textContent=fmt(net);
+}
+$("wAmount").addEventListener("input",updateWithdrawPreview);
+$("wForm").onsubmit=async e=>{
+ e.preventDefault();const amount=+$("wAmount").value;if(amount<10000||amount>230000){alert("Le retrait doit être entre 10 000 Ar et 230 000 Ar.");return;}
+ const btn=e.submitter;if(btn)btn.disabled=true;
+ try{const fee=Math.round(amount*0.05),netAmount=amount-fee;
+  await submitRequest("Retrait",{amount,fee,netAmount,feeRate:0.05,method:$("wMethod").value,number:$("wNumber").value.trim(),beneficiary:$("wName").value.trim(),serviceNumber:DEPOSIT_NUMBER});e.target.reset();}
+ catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
+};
+async function copyText(value,label){
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}else{const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();if(!document.execCommand("copy"))throw new Error("copy failed");t.remove();}alert(label+" copié.");}
+ catch(_){prompt("Copiez ce texte :",value);}
+}
+window.copyDepositNumber=()=>copyText(DEPOSIT_NUMBER,"Numéro de dépôt");
+window.copyInvite=()=>{const v=$("myInviteLink").textContent;if(!v||v==="—")return alert("Lien invitation non disponible.");copyText(v,"Lien");};
+window.copyInviteCode=()=>{const v=$("myInviteCode").textContent;if(!v||v==="—")return alert("Code invitation non disponible.");copyText(v,"Code");};
+window.selectPlan=selectPlan;
+async function logout(){await signOut(auth);}
+$("memberOut").onclick=logout;$("adminOut").onclick=logout;
+const refParam=new URLSearchParams(location.search).get("ref");if(refParam)$("rCode").value=refParam;
+</script>
+</body></html>
