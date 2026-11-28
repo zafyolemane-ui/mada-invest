@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — plateforme digitale"><title>MADA INVEST — Plateforme</title>
+<meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — plateforme digitale"><title>MADA INVEST — Nouvelle version</title>
+<!-- MADA INVEST build: 2026-11-28; Admin UID corrected -->
 <style>
 :root{--navy:#0b1b31;--teal:#39c99b;--blue:#315be8;--bg:#f3f6fb;--ink:#17263b;--muted:#77869a;--line:#e7edf4}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -94,7 +95,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 <form id="loginForm" class="hidden"><h1 id="loginTitle">Connexion membre</h1>
 <div class="field"><label>E-mail</label><input id="lEmail" type="email" required></div>
 <div class="field"><label>Mot de passe</label><input id="lPass" type="password" required></div>
-<div class="error" id="lErr"></div><button class="btn primary full" id="loginBtn">Se connecter</button></form>
+<div class="error" id="lErr"></div><button class="btn primary full" id="loginBtn">Se connecter</button><button class="btn light full" id="resetPassBtn" type="button" style="margin-top:10px">Mot de passe oublié ?</button></form>
 <p class="sub" style="font-size:11px;margin-top:16px">Connexion sécurisée par Firebase Authentication. Les demandes sont enregistrées dans Firestore et synchronisées en ligne.</p>
 </div></section>
 
@@ -104,6 +105,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 <div class="stats"><div class="stat" data-go="wallet"><small>Solde disponible</small><strong id="myBalance">0 Ar</strong><small id="balanceHint">Choisissez un plan pour débloquer le retrait</small></div><div class="stat" data-go="plans"><small>Plan actif</small><strong id="myActivePlan">Aucun</strong><small>Toucher pour voir les plans</small></div><div class="stat" data-go="history"><small>Demandes en attente</small><strong id="myPending">0</strong><small>Toucher pour consulter</small></div><div class="stat" data-go="history"><small>Compte</small><strong>Actif</strong><small>Historique du compte</small></div></div>
 
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
+<div class="panel"><h3>Mon identifiant membre</h3><p class="sub">Votre identifiant personnel MADA INVEST.</p><div class="ref-box"><b id="myMemberId">Chargement...</b></div></div>
 <div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
 <section class="page" id="tasks"><div class="panel"><h3>Mes 10 tâches du jour</h3><p class="sub">10 tâches maximum par cycle. Le cycle suivant s’ouvre 24 heures après la fin des 10 tâches. Un plan VIP actif est nécessaire. Les montants affichés sont des estimations calculées à partir du taux journalier du plan ; aucune somme n’est créditée automatiquement.</p><div class="plan-active-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>Gain journalier indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Valeur indicative par tâche :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>État du cycle :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">—</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées</p></div></section>
 <section class="page" id="plans"><div class="panel"><h3>Nos 8 plans VIP</h3>
@@ -129,7 +131,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -141,7 +143,7 @@ const firebaseConfig = {
   appId: "1:290910120985:web:2bdb23f65bf8366ef04e88",
   measurementId: "G-XHF2VFQXTZ"
 };
-const ADMIN_UID = "OnaWeWwrwbhW7JoE2DIrwE9M8c73";
+const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43"; // zafyolemane@gmail.com
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
 const DEPOSIT_NUMBERS = {"Orange Money":"0329334286","YAS":"0385850529"};
@@ -206,7 +208,7 @@ function enter(user){
 async function resolveReferrer(refValue){
  if(!refValue)return null;
  // Nouveaux liens utilisent directement l’UID; anciens liens-code restent acceptés pour compatibilité.
- const direct=await getDoc(doc(db,"users",refValue));
+ const direct=await getDoc(doc(db,"publicProfiles",refValue));
  if(direct.exists())return refValue;
  const old=await getDoc(doc(db,"inviteCodes",refValue.toUpperCase()));
  if(old.exists()&&old.data().ownerUid)return old.data().ownerUid;
@@ -216,11 +218,14 @@ $("regForm").onsubmit=async e=>{
  e.preventDefault();clearError("rErr");$("regBtn").disabled=true;
  try{
   const name=$("rName").value.trim(),phone=$("rPhone").value.trim(),email=$("rEmail").value.trim().toLowerCase(),password=$("rPass").value;
-  const refValue=new URLSearchParams(location.search).get("ref");
-  const referredByUid=await resolveReferrer(refValue);
   const cred=await createUserWithEmailAndPassword(auth,email,password);
   await updateProfile(cred.user,{displayName:name});
-  await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,name,phone,email,role:"member",...(referredByUid?{referredByUid}:{}),createdAt:serverTimestamp()});
+  const refValue=new URLSearchParams(location.search).get("ref");
+  const referredByUid=await resolveReferrer(refValue);
+  const memberId="MADA-"+cred.user.uid.slice(0,8).toUpperCase();
+  const createdAt=serverTimestamp();
+  await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,memberId,name,phone,email,role:"member",...(referredByUid?{referredByUid}:{}),createdAt});
+  await setDoc(doc(db,"publicProfiles",cred.user.uid),{uid:cred.user.uid,memberId,name,...(referredByUid?{referredByUid}:{}),createdAt});
  }catch(err){showError("rErr",friendlyError(err));}
  finally{$("regBtn").disabled=false;}
 };
@@ -229,6 +234,15 @@ $("loginForm").onsubmit=async e=>{
  try{await signInWithEmailAndPassword(auth,$("lEmail").value.trim(),$("lPass").value);}
  catch(err){showError("lErr",friendlyError(err));}
  finally{$("loginBtn").disabled=false;}
+};
+$("resetPassBtn").onclick=async()=>{
+  clearError("lErr");
+  const email=$("lEmail").value.trim().toLowerCase();
+  if(!email){showError("lErr","Entrez d’abord votre adresse e-mail.");return;}
+  try{
+    await sendPasswordResetEmail(auth,email);
+    showError("lErr","E-mail de réinitialisation envoyé. Vérifiez votre boîte de réception et les courriers indésirables.");
+  }catch(err){showError("lErr",friendlyError(err));}
 };
 function friendlyError(err){
  const code=err?.code||"";
@@ -244,7 +258,15 @@ onAuthStateChanged(auth,user=>{
 });
 function startDataListeners(){
  stopListeners();
- stopProfile=onSnapshot(doc(db,"users",currentUser.uid),snap=>{profileData=snap.exists()?snap.data():{};renderHome();renderTeam();},err=>console.warn("Profil: ",friendlyError(err)));
+ stopProfile=onSnapshot(doc(db,"users",currentUser.uid),snap=>{
+  profileData=snap.exists()?snap.data():{};
+  if(snap.exists()&&!isAdmin){
+   const memberId=profileData.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase());
+   if(!profileData.memberId){profileData.memberId=memberId;setDoc(doc(db,"users",currentUser.uid),{memberId},{merge:true}).catch(err=>console.warn("ID membre:",friendlyError(err)));}
+   setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{})},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
+  }
+  renderHome();renderTeam();
+ },err=>console.warn("Profil: ",friendlyError(err)));
  const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
  stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
  if(isAdmin){
@@ -260,6 +282,7 @@ function personalInvite(){
 function renderHome(){
  renderDailyTasks();
  const balance=Number(profileData.balance||0), active=profileData.activePlan||null;
+ $("myMemberId").textContent=profileData.memberId||("MADA-"+(currentUser?.uid||"").slice(0,8).toUpperCase());
  $("myBalance").textContent=fmt(balance);
  $("myActivePlan").textContent=active?(active.code||"Actif"):"Aucun";
  $("balanceHint").textContent=active?"Retrait possible selon les limites":"Solde bloqué jusqu'au choix d'un plan";
@@ -356,7 +379,7 @@ document.addEventListener("click",async e=>{
 async function renderTeam(){
  if(!currentUser||isAdmin)return;
  try{
-  const getLevel=async uid=>{const qy=query(collection(db,"users"),where("referredByUid","==",uid));const sn=await getDocs(qy);return sn.docs.map(d=>({id:d.id,...d.data()}));};
+  const getLevel=async uid=>{const qy=query(collection(db,"publicProfiles"),where("referredByUid","==",uid));const sn=await getDocs(qy);return sn.docs.map(d=>({id:d.id,...d.data()}));};
   const l1=await getLevel(currentUser.uid),l2a=await Promise.all(l1.map(x=>getLevel(x.id))),l2=l2a.flat(),l3a=await Promise.all(l2.map(x=>getLevel(x.id))),l3=l3a.flat();
   $("teamL1").textContent=l1.length;$("teamL2").textContent=l2.length;$("teamL3").textContent=l3.length;
   const all=[...l1.map(x=>({...x,level:1})),...l2.map(x=>({...x,level:2})),...l3.map(x=>({...x,level:3}))];
@@ -381,7 +404,7 @@ function renderAdmin(){
 }
 function renderMembers(members){
  $("nMembers").textContent=members.length;
- $("memberList").innerHTML=members.length?members.map(m=>`<div class="list-item"><b>${esc(m.name)}</b><div class="meta">${esc(m.phone)}<br>${esc(m.email)}</div></div>`).join(""):'<div class="empty">Aucun membre.</div>';
+ $("memberList").innerHTML=members.length?members.map(m=>`<div class="list-item"><b>${esc(m.name)}</b><div class="meta>ID membre : ${esc(m.memberId||("MADA-"+String(m.uid||m.id||"").slice(0,8).toUpperCase()))}<br>${esc(m.phone)}<br>${esc(m.email)}</div></div>`).join(""):'<div class="empty">Aucun membre.</div>';
 }
 async function reviewRequest(requestId, status){
  await runTransaction(db,async tx=>{
