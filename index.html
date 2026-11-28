@@ -129,7 +129,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -141,7 +141,7 @@ const firebaseConfig = {
   appId: "1:290910120985:web:2bdb23f65bf8366ef04e88",
   measurementId: "G-XHF2VFQXTZ"
 };
-const ADMIN_UID = "d7GFIS8UrpMer1mHnfmi0SH80Zk2"; // zafitianabrita@gmail.com
+const ADMIN_UID = "OnaWeWwrwbhW7JoE2DIrwE9M8c73";
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
 const DEPOSIT_NUMBERS = {"Orange Money":"0329334286","YAS":"0385850529"};
@@ -229,15 +229,6 @@ $("loginForm").onsubmit=async e=>{
  try{await signInWithEmailAndPassword(auth,$("lEmail").value.trim(),$("lPass").value);}
  catch(err){showError("lErr",friendlyError(err));}
  finally{$("loginBtn").disabled=false;}
-};
-$("resetPassBtn").onclick=async()=>{
-  clearError("lErr");
-  const email=$("lEmail").value.trim().toLowerCase();
-  if(!email){showError("lErr","Entrez d’abord votre adresse e-mail.");return;}
-  try{
-    await sendPasswordResetEmail(auth,email);
-    showError("lErr","E-mail de réinitialisation envoyé. Vérifiez votre boîte de réception et les courriers indésirables.");
-  }catch(err){showError("lErr",friendlyError(err));}
 };
 function friendlyError(err){
  const code=err?.code||"";
