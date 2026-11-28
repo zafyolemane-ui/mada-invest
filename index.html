@@ -1,180 +1,526 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1b31">
-<title>MADA INVEST</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — plateforme digitale"><title>MADA INVEST — Nouvelle version</title>
+<!-- MADA INVEST build: 2026-11-28; Admin UID corrected -->
 <style>
-:root{--navy:#0b1b31;--navy2:#142b49;--teal:#35c99a;--blue:#4169e1;--bg:#f2f5fa;--card:#fff;--muted:#68778c;--line:#e4eaf1;--red:#d94b58;--gold:#e4a72e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17263b}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
-header{background:linear-gradient(130deg,var(--navy),var(--navy2));color:#fff;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px #0b1b3120}
-.brand{font-weight:900;letter-spacing:1px;font-size:20px}.brand span{color:var(--teal)}.pill{font-size:12px;background:#ffffff20;border:1px solid #ffffff35;padding:7px 10px;border-radius:30px}
-main{max-width:1100px;margin:24px auto;padding:0 15px 100px}.auth-wrap{max-width:460px;margin:7vh auto}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 28px #132b4910;margin-bottom:16px}.hero{background:linear-gradient(130deg,#0b1b31,#1b4165);color:white;border:0}.hero p{color:#d2deea}.muted,.meta{color:var(--muted);font-size:13px}.tabs,.nav{display:flex;gap:8px;flex-wrap:wrap}.tab,.nav button{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:12px;color:#30435c}.tab.active,.nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d9e1eb;border-radius:11px;background:#fff;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4169e11c}
-.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:800}.primary{background:var(--teal);color:#062b22}.dark{background:var(--navy);color:#fff}.danger{background:#ffe8e9;color:#a92332}.outline{background:white;border:1px solid var(--line);color:#23364d}.full{width:100%;margin-top:14px}.btn:disabled{opacity:.55;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.stat{background:#ffffff15;border:1px solid #ffffff25;border-radius:14px;padding:14px}.stat small{display:block;color:#d3deeb}.stat strong{font-size:22px;display:block;margin-top:5px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.statbox{background:white;border:1px solid var(--line);border-radius:15px;padding:15px}.statbox small{color:var(--muted)}.statbox strong{display:block;font-size:22px;margin-top:6px}
-.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}.section-title h2{font-size:19px;margin:0}.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.plan{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff}.plan h3{margin:0 0 6px}.price{font-size:23px;font-weight:900;color:#153a61}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}.metric{background:#f3f7fb;border-radius:10px;padding:9px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{font-size:14px}.list-item{border:1px solid var(--line);padding:14px;border-radius:13px;margin:10px 0;background:white}.item-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.status{font-size:11px;border-radius:20px;padding:5px 9px;background:#fff3d9;color:#895c00}.status.ok{background:#ddf8ed;color:#08734d}.status.no{background:#ffe5e7;color:#a92332}.actions{display:flex;gap:8px;margin-top:12px}.task{display:flex;gap:12px;align-items:center}.task-icon{font-size:25px}.task button{margin-left:auto}.notice{background:#fff7e6;border:1px solid #f3dfb4;padding:12px;border-radius:12px;color:#76520d;font-size:13px}.error{color:#b42332;font-size:13px;margin-top:10px}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:9px max(8px,calc((100% - 900px)/2));justify-content:center;z-index:6}.nav button{flex:1;max-width:150px;font-size:12px;padding:10px 6px}.page{display:none}.page.active{display:block}
-@media(max-width:650px){main{margin:14px auto}.grid,.plan-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.card{padding:16px}.nav button{font-size:11px}.brand{font-size:18px}}
+:root{--navy:#0b1b31;--teal:#39c99b;--blue:#315be8;--bg:#f3f6fb;--ink:#17263b;--muted:#77869a;--line:#e7edf4}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px 16px;background:radial-gradient(circle at 15% 10%,#4dd6b0 0,transparent 32%),radial-gradient(circle at 90% 90%,#4b78e8 0,transparent 34%),linear-gradient(145deg,#07172c,#123b56 58%,#0a263d)}
+.auth-card{width:min(100%,460px);background:rgba(255,255,255,.97);border:1px solid #ffffff80;border-radius:26px;padding:25px;box-shadow:0 24px 70px #00142655;backdrop-filter:blur(12px)}
+.entry-hero{margin:-25px -25px 22px;padding:25px 24px 22px;border-radius:26px 26px 20px 20px;background:linear-gradient(125deg,#0c2942,#126b70 62%,#269b86);color:white;position:relative;overflow:hidden}
+.entry-hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff30;border-radius:50%;right:-55px;top:-70px;box-shadow:0 0 0 22px #ffffff0d,0 0 0 44px #ffffff08}
+.entry-brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:900;letter-spacing:.5px;position:relative;z-index:1}
+.entry-brand .logo{width:48px;height:48px;background:linear-gradient(135deg,#b8ffe5,#57d6c0);color:#07344a;border:1px solid #ffffff55}
+.entry-kicker{display:inline-block;margin-top:18px;padding:6px 10px;border-radius:20px;background:#ffffff20;color:#d7fff2;font-size:10px;font-weight:900;letter-spacing:1.4px}
+.entry-hero h1{font-size:25px;line-height:1.15;margin:10px 0 7px;max-width:310px;position:relative;z-index:1}
+.entry-hero p{font-size:12px;line-height:1.6;color:#d9f2ee;margin:0;max-width:340px;position:relative;z-index:1}
+.entry-mark{display:flex;gap:7px;margin-top:17px;position:relative;z-index:1}.entry-mark i{display:block;width:25px;height:4px;border-radius:9px;background:#76e5c5}.entry-mark i:nth-child(2){width:14px;background:#e9d28a}.entry-mark i:nth-child(3){width:8px;background:#8eb9ff}
+.brand,.head-brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:900;color:#0b1b31;margin-bottom:22px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#54dfb6,#2396c5);display:grid;place-items:center;font-size:24px;color:#08233b}
+.auth-card h1{font-size:22px;margin:0 0 8px}.sub,.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#536277}
+.field input,.field select{width:100%;border:1px solid #dfe6ef;border-radius:11px;padding:13px;background:#fff}
+.btn{padding:12px 15px;border-radius:11px;font-weight:800}.primary{background:var(--teal);color:#082b25}.dark{background:var(--navy);color:white}
+.light{background:#edf2f8;color:#263b54}.danger{background:#fff0f1;color:#b83243}.full{width:100%}
+.switch{display:flex;gap:7px;margin-bottom:17px}.switch button{flex:1;padding:10px;border-radius:9px;background:#eef2f7;color:#526176;font-weight:bold}
+.switch button.active{background:#dff8ef;color:#117452}.error{display:none;color:#c43b4c;font-size:12px;margin:8px 0}
+header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:0;z-index:5}
+.head-row{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.head-brand{color:white;margin:0;font-size:19px}.head-brand .logo{width:38px;height:38px}.pill{background:#1a304a;padding:9px 11px;border-radius:10px;font-size:12px}
+.wrap{max-width:900px;margin:16px auto;padding:0 13px 90px}.welcome{background:linear-gradient(120deg,#173c58,#0b1b31);color:white;padding:19px;border-radius:18px}
+.welcome h2{margin:0 0 5px}.welcome p{margin:0;color:#cad5e1;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}
+.stat,.panel,.plan{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat small{color:var(--muted);font-size:11px}.stat[data-go]{cursor:pointer;transition:transform .15s,box-shadow .15s}.stat[data-go]:active{transform:scale(.98)}.stat strong{display:block;font-size:19px;margin-top:5px}
+.panel{margin:12px 0}.panel h3{margin:0 0 12px;font-size:17px}.page{display:none}.page.active{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:8}
+.nav-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(7,minmax(58px,1fr))}
+.nav button{background:white;color:#8592a3;padding:8px 1px;font-size:10px;font-weight:bold}
+.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:var(--blue)}
+.plan-list{display:grid;gap:10px}.plan{position:relative}.plan.vip{border:2px solid #efd15c}
+.plan-top{display:flex;align-items:center;gap:10px;margin-bottom:13px}.plan-code{width:51px;height:51px;border-radius:14px;background:#e2ebff;color:#2d53bc;display:grid;place-items:center;font-size:19px;font-weight:900}
+.vip .plan-code{background:#fff2c8;color:#a35b19}.plan-title{flex:1}.plan-title b{display:block}.plan-title small{color:var(--muted)}
+.tag{font-size:10px;font-weight:800;background:#eef2f7;padding:6px 9px;border-radius:18px}.tag.vip{background:#fff0be;color:#8a560d}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.metric{background:#f7f9fc;border-radius:10px;padding:9px 3px;text-align:center}
+.metric:nth-child(2){background:#eafaf4}.metric:nth-child(3){background:#edf2ff}
+.metric small{font-size:9px;color:#8794a5;display:block;margin-bottom:5px}.metric b{font-size:11px}
+.notice{background:#fff7df;border:1px solid #f0d98a;color:#815b12;padding:11px;border-radius:11px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.payment-number{display:block;font-size:25px;line-height:1.2;font-weight:900;letter-spacing:1px;color:#075f4b;background:#e8fff5;border:1px solid #b7ead7;border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-variant-numeric:tabular-nums}.payment-label{font-size:11px;font-weight:800;color:#735314}.task-gain{font-size:11px;font-weight:800;color:#087b58;background:#e8faf2;border-radius:8px;padding:6px 8px;display:inline-block;margin-top:8px}.task-daily-gain{color:#087b58;font-weight:900}
+.list-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.status{font-size:10px;font-weight:bold;border-radius:18px;padding:6px 8px;background:#fff4d7;color:#946200}
+.status.ok{background:#def8ec;color:#117452}.status.no{background:#ffebed;color:#b73545}
+.meta{font-size:12px;color:#66768a;line-height:1.6;margin:8px 0}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.small{font-size:11px;padding:7px 9px}.empty{text-align:center;padding:20px;color:#8491a2;font-size:13px}
+.ref-box{background:#eafaf4;border:1px solid #bdebd9;border-radius:13px;padding:13px;margin-top:12px}
+.ref-link{word-break:break-all;font-size:12px;color:#17694e;margin:8px 0}.plan-buy{margin-top:12px;width:100%}
+
+.task-card{border:1px solid #dce8e5;border-radius:14px;padding:14px;margin:10px 0;background:#fff}
+.task-head{display:flex;align-items:center;gap:12px}
+.task-icon{width:48px;height:48px;border-radius:13px;background:#e6f8f1;color:#087b58;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.task-info{flex:1;min-width:0}.task-info b{display:block}.task-info small{color:var(--muted);display:block;margin-top:4px}
+.task-state{font-size:11px;font-weight:800;border-radius:20px;padding:7px 10px;background:#edf2f8;color:#526176}
+.task-state.done{background:#d9f8e9;color:#087b58}
+.task-progress{height:7px;background:#e8eef4;border-radius:20px;overflow:hidden;margin-top:12px}
+.task-progress span{display:block;height:100%;width:0;background:var(--teal);transition:width 5s linear}
+.task-card.running .task-progress span{width:100%}
+.history-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 0 10px}
+.history-tabs button{white-space:nowrap;border-radius:22px;padding:10px 15px;background:#edf2f8;color:#536277;font-weight:700}
+.history-tabs button.active{background:var(--navy);color:#fff}
+.fee-preview{background:#edf7ff;border-radius:11px;padding:12px;margin:10px 0;font-size:12px;line-height:1.7}
+.nav-inner{overflow-x:auto}
+.nav button{min-width:58px}
+@media(min-width:700px){.plan-list{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr)}}
+
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.team-stat{background:#f3f7fb;border-radius:12px;padding:12px;text-align:center}.team-stat b{display:block;font-size:20px;color:#0b6b52}.team-stat small{font-size:10px;color:#66768a}
+.countdown{font-size:19px;font-weight:900;color:#0b6b52;margin-top:6px;font-variant-numeric:tabular-nums}
+.locked{opacity:.68}.plan-active-box{background:#eafaf4;border:1px solid #bdebd9;border-radius:13px;padding:13px;margin:12px 0}
+@media(max-width:390px){.nav button{font-size:9px}.nav button span{font-size:18px}.team-grid{gap:5px}.team-stat{padding:9px 4px}}
 </style>
 </head>
 <body>
-<header><div class="brand">MADA <span>INVEST</span></div><div style="display:flex;align-items:center;gap:8px"><span id="userPill" class="pill">Visiteur</span><button id="logoutBtn" class="btn outline hidden">Sortir</button></div></header>
-<main>
-<section id="authScreen" class="auth-wrap">
- <div class="card hero"><h1>Bienvenue sur MADA INVEST</h1><p>Votre espace personnel de suivi des demandes, plans et tâches.</p></div>
- <div class="card">
-  <div class="tabs"><button class="tab active" id="tabLogin">Connexion</button><button class="tab" id="tabRegister">Inscription</button></div>
-  <form id="loginForm">
-   <label>E-mail</label><input id="loginEmail" type="email" required autocomplete="email">
-   <label>Mot de passe</label><input id="loginPassword" type="password" required autocomplete="current-password">
-   <button class="btn primary full" type="submit" id="loginBtn">Se connecter</button>
-   <button class="btn outline full" type="button" id="resetBtn">Mot de passe oublié</button>
-  </form>
-  <form id="registerForm" class="hidden">
-   <label>Nom complet</label><input id="regName" required maxlength="80">
-   <label>Téléphone</label><input id="regPhone" required maxlength="30">
-   <label>E-mail</label><input id="regEmail" type="email" required autocomplete="email">
-   <label>Mot de passe (6 caractères minimum)</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password">
-   <button class="btn primary full" type="submit" id="registerBtn">Créer mon compte</button>
-  </form>
-  <div id="authError" class="error"></div>
- </div>
-</section>
+<section class="auth-wrap" id="authScreen"><div class="auth-card">
+<div class="entry-hero"><div class="entry-brand"><span class="logo">M</span><span>MADA INVEST</span></div><span class="entry-kicker">PLATEFORME DIGITALE</span><h1>Bienvenue sur MADA INVEST</h1><p>Votre espace personnel pour consulter votre compte, vos plans et vos activités en toute simplicité.</p><div class="entry-mark"><i></i><i></i><i></i></div></div>
+<div class="switch" id="authSwitch"><button id="tabReg" class="active" type="button">Inscription membre</button><button id="tabLogin" type="button">Connexion membre</button></div>
+<form id="regForm"><h1>Créer votre compte</h1><p class="sub">Inscrivez-vous pour accéder à votre espace membre.</p>
+<div class="field"><label>Nom complet</label><input id="rName" required></div>
+<div class="field"><label>Téléphone</label><input id="rPhone" required placeholder="03XXXXXXXX"></div>
+<div class="field"><label>E-mail</label><input id="rEmail" type="email" required></div>
+<div class="field"><label>Mot de passe</label><input id="rPass" type="password" minlength="6" required></div>
+<div class="notice">Inscription par lien personnel. Aucun code d’invitation n’est nécessaire.</div>
+<div class="error" id="rErr"></div><button class="btn primary full" id="regBtn">Créer mon compte</button></form>
+<form id="loginForm" class="hidden"><h1 id="loginTitle">Connexion membre</h1>
+<div class="field"><label>E-mail</label><input id="lEmail" type="email" required></div>
+<div class="field"><label>Mot de passe</label><input id="lPass" type="password" required></div>
+<div class="error" id="lErr"></div><button class="btn primary full" id="loginBtn">Se connecter</button><button class="btn light full" id="resetPassBtn" type="button" style="margin-top:10px">Mot de passe oublié ?</button></form>
+<p class="sub" style="font-size:11px;margin-top:16px">Connexion sécurisée par Firebase Authentication. Les demandes sont enregistrées dans Firestore et synchronisées en ligne.</p>
+</div></section>
 
-<section id="app" class="hidden">
- <div id="memberArea">
-  <section id="homePage" class="page active">
-   <div class="card hero"><h2 id="helloName">Bonjour</h2><p>Bienvenue dans votre espace MADA INVEST.</p>
-    <div class="stats"><div class="stat"><small>Mon solde</small><strong id="balance">0 Ar</strong></div><div class="stat"><small>Plan actif</small><strong id="activePlan">Aucun</strong></div><div class="stat"><small>Demandes en attente</small><strong id="pendingCount">0</strong></div></div>
-   </div>
-   <div class="card"><b>Mon identifiant membre</b><p id="memberId" class="muted">—</p><b>Mon lien d'invitation</b><p id="inviteLink" class="meta" style="overflow-wrap:anywhere">—</p><button class="btn outline" id="copyInvite">Copier le lien</button></div>
-   <div class="notice">Les plans et gains affichés ne constituent pas une promesse de rendement. Aucun bénéfice ni retrait n'est garanti. Vérifiez les conditions et la légalité avant tout paiement.</div>
-  </section>
-  <section id="plansPage" class="page"><div class="section-title"><h2>Plans VIP</h2></div><div id="plansList" class="plan-grid"></div><div class="notice">Les valeurs présentées sont indicatives et ne garantissent aucun revenu. L'activation d'un plan déduit son prix du solde après confirmation.</div></section>
-  <section id="tasksPage" class="page"><div class="section-title"><h2>Mes tâches</h2><span id="taskCount" class="pill" style="background:#eaf2f8;color:#244">0/10</span></div><div class="card"><p class="muted">Les tâches sont des actions de consultation. Leur validation dans cette version ne crédite pas automatiquement d'argent.</p><div id="taskList"></div><p id="taskCooldown" class="muted"></p></div></section>
-  <section id="depositPage" class="page"><h2>Demande de dépôt</h2><div class="card"><form id="depositForm"><label>Montant (Ar)</label><input id="depAmount" type="number" min="5000" step="1" required><label>Moyen de paiement</label><select id="depMethod"><option>Orange Money</option><option>YAS</option><option>MVola</option></select><label>Référence de transaction</label><input id="depReference" required><label>Numéro de l'expéditeur</label><input id="depSender" required><button class="btn primary full">Envoyer la demande</button></form></div><div class="notice">Une demande de dépôt reste en attente jusqu'à vérification manuelle par l'Administrateur. Ne payez qu'après avoir vérifié les coordonnées officielles.</div></section>
-  <section id="withdrawPage" class="page"><h2>Demande de retrait</h2><div class="card"><form id="withdrawForm"><label>Montant à retirer (Ar)</label><input id="withAmount" type="number" min="10000" max="200000" required><label>Moyen de réception</label><select id="withMethod"><option>Orange Money</option><option>YAS</option><option>MVola</option></select><label>Numéro du bénéficiaire</label><input id="withNumber" required><label>Nom du bénéficiaire</label><input id="withName" required><p id="feePreview" class="muted">Frais estimés : 5 %</p><button class="btn primary full">Envoyer la demande</button></form></div><div class="notice">Retraits soumis à vérification manuelle, solde disponible et conditions applicables. Une seule demande par jour est contrôlée par cette interface, mais une limite inviolable nécessite un backend sécurisé.</div></section>
-  <section id="historyPage" class="page"><h2>Historique de mes demandes</h2><div id="myHistory"></div></section>
- </div>
- <section id="adminArea" class="hidden">
-  <div class="card hero"><h2>ADMIN PANEL</h2><p>Gestion des demandes et des membres</p><div class="stats"><div class="stat"><small>Membres</small><strong id="adminMembersCount">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="adminDepCount">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="adminWithCount">0</strong></div></div></div>
-  <div class="section-title"><h2>Demandes de dépôt</h2></div><div id="adminDeposits"></div>
-  <div class="section-title"><h2>Demandes de retrait</h2></div><div id="adminWithdrawals"></div>
-  <div class="section-title"><h2>Membres enregistrés</h2></div><div id="adminMembers"></div>
-  <div class="section-title"><h2>Historique global</h2></div><div id="adminHistory"></div>
- </section>
-</section>
+<div id="app" class="hidden"><header><div class="head-row"><div class="head-brand"><span class="logo">M</span>MADA INVEST</div><span class="pill" id="userPill">Membre</span></div></header>
+<main class="wrap">
+<section class="page active" id="home"><div class="welcome"><h2>Bienvenue, <span id="helloName">Membre</span> 👋</h2><p>Votre espace MADA INVEST</p></div>
+<div class="stats"><div class="stat" data-go="wallet"><small>Solde disponible</small><strong id="myBalance">0 Ar</strong><small id="balanceHint">Choisissez un plan pour débloquer le retrait</small></div><div class="stat" data-go="plans"><small>Plan actif</small><strong id="myActivePlan">Aucun</strong><small>Toucher pour voir les plans</small></div><div class="stat" data-go="history"><small>Demandes en attente</small><strong id="myPending">0</strong><small>Toucher pour consulter</small></div><div class="stat" data-go="history"><small>Compte</small><strong>Actif</strong><small>Historique du compte</small></div></div>
+
+<div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
+<div class="panel"><h3>Mon identifiant membre</h3><p class="sub">Votre identifiant personnel MADA INVEST.</p><div class="ref-box"><b id="myMemberId">Chargement...</b></div></div>
+<div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
+<section class="page" id="tasks"><div class="panel"><h3>Mes 10 tâches du jour</h3><p class="sub">10 tâches maximum par cycle. Le cycle suivant s’ouvre 24 heures après la fin des 10 tâches. Un plan VIP actif est nécessaire. Les montants affichés sont des estimations calculées à partir du taux journalier du plan ; aucune somme n’est créditée automatiquement.</p><div class="plan-active-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>Gain journalier indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Valeur indicative par tâche :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>État du cycle :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">—</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées</p></div></section>
+<section class="page" id="plans"><div class="panel"><h3>Nos 8 plans VIP</h3>
+<div class="notice"><b>Information importante :</b> l’achat d’un plan ne garantit aucun bénéfice ni rendement. N’effectuez un paiement qu’après avoir vérifié les conditions, l’identité de l’exploitant et les autorisations applicables.</div>
+<div class="plan-list" id="planList"></div></div></section>
+<section class="page" id="deposit"><div class="panel"><h3>Demande de dépôt</h3>
+<div class="notice"><b>Dépôt minimum : 5 000 Ar</b><div class="payment-label">ORANGE MONEY · Bénéficiaire : Olemane</div><span class="payment-number">0329334286</span><div class="payment-label">YAS · Bénéficiaire : Olemane</div><span class="payment-number">0385850529</span><small>Vérifiez le numéro et le bénéficiaire avant tout transfert. Le dépôt n'est crédité qu'après vérification effective par l'administrateur.</small></div>
+<form id="depForm"><div class="field"><label>Montant (Ar)</label><input id="dAmount" type="number" min="5000" required></div>
+<div class="field"><label>Moyen de paiement</label><select id="dMethod"><option>Orange Money</option><option>YAS</option><option>MVola</option><option>Airtel Money</option><option>Autre</option></select></div>
+<div class="field"><label>Référence de transaction</label><input id="dRef" required></div><div class="field"><label>Numéro expéditeur</label><input id="dSender" required></div><button class="btn primary full">Envoyer demande dépôt</button></form></div></section>
+<section class="page" id="withdraw"><div class="panel"><h3>Demande de retrait</h3><div class="notice">Le retrait est disponible uniquement après activation d'un plan VIP. Le montant demandé doit être inférieur ou égal au solde disponible. Limites : minimum <b>10 000 Ar</b>, maximum <b>200 000 Ar</b>. Les demandes sont ouvertes du lundi au vendredi, de 09 h à 21 h (heure de Madagascar). En dehors de ces horaires, la demande ne peut pas être envoyée. Elle reste ensuite en attente jusqu'au traitement par l'administrateur.</div><div class="ref-box" style="margin-bottom:12px">Solde actuel : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Plan VIP requis</b></div>
+<form id="wForm"><div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="200000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
+<div class="field"><label>Portefeuille</label><select id="wMethod"><option>Orange Money</option><option>MVola</option><option>Airtel Money</option></select></div>
+<div class="field"><label>Numéro de réception</label><input id="wNumber" required></div><div class="field"><label>Nom du bénéficiaire</label><input id="wName" required></div><button class="btn primary full">Envoyer demande retrait</button></form></div></section>
+<section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
+<section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Bonus indicatifs demandés :</b><br>Niveau 1 : 10 % · Niveau 2 : 2 % · Niveau 3 : 1 %.<br>Ces taux ne sont pas des promesses de gains. Aucun bonus n’est crédité automatiquement. Tout bonus éventuel doit provenir d’une activité réelle, vérifiable et conforme à la loi, et non du simple recrutement ou achat d’un plan.</div><div id="teamMembers"></div></div></section>
+<section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
+<div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
+<div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde du membre une seule fois.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciens dépôts déjà validés</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
 </main>
-<nav id="memberNav" class="nav hidden">
- <button data-page="homePage" class="active">Accueil</button><button data-page="plansPage">Plans VIP</button><button data-page="tasksPage">Tâches</button><button data-page="depositPage">Dépôt</button><button data-page="withdrawPage">Retrait</button><button data-page="historyPage">Historique</button>
-</nav>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
+<div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
 
-const firebaseConfig={
- apiKey:"AIzaSyCypnXEzyN5Tdb4ZFVKH1yhOJ7huPXFtww",
- authDomain:"mada-invest.firebaseapp.com",
- projectId:"mada-invest",
- storageBucket:"mada-invest.firebasestorage.app",
- messagingSenderId:"290910120985",
- appId:"1:290910120985:web:2bdb23f65bf8366ef04e88",
- measurementId:"G-XHF2VFQXTZ"
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCypnXEzyN5Tdb4ZFVKH1yhOJ7huPXFtww",
+  authDomain: "mada-invest.firebaseapp.com",
+  projectId: "mada-invest",
+  storageBucket: "mada-invest.firebasestorage.app",
+  messagingSenderId: "290910120985",
+  appId: "1:290910120985:web:2bdb23f65bf8366ef04e88",
+  measurementId: "G-XHF2VFQXTZ"
 };
-const ADMIN_UID="RX9Qq7W8eaa3CA4ztjByzPEcBR43";
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const $=id=>document.getElementById(id);
-let currentUser=null,isAdmin=false,profile={},mine=[],allRequests=[],allMembers=[],unsubs=[];
-const plans=[
- {code:"V1",price:5000,daily:400},{code:"V2",price:30000,daily:2400},
- {code:"V3",price:60000,daily:4800},{code:"V4",price:120000,daily:9600},
- {code:"V5",price:250000,daily:20000},{code:"V6",price:450000,daily:36000},
- {code:"V7",price:800000,daily:64000},{code:"V8",price:1000000,daily:80000}
+const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43"; // zafyolemane@gmail.com
+// Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
+const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
+const DEPOSIT_NUMBERS = {"Orange Money":"0329334286","YAS":"0385850529"};
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
+let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all", taskCountdownTimer = null;
+
+const plans = [
+["V1","5 000","400","133"],["V2","30 000","2 400","800"],["V3","60 000","4 800","1 600"],["V4","120 000","9 600","3 200"],
+["V5","250 000","20 000","6 666"],["V6","450 000","36 000","12 000"],["V7","800 000","64 000","21 333"],["V8","1 000 000","80 000","26 666"]
 ];
-const tasks=[
- ["task01","🏠","Ouvrir et consulter mon espace membre"],["task02","📋","Lire les informations importantes"],
- ["task03","💼","Consulter les détails de mon plan"],["task04","💰","Vérifier mon solde disponible"],
- ["task05","📥","Consulter la rubrique Dépôt"],["task06","📤","Lire les conditions de retrait"],
- ["task07","🧾","Vérifier mes demandes en attente"],["task08","📚","Consulter mon historique"],
- ["task09","👥","Vérifier mon lien personnel"],["task10","🔔","Vérifier les informations du compte"]
-];
-const money=n=>new Intl.NumberFormat("fr-FR").format(Math.round(Number(n)||0))+" Ar";
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const errMsg=e=>({ "auth/email-already-in-use":"Cette adresse e-mail est déjà utilisée.","auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/weak-password":"Mot de passe trop faible (6 caractères minimum).","permission-denied":"Accès refusé par les règles Firestore."}[e?.code]||e?.message||"Une erreur est survenue.");
-function stopAll(){unsubs.forEach(f=>f());unsubs=[]}
-function showAuthError(s){$("authError").textContent=s||""}
-function tab(which){const reg=which==="register";$("loginForm").classList.toggle("hidden",reg);$("registerForm").classList.toggle("hidden",!reg);$("tabLogin").classList.toggle("active",!reg);$("tabRegister").classList.toggle("active",reg);showAuthError("")}
-$("tabLogin").onclick=()=>tab("login");$("tabRegister").onclick=()=>tab("register");
-$("loginForm").onsubmit=async e=>{e.preventDefault();showAuthError("");$("loginBtn").disabled=true;try{await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value)}catch(x){showAuthError(errMsg(x))}finally{$("loginBtn").disabled=false}};
-$("registerForm").onsubmit=async e=>{e.preventDefault();showAuthError("");$("registerBtn").disabled=true;let cred;try{
- const name=$("regName").value.trim(),phone=$("regPhone").value.trim(),email=$("regEmail").value.trim().toLowerCase();
- cred=await createUserWithEmailAndPassword(auth,email,$("regPassword").value);
- await updateProfile(cred.user,{displayName:name});
- const uid=cred.user.uid,memberId="MADA-"+uid.slice(0,8).toUpperCase();
- await setDoc(doc(db,"users",uid),{uid,memberId,name,phone,email,role:"member",createdAt:serverTimestamp()});
- await setDoc(doc(db,"publicProfiles",uid),{uid,memberId,name,createdAt:serverTimestamp()});
- }catch(x){showAuthError(errMsg(x));if(cred)await signOut(auth)}finally{$("registerBtn").disabled=false}};
-$("resetBtn").onclick=async()=>{const email=$("loginEmail").value.trim();if(!email){showAuthError("Entrez votre e-mail d'abord.");return}try{await sendPasswordResetEmail(auth,email);showAuthError("E-mail de réinitialisation envoyé.")}catch(x){showAuthError(errMsg(x))}};
-$("logoutBtn").onclick=()=>signOut(auth);
-$("memberNav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(!b)return;goPage(b.dataset.page)});
-function goPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("#memberNav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="tasksPage")renderTasks()}
+$("planList").innerHTML = plans.map(p => `<article class="plan vip"><div class="plan-top"><div class="plan-code">${p[0]}</div><div class="plan-title"><b>Plan ${p[0]}</b><small>${p[1]} Ar</small></div><span class="tag vip">VIP</span></div><div class="metrics"><div class="metric"><small>PRIX</small><b>${p[1]} Ar</b></div><div class="metric"><small>TÂCHES / CYCLE</small><b>10</b></div><div class="metric"><small>DURÉE AFFICHÉE</small><b>60 jours</b></div></div><div class="meta">Aucun rendement ni bénéfice n’est garanti. Vérifiez les conditions et les autorisations avant tout paiement.</div><button class="btn light plan-buy" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir ce plan</button></article>`).join("");
+
+function showError(id, message){ const el=$(id); el.textContent=message; el.style.display="block"; }
+// L’espace Admin n’affiche jamais le formulaire d’inscription.
+if(AUTH_MODE === "admin"){
+  $("authSwitch").classList.add("hidden");
+  $("regForm").classList.add("hidden");
+  $("loginTitle").textContent = "Connexion administrateur";
+  $("loginForm").classList.remove("hidden");
+} else {
+  $("loginTitle").textContent = "Connexion membre";
+}
+function clearError(id){$(id).textContent="";$(id).style.display="none";}
+function authTab(which){
+  ["regForm","loginForm"].forEach(id=>$(id).classList.toggle("hidden",id!==which));
+  $("tabReg").classList.toggle("active",which==="regForm"); $("tabLogin").classList.toggle("active",which==="loginForm");
+}
+$("tabReg").onclick=()=>{clearError("rErr");authTab("regForm")};
+$("tabLogin").onclick=()=>{clearError("lErr");authTab("loginForm")};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
+const statusClass = s => s==="Validé"?"ok":s==="Refusé"?"no":"";
+function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
+window.go=go;
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{go(b.dataset.page);if(b.dataset.page==="team")renderTeam();});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-history-filter]");if(!b)return;
+ myHistoryFilter=b.dataset.historyFilter;
+ document.querySelectorAll("[data-history-filter]").forEach(x=>x.classList.toggle("active",x===b));
+ renderMine();
+});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};}
 function enter(user){
- currentUser=user;isAdmin=user.uid===ADMIN_UID;
- $("authScreen").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
- $("userPill").textContent=isAdmin?"ADMIN":(user.displayName||user.email||"Membre");
- $("memberArea").classList.toggle("hidden",isAdmin);$("memberNav").classList.toggle("hidden",isAdmin);$("adminArea").classList.toggle("hidden",!isAdmin);
- stopAll();
- unsubs.push(onSnapshot(doc(db,"users",user.uid),snap=>{
-  profile=snap.exists()?snap.data():{};
-  if(!isAdmin){$("helloName").textContent="Bonjour "+(profile.name||user.displayName||"Membre");$("balance").textContent=money(profile.balance||0);$("activePlan").textContent=profile.activePlan?.code||"Aucun";$("memberId").textContent=profile.memberId||"MADA-"+user.uid.slice(0,8).toUpperCase();$("inviteLink").textContent=location.origin+location.pathname+"?ref="+user.uid;renderTasks()}
- },e=>alert("Profil : "+errMsg(e))));
- const qMine=query(collection(db,"requests"),where("uid","==",user.uid));
- unsubs.push(onSnapshot(qMine,s=>{mine=s.docs.map(d=>({id:d.id,...d.data()}));if(!isAdmin){$("pendingCount").textContent=mine.filter(x=>x.status==="En attente").length;renderMyHistory()}}));
+  const userIsAdmin = user.uid === ADMIN_UID;
+  if((AUTH_MODE === "admin" && !userIsAdmin) || (AUTH_MODE === "member" && userIsAdmin)){
+    signOut(auth).then(()=>{
+      $("authScreen").classList.remove("hidden"); $("app").classList.add("hidden");
+      showError("lErr", AUTH_MODE === "admin" ? "Lien réservé à l’administrateur." : "Compte administrateur : utilisez le lien Admin dédié.");
+    });
+    return;
+  }
+  currentUser=user; isAdmin=userIsAdmin;
+  $("authScreen").classList.add("hidden");$("app").classList.remove("hidden");
+  $("userPill").textContent=isAdmin?"ADMIN":(user.displayName||user.email||"Membre");
+  $("helloName").textContent=user.displayName||user.email||"Membre";
+  $("memberNav").classList.toggle("hidden",isAdmin);$("adminNav").classList.toggle("hidden",!isAdmin);
+  go(isAdmin?"admin":"home"); startDataListeners();
+}
+async function resolveReferrer(refValue){
+ if(!refValue)return null;
+ // Nouveaux liens utilisent directement l’UID; anciens liens-code restent acceptés pour compatibilité.
+ const direct=await getDoc(doc(db,"publicProfiles",refValue));
+ if(direct.exists())return refValue;
+ const old=await getDoc(doc(db,"inviteCodes",refValue.toUpperCase()));
+ if(old.exists()&&old.data().ownerUid)return old.data().ownerUid;
+ throw new Error("Lien d’invitation invalide ou expiré.");
+}
+$("regForm").onsubmit=async e=>{
+ e.preventDefault();clearError("rErr");$("regBtn").disabled=true;
+ try{
+  const name=$("rName").value.trim(),phone=$("rPhone").value.trim(),email=$("rEmail").value.trim().toLowerCase(),password=$("rPass").value;
+  const cred=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(cred.user,{displayName:name});
+  const refValue=new URLSearchParams(location.search).get("ref");
+  const referredByUid=await resolveReferrer(refValue);
+  const memberId="MADA-"+cred.user.uid.slice(0,8).toUpperCase();
+  const createdAt=serverTimestamp();
+  await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,memberId,name,phone,email,role:"member",...(referredByUid?{referredByUid}:{}),createdAt});
+  await setDoc(doc(db,"publicProfiles",cred.user.uid),{uid:cred.user.uid,memberId,name,...(referredByUid?{referredByUid}:{}),createdAt});
+ }catch(err){showError("rErr",friendlyError(err));}
+ finally{$("regBtn").disabled=false;}
+};
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();clearError("lErr");$("loginBtn").disabled=true;
+ try{await signInWithEmailAndPassword(auth,$("lEmail").value.trim(),$("lPass").value);}
+ catch(err){showError("lErr",friendlyError(err));}
+ finally{$("loginBtn").disabled=false;}
+};
+$("resetPassBtn").onclick=async()=>{
+  clearError("lErr");
+  const email=$("lEmail").value.trim().toLowerCase();
+  if(!email){showError("lErr","Entrez d’abord votre adresse e-mail.");return;}
+  try{
+    await sendPasswordResetEmail(auth,email);
+    showError("lErr","E-mail de réinitialisation envoyé. Vérifiez votre boîte de réception et les courriers indésirables.");
+  }catch(err){showError("lErr",friendlyError(err));}
+};
+function friendlyError(err){
+ const code=err?.code||"";
+ if(code==="auth/email-already-in-use")return "E-mail déjà utilisé.";
+ if(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found")return "E-mail ou mot de passe incorrect.";
+ if(code==="auth/weak-password")return "Le mot de passe doit contenir au moins 6 caractères.";
+ if(code==="permission-denied")return "Accès refusé par les règles Firestore. Vérifiez les règles de sécurité.";
+ return err?.message||"Une erreur est survenue.";
+}
+onAuthStateChanged(auth,user=>{
+ if(user)enter(user);
+ else{stopListeners();currentUser=null;isAdmin=false;$("app").classList.add("hidden");$("authScreen").classList.remove("hidden");if(AUTH_MODE === "admin"){$("loginForm").classList.remove("hidden");$("regForm").classList.add("hidden");}else{authTab("regForm");}}
+});
+function startDataListeners(){
+ stopListeners();
+ stopProfile=onSnapshot(doc(db,"users",currentUser.uid),snap=>{
+  profileData=snap.exists()?snap.data():{};
+  if(snap.exists()&&!isAdmin){
+   const memberId=profileData.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase());
+   if(!profileData.memberId){profileData.memberId=memberId;setDoc(doc(db,"users",currentUser.uid),{memberId},{merge:true}).catch(err=>console.warn("ID membre:",friendlyError(err)));}
+   setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{})},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
+  }
+  renderHome();renderTeam();
+ },err=>console.warn("Profil: ",friendlyError(err)));
+ const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
+ stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
  if(isAdmin){
-  unsubs.push(onSnapshot(collection(db,"requests"),s=>{allRequests=s.docs.map(d=>({id:d.id,...d.data()}));renderAdmin()}));
-  unsubs.push(onSnapshot(collection(db,"users"),s=>{allMembers=s.docs.map(d=>({id:d.id,...d.data()}));renderAdmin()}));
+  stopRequests=onSnapshot(collection(db,"requests"),snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();},err=>alert("Erreur demandes Admin: "+friendlyError(err)));
+  stopMembers=onSnapshot(collection(db,"users"),snap=>{renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));},err=>alert("Erreur membres: "+friendlyError(err)));
  }
- if(isAdmin){$("adminArea").classList.remove("hidden")}else{goPage("homePage")}
 }
-onAuthStateChanged(auth,user=>{if(user)enter(user);else{stopAll();currentUser=null;profile={};$("app").classList.add("hidden");$("authScreen").classList.remove("hidden");$("logoutBtn").classList.add("hidden");$("userPill").textContent="Visiteur";tab("login")}});
-function renderPlans(){
- $("plansList").innerHTML=plans.map(p=>`<article class="plan"><h3>Plan ${p.code}</h3><div class="price">${money(p.price)}</div><div class="metrics">
- <div class="metric"><small>🎁 Récompense quotidienne (indicative)</small><b>${money(p.daily)}</b></div>
- <div class="metric"><small>☰ Tâches / jour</small><b>10</b></div>
- <div class="metric"><small>🪙 Valeur indicative / tâche</small><b>${money(p.daily/10)}</b></div>
- <div class="metric"><small>📈 Gain tâches / jour max</small><b>Non garanti</b></div>
- <div class="metric"><small>📅 Durée affichée</small><b>160 jours</b></div>
- <div class="metric"><small>📅 Gain journalier total</small><b>Non garanti</b></div></div>
- <button class="btn primary full" data-plan="${p.code}" ${profile.activePlan?"disabled":""}>Choisir ce plan</button></article>`).join("");
+function personalInvite(){
+ if(!currentUser)return;
+ const link=location.origin+location.pathname+"?ref="+encodeURIComponent(currentUser.uid);
+ $("myInviteLink").textContent=link;
 }
-$("plansList").addEventListener("click",async e=>{const b=e.target.closest("[data-plan]");if(!b)return;const p=plans.find(x=>x.code===b.dataset.plan);if(!p||!currentUser||isAdmin)return;if(!confirm(`Activer ${p.code} au prix de ${money(p.price)} ? Le prix sera débité de votre solde.`))return;b.disabled=true;try{
- await runTransaction(db,async tx=>{const ref=doc(db,"users",currentUser.uid),snap=await tx.get(ref);if(!snap.exists())throw Error("Profil membre introuvable.");const u=snap.data();if(u.activePlan)throw Error("Un plan est déjà actif.");const balance=Number(u.balance||0);if(balance<p.price)throw Error("Solde insuffisant.");tx.update(ref,{balance:balance-p.price,activePlan:{code:p.code,price:p.price,status:"Actif",activatedAt:new Date().toISOString()},planActivatedAt:serverTimestamp()})});
- alert("Plan activé.");}catch(x){alert(errMsg(x))}finally{b.disabled=false}});
-function renderTasks(){const done=Array.isArray(profile.dailyTasksDone)?profile.dailyTasksDone:[];$("taskCount").textContent=done.length+"/10";$("taskList").innerHTML=tasks.map(([id,icon,label])=>`<div class="list-item task"><span class="task-icon">${icon}</span><div style="flex:1"><b>${esc(label)}</b><div class="meta">${done.includes(id)?"Terminée":"À faire"}</div></div><button class="btn ${done.includes(id)?"outline":"primary"}" data-task="${id}" ${done.includes(id)?"disabled":""}>${done.includes(id)?"OK":"Valider"}</button></div>`).join("");$("taskCooldown").textContent="Les tâches sont réinitialisées selon le cycle affiché dans votre compte. Aucun crédit automatique n'est effectué dans cette version."}
-$("taskList").addEventListener("click",async e=>{const b=e.target.closest("[data-task]");if(!b||!currentUser||isAdmin)return;const id=b.dataset.task,done=Array.isArray(profile.dailyTasksDone)?profile.dailyTasksDone:[];if(done.includes(id))return;b.disabled=true;try{const next=[...done,id];const upd={dailyTasksDone:next};if(next.length===10)upd.dailyTasksCompletedAt=serverTimestamp();await runTransaction(db,async tx=>{const ref=doc(db,"users",currentUser.uid),s=await tx.get(ref);if(!s.exists())throw Error("Profil introuvable");const old=Array.isArray(s.data().dailyTasksDone)?s.data().dailyTasksDone:[];if(old.includes(id))throw Error("Tâche déjà validée");tx.update(ref,upd)});}catch(x){alert(errMsg(x));b.disabled=false}});
-async function submitReq(type,details){if(!currentUser||isAdmin)throw Error("Compte membre requis.");const profileSnap=await getDoc(doc(db,"users",currentUser.uid));if(!profileSnap.exists())throw Error("Profil membre introuvable.");const p=profileSnap.data();
- if(type==="Retrait"){if(!p.activePlan)throw Error("Un plan actif est requis.");const today=new Intl.DateTimeFormat("fr-CA",{timeZone:"Indian/Antananarivo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const todays=mine.filter(r=>{if(r.type!=="Retrait"||!r.createdAt?.toDate)return false;return new Intl.DateTimeFormat("fr-CA",{timeZone:"Indian/Antananarivo",year:"numeric",month:"2-digit",day:"2-digit"}).format(r.createdAt.toDate())===today});if(todays.length)throw Error("Une seule demande de retrait par jour est autorisée par cette interface.");const pending=mine.filter(r=>r.type==="Retrait"&&r.status==="En attente").reduce((a,r)=>a+Number(r.details?.amount||0),0);if(details.amount>Number(p.balance||p.balance===0?p.balance:profile.balance||0)-pending)throw Error("Solde disponible insuffisant.");}
- await addDoc(collection(db,"requests"),{uid:currentUser.uid,memberName:p.name||currentUser.displayName||"",email:currentUser.email||"",phone:p.phone||"",type,details,status:"En attente",date:new Date().toLocaleString("fr-FR"),createdAt:serverTimestamp()});
- alert("Demande envoyée. Elle sera vérifiée par l'Administrateur.");
+function renderHome(){
+ renderDailyTasks();
+ const balance=Number(profileData.balance||0), active=profileData.activePlan||null;
+ $("myMemberId").textContent=profileData.memberId||("MADA-"+(currentUser?.uid||"").slice(0,8).toUpperCase());
+ $("myBalance").textContent=fmt(balance);
+ $("myActivePlan").textContent=active?(active.code||"Actif"):"Aucun";
+ $("balanceHint").textContent=active?"Retrait possible selon les limites":"Solde bloqué jusqu'au choix d'un plan";
+ $("withdrawBalance").textContent=fmt(balance);
+ $("withdrawEligibility").textContent=active?"Plan actif — retrait autorisé":"Choisissez d'abord un plan VIP";
+ $("wAmount").max=Math.min(200000,balance);
+ $("myActivePlan").textContent=active?(active.code||"Actif"):"Aucun";
 }
-$("depositForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const amount=Number($("depAmount").value);if(amount<5000)throw Error("Dépôt minimum : 5 000 Ar.");await submitReq("Dépôt",{amount,method:$("depMethod").value,reference:$("depReference").value.trim(),sender:$("depSender").value.trim(),paymentNumber:"À vérifier par l'administrateur"});e.target.reset()}catch(x){alert(errMsg(x))}finally{b.disabled=false}};
-$("withAmount").oninput=()=>{const n=Number($("withAmount").value)||0;$("feePreview").textContent="Frais estimés 5 % : "+money(n*.05)+" — Net estimé : "+money(n*.95)};
-$("withdrawForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const amount=Number($("withAmount").value);if(amount<10000||amount>200000)throw Error("Retrait entre 10 000 et 200 000 Ar.");const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Indian/Antananarivo",weekday:"short",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));if(!["Mon","Tue","Wed","Thu","Fri"].includes(v.weekday)||Number(v.hour)<9||Number(v.hour)>=21)throw Error("Retraits ouverts du lundi au vendredi, 09 h à 21 h.");await submitReq("Retrait",{amount,method:$("withMethod").value,number:$("withNumber").value.trim(),beneficiary:$("withName").value.trim(),fee:Math.round(amount*.05),netAmount:Math.round(amount*.95)});e.target.reset()}catch(x){alert(errMsg(x))}finally{b.disabled=false}};
-function badge(s){return `<span class="status ${s==="Validé"?"ok":s==="Refusé"?"no":""}">${esc(s||"En attente")}</span>`}
-function renderMyHistory(){$("myHistory").innerHTML=mine.length?mine.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.type)} — ${money(r.details?.amount)}</b>${badge(r.status)}</div><div class="meta">${esc(r.date||"")} · ${esc(r.details?.reference||r.details?.number||"")}</div></div>`).join(""):'<div class="card muted">Aucun historique.</div>'}
+function renderMine(){
+ $("myPending").textContent=myRequests.filter(r=>(r.status||"En attente")==="En attente").length;
+ renderHome();
+ const sorted=myRequests.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  const visible=myHistoryFilter==="all"?sorted:myHistoryFilter==="Gains"?[]:sorted.filter(r=>r.type===myHistoryFilter);
+  $("myHistory").innerHTML=visible.length?visible.map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.type)} — ${fmt(r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${esc(r.date||"")}<br>Référence / numéro : ${esc(r.details?.reference||r.details?.number||"—")}${r.type==="Retrait"?`<br>Frais 5 % : ${fmt(r.details?.fee||0)}<br>Net estimé : ${fmt(r.details?.netAmount??(Number(r.details?.amount||0)-Number(r.details?.fee||0)))}`:""}</div></div>`).join(""):myHistoryFilter==="Gains"?'<div class="empty">Aucun gain confirmé par le serveur.</div>':'<div class="empty">Aucun historique.</div>';
+ personalInvite();
+}
+const DAILY_TASKS = [
+ {id:"task01",icon:"🏠",label:"Ouvrir et consulter mon espace membre"},
+ {id:"task02",icon:"📋",label:"Lire les informations importantes"},
+ {id:"task03",icon:"💼",label:"Consulter les détails de mon plan"},
+ {id:"task04",icon:"💰",label:"Vérifier mon solde disponible"},
+ {id:"task05",icon:"📥",label:"Consulter la rubrique Dépôt"},
+ {id:"task06",icon:"📤",label:"Lire les conditions de retrait"},
+ {id:"task07",icon:"🧾",label:"Vérifier mes demandes en attente"},
+ {id:"task08",icon:"📚",label:"Consulter mon historique"},
+ {id:"task09",icon:"👥",label:"Vérifier mon lien personnel"},
+ {id:"task10",icon:"🔔",label:"Vérifier les informations du compte"}
+];
+const TASK_CYCLE_MS=24*60*60*1000;
+function completedAtMs(){
+ const v=profileData.dailyTasksCompletedAt;
+ if(v&&typeof v.toMillis==="function")return v.toMillis();
+ if(typeof v==="number")return v;
+ if(typeof v==="string")return Date.parse(v)||0;
+ return 0;
+}
+function taskCooldownRemaining(){
+ const done=Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[];
+ if(done.length<10)return 0;
+ const at=completedAtMs();
+ if(!at)return 0;
+ return Math.max(0,at+TASK_CYCLE_MS-Date.now());
+}
+function fmtCountdown(ms){
+ const total=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;
+ return [h,m,sec].map(n=>String(n).padStart(2,"0")).join(":");
+}
+function renderDailyTasks(){
+ const el=$("dailyTasks"); if(!el)return;
+ const hasPlan=!!profileData.activePlan;
+ const activeCode=profileData.activePlan?.code;
+ const activePlan=plans.find(p=>p[0]===activeCode);
+ const dailyGain=activePlan?Number(String(activePlan[2]).replace(/\s/g,"")):0;
+ const perTaskGain=dailyGain/10;
+ $("taskDailyGain").textContent=activePlan?fmt(dailyGain):"—";
+ $("taskPerGain").textContent=activePlan?fmt(perTaskGain):"—";
+ const cooldown=taskCooldownRemaining();
+ const done=cooldown>0?(Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[]):(Array.isArray(profileData.dailyTasksDone)&&profileData.dailyTasksDone.length<10?profileData.dailyTasksDone:[]);
+ $("taskPlanName").textContent=hasPlan?(profileData.activePlan.code||"Plan actif"):"Aucun plan actif";
+ $("taskCycleState").textContent=!hasPlan?"Plan VIP actif requis":cooldown>0?"Cycle terminé — prochaine ouverture dans":"Tâches disponibles";
+ $("taskCountdown").textContent=cooldown>0?fmtCountdown(cooldown):hasPlan?"Ouvert maintenant":"Bloqué";
+ el.innerHTML=DAILY_TASKS.map(t=>{
+  const isDone=done.includes(t.id), locked=!hasPlan||cooldown>0||isDone;
+  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cooldown>0?"Réouverture après 24 heures":isDone?"Terminée":"Tâche disponible"}</small><span class="task-gain">Valeur indicative : ${activePlan?fmt(perTaskGain):"—"}</span></div><span class="task-state ${isDone?"done":""}">${isDone?"Terminée":locked?"Bloquée":"À faire"}</span></div>${locked?"":`<div class="task-progress"><span></span></div><button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Démarrer · 5 s</button>`}</div>`;
+ }).join("");
+ $("taskProgress").textContent=done.length+"/10 terminées dans ce cycle";
+ if(taskCountdownTimer)clearInterval(taskCountdownTimer);
+ if(cooldown>0)taskCountdownTimer=setInterval(()=>{
+  const left=taskCooldownRemaining();
+  $("taskCountdown").textContent=left>0?fmtCountdown(left):"Ouvert maintenant";
+  if(left<=0){clearInterval(taskCountdownTimer);taskCountdownTimer=null;profileData.dailyTasksDone=[];profileData.dailyTasksCompletedAt=null;renderDailyTasks();}
+ },1000);
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-task]");if(!b)return;
+ if(!currentUser||isAdmin)return;
+ if(!profileData.activePlan){alert("Un plan VIP actif est nécessaire pour effectuer les tâches.");return;}
+ if(taskCooldownRemaining()>0){alert("Les tâches seront à nouveau disponibles après 24 heures.");return;}
+ const id=b.dataset.task, prior=Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[];
+ const done=(taskCooldownRemaining()===0&&prior.length>=10)?[]:[...prior];
+ if(!DAILY_TASKS.some(t=>t.id===id)||done.includes(id)||b.disabled)return;
+ const card=b.closest(".task-card");b.disabled=true;card.classList.add("running");b.textContent="Animation en cours…";
+ await new Promise(resolve=>setTimeout(resolve,5000));
+ try{
+  done.push(id);
+  const updates={dailyTasksDone:done};
+  if(done.length===10)updates.dailyTasksCompletedAt=serverTimestamp();
+  await updateDoc(doc(db,"users",currentUser.uid),updates);
+  profileData.dailyTasksDone=done;
+  if(done.length===10)profileData.dailyTasksCompletedAt={toMillis:()=>Date.now()};
+  renderDailyTasks();
+ }catch(err){alert("Tsy voatahiry ilay tâche: "+friendlyError(err));b.disabled=false;card.classList.remove("running");b.textContent="Avereno · 5 s";}
+});
+async function renderTeam(){
+ if(!currentUser||isAdmin)return;
+ try{
+  const getLevel=async uid=>{const qy=query(collection(db,"publicProfiles"),where("referredByUid","==",uid));const sn=await getDocs(qy);return sn.docs.map(d=>({id:d.id,...d.data()}));};
+  const l1=await getLevel(currentUser.uid),l2a=await Promise.all(l1.map(x=>getLevel(x.id))),l2=l2a.flat(),l3a=await Promise.all(l2.map(x=>getLevel(x.id))),l3=l3a.flat();
+  $("teamL1").textContent=l1.length;$("teamL2").textContent=l2.length;$("teamL3").textContent=l3.length;
+  const all=[...l1.map(x=>({...x,level:1})),...l2.map(x=>({...x,level:2})),...l3.map(x=>({...x,level:3}))];
+  $("teamMembers").innerHTML=all.length?all.map(m=>`<div class="list-item"><div class="item-top"><b>${esc(m.name||"Membre")}</b><span class="status">Niveau ${m.level}</span></div><div class="meta">Inscription : ${m.createdAt?.toDate?m.createdAt.toDate().toLocaleDateString("fr-FR"):"—"}</div></div>`).join(""):'<div class="empty">Aucun membre inscrit avec votre lien pour le moment.</div>';
+ }catch(err){$("teamMembers").innerHTML='<div class="empty">Impossible de charger l’équipe. Vérifiez les règles Firestore.</div>';console.warn(err);}
+}
+function renderRequestList(type,target){
+ const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ $(target).innerHTML=items.length?items.map(r=>{
+  const d=r.details||{};
+  const extra=type==="Dépôt"?`Référence : ${esc(d.reference)}<br>Expéditeur : ${esc(d.sender)}<br>Numéro dépôt : ${esc(d.paymentNumber)}`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}`;
+  return `<div class="list-item"><div class="item-top"><b>${esc(r.memberName)} — ${fmt(d.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">Téléphone : ${esc(r.phone)}<br>E-mail : ${esc(r.email)}<br>Moyen : ${esc(d.method)}<br>${extra}${type==="Retrait"?`<br>Frais 5 % : ${fmt(d.fee||0)}<br>Net estimé : ${fmt(d.netAmount??(Number(d.amount||0)-Number(d.fee||0)))}`:""}<br>Date : ${esc(r.date)}<br>ID : ${esc(r.id)}</div>${r.status==="En attente"?`<div class="actions"><button class="btn primary small" data-action="approve" data-id="${esc(r.id)}">VALIDER</button><button class="btn danger small" data-action="reject" data-id="${esc(r.id)}">REFUSER</button></div>`:""}</div>`;
+ }).join(""):'<div class="empty">Aucune demande.</div>';
+}
 function renderAdmin(){
- const deps=allRequests.filter(r=>r.type==="Dépôt"),withs=allRequests.filter(r=>r.type==="Retrait");
- $("adminMembersCount").textContent=allMembers.length;$("adminDepCount").textContent=deps.filter(r=>r.status==="En attente").length;$("adminWithCount").textContent=withs.filter(r=>r.status==="En attente").length;
- $("adminDeposits").innerHTML=renderReqs(deps);$("adminWithdrawals").innerHTML=renderReqs(withs);
- $("adminMembers").innerHTML=allMembers.map(m=>`<div class="list-item"><b>${esc(m.name||"Membre")}</b><div class="meta">${esc(m.email||"")} · ${esc(m.phone||"")}<br>ID : ${esc(m.memberId||m.id)} · Solde : ${money(m.balance||0)}</div></div>`).join("")||'<div class="card muted">Aucun membre.</div>';
- $("adminHistory").innerHTML=allRequests.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.memberName||"Membre")} — ${esc(r.type)} — ${money(r.details?.amount)}</b>${badge(r.status)}</div><div class="meta">${esc(r.email||"")} · ${esc(r.date||"")}</div></div>`).join("")||'<div class="card muted">Aucune demande.</div>';
+ $("nDep").textContent=allRequests.filter(r=>r.type==="Dépôt"&&r.status==="En attente").length;
+ $("nWith").textContent=allRequests.filter(r=>r.type==="Retrait"&&r.status==="En attente").length;
+ $("nAll").textContent=allRequests.length;
+ renderRequestList("Dépôt","depList");renderRequestList("Retrait","withList");
+ const history=[...allRequests].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ $("adminHistory").innerHTML=history.length?history.map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.memberName||"Membre")} — ${esc(r.type)} — ${fmt(r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${esc(r.phone||"")} · ${esc(r.email||"")}<br>${esc(r.date||"")}<br>ID membre : ${esc(r.uid||"")}</div></div>`).join(""):'<div class="empty">Aucun historique.</div>';
 }
-function renderReqs(items){return items.length?items.map(r=>`<div class="list-item"><div class="item-top"><b>${esc(r.memberName||"Membre")} — ${money(r.details?.amount)}</b>${badge(r.status)}</div><div class="meta">${esc(r.email||"")} · ${esc(r.phone||"")}<br>Moyen : ${esc(r.details?.method||"")}<br>Référence/numéro : ${esc(r.details?.reference||r.details?.number||"")}<br>Date : ${esc(r.date||"")}</div>${r.status==="En attente"?`<div class="actions"><button class="btn primary" data-review="Validé" data-id="${r.id}">VALIDER</button><button class="btn danger" data-review="Refusé" data-id="${r.id}">REFUSER</button></div>`:""}</div>`).join(""):'<div class="card muted">Aucune demande.</div>'}
-$("adminArea").addEventListener("click",async e=>{const b=e.target.closest("[data-review]");if(!b||!isAdmin||currentUser?.uid!==ADMIN_UID)return;if(!confirm("Confirmer "+b.dataset.review+" ? Vérifiez le paiement avant validation."))return;b.disabled=true;try{await runTransaction(db,async tx=>{const rr=doc(db,"requests",b.dataset.id),rs=await tx.get(rr);if(!rs.exists())throw Error("Demande introuvable.");const r=rs.data();if(r.status!=="En attente")throw Error("Demande déjà traitée.");const ur=doc(db,"users",r.uid),us=await tx.get(ur);if(!us.exists())throw Error("Membre introuvable.");const u=us.data(),amount=Number(r.details?.amount||0),updates={status:b.dataset.review,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid};if(r.type==="Dépôt"&&b.dataset.review==="Validé"){if(r.balanceCredited)throw Error("Dépôt déjà crédité.");tx.update(ur,{balance:Number(u.balance||0)+amount});updates.balanceCredited=true;updates.creditedAmount=amount}if(r.type==="Retrait"&&b.dataset.review==="Validé"){if(Number(u.balance||0)<amount)throw Error("Solde insuffisant.");tx.update(ur,{balance:Number(u.balance||0)-amount});updates.balanceDebited=true}tx.update(rr,updates)})}catch(x){alert(errMsg(x))}finally{b.disabled=false}});
-$("copyInvite").onclick=async()=>{try{await navigator.clipboard.writeText($("inviteLink").textContent);alert("Lien copié.")}catch{alert("Copiez le lien affiché.")}};
-renderPlans();
+function renderMembers(members){
+ $("nMembers").textContent=members.length;
+ $("memberList").innerHTML=members.length?members.map(m=>`<div class="list-item"><b>${esc(m.name)}</b><div class="meta>ID membre : ${esc(m.memberId||("MADA-"+String(m.uid||m.id||"").slice(0,8).toUpperCase()))}<br>${esc(m.phone)}<br>${esc(m.email)}</div></div>`).join(""):'<div class="empty">Aucun membre.</div>';
+}
+async function reviewRequest(requestId, status){
+ await runTransaction(db,async tx=>{
+  const reqRef=doc(db,"requests",requestId), reqSnap=await tx.get(reqRef);
+  if(!reqSnap.exists())throw new Error("Demande introuvable.");
+  const r=reqSnap.data();
+  if(r.status!=="En attente")throw new Error("Cette demande a déjà été traitée.");
+  const userRef=doc(db,"users",r.uid), userSnap=await tx.get(userRef);
+  if(!userSnap.exists())throw new Error("Profil membre introuvable.");
+  const u=userSnap.data(), amount=Number(r.details?.amount||0);
+  const updates={status,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid};
+  if(r.type==="Dépôt" && status==="Validé"){
+   if(!r.balanceCredited){tx.update(userRef,{balance:Number(u.balance||0)+amount});updates.balanceCredited=true;updates.creditedAmount=amount;}
+  }
+  if(r.type==="Retrait"){
+   if(status==="Validé"){
+    if(Number(u.balance||0)<amount)throw new Error("Solde insuffisant pour valider ce retrait.");
+    tx.update(userRef,{balance:Number(u.balance||0)-amount});
+    updates.balanceDebited=true;
+   }
+  }
+  tx.update(reqRef,updates);
+ });
+}
+async function syncLegacyDeposits(){
+ const old=allRequests.filter(r=>r.type==="Dépôt"&&r.status==="Validé"&&!r.balanceCredited);
+ let count=0;
+ for(const r of old){
+  await runTransaction(db,async tx=>{
+   const reqRef=doc(db,"requests",r.id), reqSnap=await tx.get(reqRef);
+   if(!reqSnap.exists())return;
+   const data=reqSnap.data();
+   if(data.status!=="Validé"||data.balanceCredited)return;
+   const userRef=doc(db,"users",data.uid), userSnap=await tx.get(userRef);
+   if(!userSnap.exists())throw new Error("Profil membre absent pour le dépôt "+r.id);
+   const amount=Number(data.details?.amount||0);
+   tx.update(userRef,{balance:Number(userSnap.data().balance||0)+amount});
+   tx.update(reqRef,{balanceCredited:true,creditedAmount:amount,creditedAt:serverTimestamp(),creditedBy:currentUser.uid});
+  });
+  count++;
+ }
+ alert(count?count+" ancien(s) dépôt(s) synchronisé(s). Vérifiez les soldes.":"Aucun ancien dépôt validé à synchroniser.");
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-action]");if(!b)return;
+ if(!isAdmin||currentUser?.uid!==ADMIN_UID){alert("Action réservée à l'administrateur.");return;}
+ b.disabled=true;
+ try{
+  if(b.dataset.action==="sync-legacy")await syncLegacyDeposits();
+  else{
+   const status=b.dataset.action==="approve"?"Validé":"Refusé";
+   if(!confirm("Confirmer "+status+" ? Pour un dépôt, vérifiez la transaction avant validation."))return;
+   await reviewRequest(b.dataset.id,status);
+  }
+ }catch(err){alert("Opération impossible : "+friendlyError(err));}
+ finally{b.disabled=false;}
+});
+async function submitRequest(type,details){
+ if(!currentUser||isAdmin)throw new Error("Compte membre requis.");
+ const userRef=doc(db,"users",currentUser.uid);
+ const profileSnap=await getDoc(userRef),profile=profileSnap.exists()?profileSnap.data():{};
+ if(type==="Retrait"){
+  if(!profile.activePlan)throw new Error("Tsy mbola nisafidy plan VIP ianao. Tsy mbola azo alaina ny solde.");
+  const pending=myRequests.filter(r=>r.type==="Retrait"&&r.status==="En attente").reduce((sum,r)=>sum+Number(r.details?.amount||0),0);
+  if(Number(details.amount||0)>Number(profile.balance||0)-pending)throw new Error("Solde disponible insuffisant (en tenant compte des retraits en attente).");
+ }
+ await addDoc(collection(db,"requests"),{uid:currentUser.uid,memberName:profile.name||currentUser.displayName||"",email:currentUser.email||"",phone:profile.phone||"",type,details,status:"En attente",date:new Date().toLocaleString("fr-FR"),createdAt:serverTimestamp()});
+ alert("Demande enregistrée dans Firebase. Statut : En attente.");
+}
+async function selectPlan(code,priceText){
+ if(!currentUser||isAdmin){alert("Compte membre requis.");return;}
+ const price=Number(String(priceText).replace(/\s/g,""));
+ if(!Number.isFinite(price)||price<=0)return;
+ if(profileData.activePlan){alert("Vous avez déjà un plan actif.");return;}
+ if(!confirm("Activer le plan "+code+" pour "+fmt(price)+" ? Le prix sera déduit du solde."))return;
+ try{
+  await runTransaction(db,async tx=>{
+   const ref=doc(db,"users",currentUser.uid),snap=await tx.get(ref);
+   if(!snap.exists())throw new Error("Profil membre introuvable.");
+   const u=snap.data(),balance=Number(u.balance||0);
+   if(u.activePlan)throw new Error("Un plan est déjà actif sur ce compte.");
+   if(balance<price)throw new Error("Solde insuffisant. Effectuez un dépôt et attendez sa validation.");
+   tx.update(ref,{balance:balance-price,activePlan:{code,price,activatedAt:new Date().toISOString(),status:"Actif"},planActivatedAt:serverTimestamp()});
+  });
+  alert("Plan "+code+" activé. Le solde restant est disponible selon les règles de retrait.");go("home");
+ }catch(err){alert(friendlyError(err));}
+}
+$("depForm").onsubmit=async e=>{
+ e.preventDefault();const amount=+$("dAmount").value;if(amount<5000){alert("Le dépôt minimum est de 5 000 Ar.");return;}
+ const btn=e.submitter; if(btn)btn.disabled=true;
+ try{await submitRequest("Dépôt",{amount,method:$("dMethod").value,reference:$("dRef").value.trim(),sender:$("dSender").value.trim(),paymentNumber:DEPOSIT_NUMBERS[$("dMethod").value]||"Vérifier avec l’administrateur"});e.target.reset();}
+ catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
+};
+$("wAmount").addEventListener("input",()=>{
+ const amount=Math.max(0,Number($("wAmount").value||0)),fee=Math.round(amount*0.05),net=Math.max(0,amount-fee);
+ $("withdrawFeePreview").innerHTML="Frais 5 % : <b>"+fmt(fee)+"</b><br>Montant net estimé : <b>"+fmt(net)+"</b>";
+});
+function isWithdrawWindowOpen(){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Indian/Antananarivo",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+ const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));const day=v.weekday,h=Number(v.hour),m=Number(v.minute);
+ return ["Mon","Tue","Wed","Thu","Fri"].includes(day)&&h>=9&&h<21;
+}
+$("wForm").onsubmit=async e=>{
+ e.preventDefault();const amount=+$("wAmount").value;if(!isWithdrawWindowOpen()){alert("Les retraits sont ouverts du lundi au vendredi, de 09 h à 21 h (heure de Madagascar).");return;}if(amount<10000||amount>200000){alert("Le retrait doit être entre 10 000 Ar et 200 000 Ar.");return;}
+ const btn=e.submitter;if(btn)btn.disabled=true;
+ try{await submitRequest("Retrait",{amount,method:$("wMethod").value,number:$("wNumber").value.trim(),beneficiary:$("wName").value.trim(),fee:Math.round(amount*0.05),netAmount:amount-Math.round(amount*0.05)});e.target.reset();}
+ catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
+};
+async function copyText(value,label){
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}else{const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();if(!document.execCommand("copy"))throw new Error("copy failed");t.remove();}alert(label+" copié.");}
+ catch(_){prompt("Copiez ce texte :",value);}
+}
+window.copyInvite=()=>{const v=$("myInviteLink").textContent;if(!v||v==="—")return alert("Lien invitation non disponible.");copyText(v,"Lien");};
+window.selectPlan=selectPlan;
+async function logout(){await signOut(auth);}
+$("memberOut").onclick=logout;$("adminOut").onclick=logout;
+
 </script>
-</body>
-</html>
+</body></html>
