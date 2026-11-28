@@ -94,7 +94,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 <form id="loginForm" class="hidden"><h1 id="loginTitle">Connexion membre</h1>
 <div class="field"><label>E-mail</label><input id="lEmail" type="email" required></div>
 <div class="field"><label>Mot de passe</label><input id="lPass" type="password" required></div>
-<div class="error" id="lErr"></div><button class="btn primary full" id="loginBtn">Se connecter</button></form>
+<div class="error" id="lErr"></div><button class="btn primary full" id="loginBtn">Se connecter</button><button class="btn light full" id="resetPassBtn" type="button" style="margin-top:10px">Mot de passe oublié ?</button></form>
 <p class="sub" style="font-size:11px;margin-top:16px">Connexion sécurisée par Firebase Authentication. Les demandes sont enregistrées dans Firestore et synchronisées en ligne.</p>
 </div></section>
 
@@ -125,7 +125,4 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 <div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde du membre une seule fois.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciens dépôts déjà validés</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
 </main>
 <nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
-<div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/fireba
+<div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>So
