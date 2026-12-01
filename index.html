@@ -39,8 +39,11 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 .panel{margin:12px 0}.panel h3{margin:0 0 12px;font-size:17px}.page{display:none}.page.active{display:block}
 .nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:8}
 .nav-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(7,minmax(58px,1fr))}
-.nav button{background:white;color:#c62828;padding:8px 1px;font-size:10px;font-weight:bold}
-.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:#8e0000}
+.nav button{background:white;color:#425466;padding:8px 1px;font-size:10px;font-weight:bold}
+.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:#173329}
+/* Dépôt et Retrait en bleu, comme demandé */
+.nav button[data-page="deposit"],.nav button[data-page="withdraw"]{color:#1769d2}
+.nav button[data-page="deposit"].active,.nav button[data-page="withdraw"].active{color:#084ca8;background:#eef5ff}
 .plan-list{display:grid;gap:10px}.plan{position:relative}.plan.vip{border:2px solid #efd15c}
 .plan-top{display:flex;align-items:center;gap:10px;margin-bottom:13px}.plan-code{width:51px;height:51px;border-radius:14px;background:#e2ebff;color:#2d53bc;display:grid;place-items:center;font-size:19px;font-weight:900}
 .vip .plan-code{background:#fff2c8;color:#a35b19}.plan-title{flex:1}.plan-title b{display:block}.plan-title small{color:var(--muted)}
@@ -181,7 +184,7 @@ const firebaseConfig = {
   measurementId: "G-XHF2VFQXTZ"
 };
 const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43"; // zafyolemane@gmail.com
-const TASK_API = "/api/complete-task";
+const TASK_API = "https://mada-invest-task-worker.zafitianabrita.workers.dev/api/complete-task";
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
@@ -338,7 +341,7 @@ function personalInvite(){
  const link=location.origin+location.pathname+"?ref="+encodeURIComponent(currentUser.uid);
  document.querySelectorAll("#myInviteLink, #myInviteLinkTeam").forEach(el=>el.textContent=link);
 }
-function copyInvite(){personalInvite();const link=$("myInviteLink")?.textContent||$("myInviteLinkTeam")?.textContent||"";if(link)navigator.clipboard?.writeText(link).then(()=>notify("Lien copié.","success")).catch(()=>alert(link));}
+function copyInvite(){personalInvite();const link=$("myInviteLinkTeam")?.textContent||$("myInviteLink")?.textContent||"";if(!link||link==="Chargement…")return alert("Lien d’inscription non disponible. Vérifiez que vous êtes connecté.");copyText(link,"Lien d’inscription");}
 function renderHome(){
  renderDailyTasks();
  if($("profileNameDisplay")){
@@ -418,14 +421,15 @@ document.addEventListener("click",async e=>{
  if(!currentUser||isAdmin)return;
  if(!profileData.activePlan){alert("Un plan VIP actif est nécessaire pour effectuer les tâches.");return;}
  if(taskCooldownRemaining()>0){alert("Efa vita ny tâches 10 androany. Miverena rahampitso (ora Madagascar).");return;}
- const id=b.dataset.task,prior=Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[];
- if(!DAILY_TASKS.some(t=>t.id===id)||prior.includes(id)||b.disabled)return;
+ const id=b.dataset.task,doneToday=tasksDoneToday();
+ // Aza sakanana noho ny asa vita omaly: ny fanamarinana dia anio ihany (ora Madagascar).
+ if(!DAILY_TASKS.some(t=>t.id===id)||doneToday.includes(id)||b.disabled)return;
  const card=b.closest(".task-card");b.disabled=true;card.classList.add("running");b.textContent="Validation sécurisée…";
  try{
   const token=await currentUser.getIdToken(true);
   const response=await fetch(TASK_API,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({taskId:id})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||"Validation serveur refusée.");
+  if(!response.ok||result.ok!==true)throw new Error(result.error||"Validation serveur refusée.");
   notify("Tâche validée : +"+fmt(result.credited)+" Ar dans votre solde.","success");
   // Le profil est relu depuis Firestore par le listener sécurisé.
   const fresh=await getDoc(doc(db,"users",currentUser.uid));if(fresh.exists())profileData=fresh.data();
@@ -636,7 +640,7 @@ $("profileForm").onsubmit=async e=>{
  }catch(err){notify(friendlyError(err),"error");}
  finally{if(btn)btn.disabled=false;}
 };
-window.copyInvite=()=>{const v=$("myInviteLink")?.textContent||$("myInviteLinkTeam")?.textContent||"";if(!v||v==="—")return alert("Lien invitation non disponible.");copyText(v,"Lien");};
+window.copyInvite=()=>copyInvite();
 window.selectPlan=selectPlan;
 async function logout(){await signOut(auth);}
 $("memberOut").onclick=logout;$("adminOut").onclick=logout;
