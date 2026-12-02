@@ -128,6 +128,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <main class="wrap">
 <section class="page active" id="home"><div class="welcome"><h2>Bienvenue, <span id="helloName">Membre</span> 👋</h2><p>Votre espace MADA INVEST</p></div>
 <div class="stats"><div class="stat" data-go="wallet"><small>Solde disponible</small><strong id="myBalance">0 Ar</strong><small id="balanceHint">Choisissez un plan pour débloquer le retrait</small></div><div class="stat" data-go="plans"><small>Plan actif</small><strong id="myActivePlan">Aucun</strong><small>Toucher pour voir les plans</small></div><div class="stat" data-go="history"><small>Demandes en attente</small><strong id="myPending">0</strong><small>Toucher pour consulter</small></div><div class="stat" data-go="history"><small>Compte</small><strong>Actif</strong><small>Historique du compte</small></div></div>
+<div class="panel" style="margin-top:12px"><h3>Crédit des tâches (simulation)</h3><strong id="mySimulationBalance" style="font-size:24px;color:#087443">0 Ar</strong><p class="sub">Crédit interne de démonstration, distinct du solde disponible et non retirable.</p><button class="btn light small" type="button" onclick="go('tasks')">Voir mes tâches</button></div>
 
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
 <div class="panel"><h3>Mon identifiant membre</h3><p class="sub">Votre identifiant personnel MADA INVEST.</p><div class="ref-box"><b id="myMemberId">Chargement...</b></div></div>
@@ -401,13 +402,14 @@ function renderDailyTasks(){
  $("taskDailyGain").textContent=hasPlan?fmt(dailyGain):"—";
  $("taskPerGain").textContent=hasPlan?fmt(perTaskGain):"—";
  $("taskSimulationBalance").textContent=fmt(profileData.simulationCredits||0);
+ $("mySimulationBalance").textContent=fmt(profileData.simulationCredits||0);
  const done=tasksDoneToday(),cycleComplete=done.length>=10;
  $("taskPlanName").textContent=hasPlan?(activeCode||"Plan actif"):"Aucun plan actif";
  $("taskCycleState").textContent=!hasPlan?"Plan VIP actif requis":cycleComplete?"Vita ny asa androany — miverena rahampitso":"Tâches disponibles";
  $("taskCountdown").textContent=cycleComplete?"Miverena rahampitso":"Ouvert maintenant";
  el.innerHTML=DAILY_TASKS.map(t=>{
   const isDone=done.includes(t.id),locked=!hasPlan||cycleComplete||isDone;
-  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cycleComplete?"Miverena rahampitso":isDone?"Terminée":"Tâche disponible"}</small><span class="task-gain">Crédit tâche : ${fmt(perTaskGain)} Ar</span></div><span class="task-state ${isDone?"done":""}">${isDone?"VALIDÉ · TERMINÉ":locked?"Bloquée":"À faire"}</span></div>${locked?"":`<button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Valider la tâche</button>`}</div>`;
+  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cycleComplete?"Miverena rahampitso":isDone?"Terminée":"Tâche disponible"}</small><span class="task-gain">Crédit tâche : ${fmt(perTaskGain)}</span></div><span class="task-state ${isDone?"done":""}">${isDone?"VALIDÉ · TERMINÉ":locked?"Bloquée":"À faire"}</span></div>${locked?"":`<button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Valider la tâche</button>`}</div>`;
  }).join("");
  $("taskProgress").textContent=done.length+"/10 terminées aujourd’hui";
 }
@@ -416,7 +418,7 @@ document.addEventListener("click",async e=>{
  if(!currentUser||isAdmin)return;
  if(!profileData.activePlan){alert("Un plan VIP actif est nécessaire pour effectuer les tâches.");return;}
  if(taskCooldownRemaining()>0){alert("Efa vita ny tâches 10 androany. Miverena rahampitso (ora Madagascar).");return;}
- const id=b.dataset.task,prior=Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[];
+ const id=b.dataset.task,prior=tasksDoneToday();
  if(!DAILY_TASKS.some(t=>t.id===id)||prior.includes(id)||b.disabled)return;
  const card=b.closest(".task-card");b.disabled=true;card.classList.add("running");b.textContent="Validation…";
  try{
@@ -436,8 +438,8 @@ document.addEventListener("click",async e=>{
    tx.update(userRef,{simulationCredits:Number(data.simulationCredits||0)+credited,simulationTasksDate:today,simulationTasksDone:nextDone,simulationTaskEvents:events});
   });
   const fresh=await getDoc(userRef);if(fresh.exists())profileData=fresh.data();
-  notify("Tâche VALIDÉE : +"+fmt(credited)+" Ar crédit tâche.","success");
   renderHome();renderMine();
+  notify("Tâche VALIDÉE : +"+fmt(credited)+" crédit simulation ajouté.","success");
  }catch(err){alert("Tsy voaray ny crédit: "+(err.message||friendlyError(err)));b.disabled=false;card.classList.remove("running");b.textContent="Avereno";}
 });
 async function renderTeam(){
