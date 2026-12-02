@@ -1,9 +1,7 @@
 
-import { createSign } from "node:crypto";
+const crypto = require("crypto");
 
 const PROJECT = "mada-invest";
-const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-
 const RATES = {
   V1: 40,
   V2: 240,
@@ -18,64 +16,63 @@ const TASKS = Array.from(
   (_, i) => `task${String(i + 1).padStart(2, "0")}`
 );
 
-function json(res, status, data) {
-  return res.status(status).json(data);
-}
+const BASE =
+  `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 
 function b64url(value) {
   return Buffer.from(value).toString("base64url");
 }
 
-function toValue(value) {
-  if (value === null || value === undefined) {
-    return { nullValue: null };
+function fromValue(v) {
+  if (v.stringValue !== undefined) return v.stringValue;
+  if (v.integerValue !== undefined) return Number(v.integerValue);
+  if (v.doubleValue !== undefined) return Number(v.doubleValue);
+  if (v.booleanValue !== undefined) return v.booleanValue;
+  if (v.nullValue !== undefined) return null;
+  if (v.timestampValue !== undefined) return v.timestampValue;
+  if (v.arrayValue) {
+    return (v.arrayValue.values || []).map(fromValue);
   }
-  if (typeof value === "string") {
-    return { stringValue: value };
-  }
-  if (typeof value === "boolean") {
-    return { booleanValue: value };
-  }
-  if (typeof value === "number") {
-    return Number.isInteger(value)
-      ? { integerValue: String(value) }
-      : { doubleValue: value };
-  }
-  if (Array.isArray(value)) {
-    return { arrayValue: { values: value.map(toValue) } };
-  }
-  return { mapValue: { fields: toFields(value) } };
-}
-
-function toFields(object) {
-  return Object.fromEntries(
-    Object.entries(object).map(([key, value]) => [key, toValue(value)])
-  );
-}
-
-function fromValue(value) {
-  if (value.stringValue !== undefined) return value.stringValue;
-  if (value.integerValue !== undefined) return Number(value.integerValue);
-  if (value.doubleValue !== undefined) return Number(value.doubleValue);
-  if (value.booleanValue !== undefined) return value.booleanValue;
-  if (value.nullValue !== undefined) return null;
-  if (value.timestampValue !== undefined) return value.timestampValue;
-  if (value.arrayValue) {
-    return (value.arrayValue.values || []).map(fromValue);
-  }
-  if (value.mapValue) {
-    return fromFields(value.mapValue.fields || {});
+  if (v.mapValue) {
+    return fromFields(v.mapValue.fields || {});
   }
   return null;
 }
 
 function fromFields(fields) {
   return Object.fromEntries(
-    Object.entries(fields).map(([key, value]) => [key, fromValue(value)])
+    Object.entries(fields).map(([k, v]) => [k, fromValue(v)])
   );
 }
 
-function madagascarDay() {
+function toValue(v) {
+  if (v === null || v === undefined) {
+    return { nullValue: null };
+  }
+  if (typeof v === "string") {
+    return { stringValue: v };
+  }
+  if (typeof v === "boolean") {
+    return { booleanValue: v };
+  }
+  if (typeof v === "number") {
+    return Number.isInteger(v)
+      ? { integerValue: String(v) }
+      : { doubleValue: v };
+  }
+  if (Array.isArray(v)) {
+    return { arrayValue: { values: v.map(toValue) } };
+  }
+  return { mapValue: { fields: toFields(v) } };
+}
+
+function toFields(obj) {
+  return Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, toValue(v)])
+  );
+}
+
+function mgDay() {
   const parts = new Intl.DateTimeFormat("en", {
     timeZone: "Indian/Antananarivo",
     year: "numeric",
@@ -83,14 +80,11 @@ function madagascarDay() {
     day: "2-digit"
   }).formatToParts(new Date());
 
-  const values = Object.fromEntries(
-    parts.map(part => [part.type, part.value])
-  );
-
-  return `${values.year}-${values.month}-${values.day}`;
+  const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
 }
 
-async function verifyFirebaseUser(idToken) {
+async function verifyUser(idToken) {
   const url =
     `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${process.env.FIREBASE_API_KEY}`;
 
@@ -109,7 +103,7 @@ async function verifyFirebaseUser(idToken) {
   return data.users[0].localId;
 }
 
-async function getGoogleAccessToken(serviceAccount) {
+async function googleToken(serviceAccount) {
   const now = Math.floor(Date.now() / 1000);
 
   const header = b64url(JSON.stringify({
@@ -127,7 +121,7 @@ async function getGoogleAccessToken(serviceAccount) {
 
   const unsigned = `${header}.${payload}`;
 
-  const signer = createSign("RSA-SHA256");
+  const signer = crypto.createSign("RSA-SHA256");
   signer.update(unsigned);
   signer.end();
 
@@ -152,258 +146,259 @@ async function getGoogleAccessToken(serviceAccount) {
   const data = await response.json();
 
   if (!response.ok || !data.access_token) {
-    throw new Error("Tsy nahazo Google access token.");
+    throw new Error("Google OAuth: " + (data.error_description || data.error || response.status));
   }
 
   return data.access_token;
 }
 
-async function completeTask(req, res) {
-  const authorization = req.headers.authorization || "";
+async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Authorization, Content-Type"
+  );
 
-  if (!authorization.startsWith("Bearer ")) {
-    return json(res, 401, {
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+
+  if (req.method !== "POST") {
+    return res.status(405).json({
       ok: false,
-      error: "Firebase ID Token ilaina."
+      error: "Ampiasao POST."
     });
   }
 
-  const taskId = req.body?.taskId;
-
-  if (!TASKS.includes(taskId)) {
-    return json(res, 400, {
+  if (
+    !process.env.FIREBASE_API_KEY ||
+    !process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+  ) {
+    return res.status(500).json({
       ok: false,
-      error: "Tâche tsy fantatra."
+      error: "Tsy mbola napetraka ao Vercel ny Firebase Environment Variables."
     });
   }
-
-  let serviceAccount;
 
   try {
-    if (
-      !process.env.FIREBASE_API_KEY ||
-      !process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-    ) {
-      throw new Error("Secrets Firebase tsy mbola napetraka ao Vercel.");
+    const auth = req.headers.authorization || "";
+
+    if (!auth.startsWith("Bearer ")) {
+      return res.status(401).json({
+        ok: false,
+        error: "Tsy nahazo Firebase ID Token."
+      });
     }
 
-    serviceAccount = JSON.parse(
+    const taskId = req.body?.taskId;
+
+    if (!TASKS.includes(taskId)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Tâche tsy fantatra."
+      });
+    }
+
+    const uid = await verifyUser(auth.slice(7));
+
+    const serviceAccount = JSON.parse(
       process.env.FIREBASE_SERVICE_ACCOUNT_JSON
     );
 
     if (serviceAccount.project_id !== PROJECT) {
       throw new Error("Service account project_id tsy mifanaraka.");
     }
-  } catch (error) {
-    return json(res, 500, {
-      ok: false,
-      error: error.message
-    });
-  }
 
-  let uid;
-  let accessToken;
+    const access = await googleToken(serviceAccount);
 
-  try {
-    uid = await verifyFirebaseUser(authorization.slice(7));
-    accessToken = await getGoogleAccessToken(serviceAccount);
-  } catch (error) {
-    return json(res, 401, {
-      ok: false,
-      error: error.message
-    });
-  }
+    const userResponse = await fetch(
+      `${BASE}/users/${uid}`,
+      {
+        headers: {
+          Authorization: `Bearer ${access}`
+        }
+      }
+    );
 
-  const userUrl = `${BASE}/users/${encodeURIComponent(uid)}`;
-
-  const userResponse = await fetch(userUrl, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`
+    if (!userResponse.ok) {
+      return res.status(
+        userResponse.status === 404 ? 404 : 502
+      ).json({
+        ok: false,
+        error: userResponse.status === 404
+          ? "Tsy hita ny profil membre ao users."
+          : "Tsy afaka mamaky ny profil Firestore."
+      });
     }
-  });
 
-  if (!userResponse.ok) {
-    return json(res, userResponse.status === 404 ? 404 : 502, {
-      ok: false,
-      error: userResponse.status === 404
-        ? "Tsy hita ny profil membre ao Firestore."
-        : "Tsy afaka mamaky ny profil Firestore."
-    });
-  }
+    const doc = await userResponse.json();
+    const user = fromFields(doc.fields || {});
 
-  const document = await userResponse.json();
-  const user = fromFields(document.fields || {});
+    const plan = user.activePlan?.code;
+    const gain = RATES[plan];
 
-  const plan = user.activePlan?.code;
-  const gain = RATES[plan];
+    if (!gain) {
+      return res.status(403).json({
+        ok: false,
+        error: "Plan tsy tohanan'ny gain automatique (V1 hatramin'ny V6)."
+      });
+    }
 
-  if (!gain) {
-    return json(res, 403, {
-      ok: false,
-      error: "Plan tsy tohanan'ny gain automatique. V1 hatramin'ny V6 ihany."
-    });
-  }
+    const day = mgDay();
 
-  const day = madagascarDay();
+    const done =
+      user.dailyTasksDate === day &&
+      Array.isArray(user.dailyTasksDone)
+        ? user.dailyTasksDone.filter(id => TASKS.includes(id))
+        : [];
 
-  const done =
-    user.dailyTasksDate === day &&
-    Array.isArray(user.dailyTasksDone)
-      ? user.dailyTasksDone
+    if (done.includes(taskId)) {
+      return res.status(409).json({
+        ok: false,
+        error: "Efa voamarina io asa io androany."
+      });
+    }
+
+    if (done.length >= 10) {
+      return res.status(409).json({
+        ok: false,
+        error: "Efa vita ny asa 10 androany."
+      });
+    }
+
+    const balance = Number(user.balance || 0);
+
+    if (!Number.isFinite(balance) || balance < 0) {
+      return res.status(400).json({
+        ok: false,
+        error: "Solde membre tsy marina."
+      });
+    }
+
+    const now = new Date().toISOString();
+    const newDone = [...done, taskId];
+
+    const times =
+      user.dailyTasksDate === day &&
+      user.dailyTasksCompletedAt &&
+      typeof user.dailyTasksCompletedAt === "object"
+        ? user.dailyTasksCompletedAt
+        : {};
+
+    const ledger = Array.isArray(user.ledger)
+      ? user.ledger.slice(-99)
       : [];
 
-  if (done.includes(taskId)) {
-    return json(res, 409, {
-      ok: false,
-      error: "Efa voamarina io tâche io androany."
+    ledger.push({
+      type: "Gain de tâche",
+      amount: gain,
+      direction: "credit",
+      note: `Gain ${taskId} — ${plan}`,
+      taskId,
+      createdAt: now
     });
-  }
 
-  if (done.length >= 10) {
-    return json(res, 409, {
-      ok: false,
-      error: "Efa vita ny tâches 10 androany."
+    const events = Array.isArray(user.taskEvents)
+      ? user.taskEvents.slice(-99)
+      : [];
+
+    events.push({
+      type: "Gain de tâche",
+      taskId,
+      plan,
+      amount: gain,
+      date: now,
+      createdAt: now
     });
-  }
 
-  const balance = Number(user.balance || 0);
+    const marker = `${uid}_${day}_${taskId}`;
 
-  if (!Number.isFinite(balance) || balance < 0) {
-    return json(res, 400, {
-      ok: false,
-      error: "Solde membre tsy marina."
-    });
-  }
-
-  const now = new Date().toISOString();
-  const newDone = [...done, taskId];
-
-  const oldTimes =
-    user.dailyTasksDate === day &&
-    user.dailyTasksCompletedAt &&
-    typeof user.dailyTasksCompletedAt === "object"
-      ? user.dailyTasksCompletedAt
-      : {};
-
-  const ledger = Array.isArray(user.ledger)
-    ? user.ledger.slice(-99)
-    : [];
-
-  ledger.push({
-    type: "Gain de tâche",
-    amount: gain,
-    direction: "credit",
-    note: `Gain ${taskId} — ${plan}`,
-    taskId,
-    createdAt: now
-  });
-
-  const events = Array.isArray(user.taskEvents)
-    ? user.taskEvents.slice(-99)
-    : [];
-
-  events.push({
-    type: "Gain de tâche",
-    taskId,
-    plan,
-    amount: gain,
-    date: now,
-    createdAt: now
-  });
-
-  const marker = `${uid}_${day}_${taskId}`;
-
-  const writes = [
-    {
-      update: {
-        name: userUrl,
-        fields: toFields({
-          balance: balance + gain,
-          dailyTasksDate: day,
-          dailyTasksDone: newDone,
-          dailyTasksCompletedAt: {
-            ...oldTimes,
-            [taskId]: now
-          },
-          ledger,
-          taskEvents: events
-        })
+    const writes = [
+      {
+        update: {
+          name: `${BASE}/users/${uid}`,
+          fields: toFields({
+            balance: balance + gain,
+            dailyTasksDate: day,
+            dailyTasksDone: newDone,
+            dailyTasksCompletedAt: {
+              ...times,
+              [taskId]: now
+            },
+            ledger,
+            taskEvents: events
+          })
+        },
+        updateMask: {
+          fieldPaths: [
+            "balance",
+            "dailyTasksDate",
+            "dailyTasksDone",
+            "dailyTasksCompletedAt",
+            "ledger",
+            "taskEvents"
+          ]
+        },
+        currentDocument: {
+          updateTime: doc.updateTime
+        }
       },
-      updateMask: {
-        fieldPaths: [
-          "balance",
-          "dailyTasksDate",
-          "dailyTasksDone",
-          "dailyTasksCompletedAt",
-          "ledger",
-          "taskEvents"
-        ]
-      },
-      currentDocument: {
-        updateTime: document.updateTime
+      {
+        update: {
+          name: `${BASE}/taskCredits/${marker}`,
+          fields: toFields({
+            uid,
+            taskId,
+            day,
+            amount: gain,
+            plan,
+            createdAt: now
+          })
+        },
+        currentDocument: {
+          exists: false
+        }
       }
-    },
-    {
-      update: {
-        name: `${BASE}/taskCredits/${marker}`,
-        fields: toFields({
-          uid,
-          taskId,
-          day,
-          amount: gain,
-          plan,
-          createdAt: now
-        })
+    ];
+
+    const commit = await fetch(`${BASE}:commit`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${access}`,
+        "Content-Type": "application/json"
       },
-      currentDocument: {
-        exists: false
-      }
+      body: JSON.stringify({ writes })
+    });
+
+    if (!commit.ok) {
+      const detail = await commit.text();
+
+      return res.status(409).json({
+        ok: false,
+        error: "Tsy voatahiry ny gain. Havaozy ny profil dia andramo indray.",
+        detail: detail.slice(0, 300)
+      });
     }
-  ];
 
-  const commit = await fetch(`${BASE}:commit`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ writes })
-  });
+    return res.status(200).json({
+      ok: true,
+      taskId,
+      plan,
+      credited: gain,
+      balance: balance + gain,
+      completedToday: newDone.length,
+      day
+    });
 
-  if (!commit.ok) {
-    return json(res, 409, {
+  } catch (error) {
+    console.error("MADA INVEST task error:", error);
+
+    return res.status(500).json({
       ok: false,
-      error: "Tsy voatahiry ny gain. Mety efa nisy fanamarinana mitovy na fanovana niaraka. Havaozy ny profil ary andramo indray."
+      error: error.message || "Erreur interne serveur."
     });
   }
-
-  return json(res, 200, {
-    ok: true,
-    taskId,
-    plan,
-    credited: gain,
-    balance: balance + gain,
-    completedToday: newDone.length,
-    day
-  });
 }
 
-export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return json(res, 405, {
-      ok: false,
-      error: "POST method ihany no ekena."
-    });
-  }
-
-  try {
-    return await completeTask(req, res);
-  } catch (error) {
-    return json(res, 500, {
-      ok: false,
-      error: "Erreur serveur: " + (error.message || "inconnue")
-    });
-  }
-      }
-      
+module.exports = handler;
