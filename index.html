@@ -39,11 +39,8 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 .panel{margin:12px 0}.panel h3{margin:0 0 12px;font-size:17px}.page{display:none}.page.active{display:block}
 .nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:8}
 .nav-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(7,minmax(58px,1fr))}
-.nav button{background:white;color:#425466;padding:8px 1px;font-size:10px;font-weight:bold}
-.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:#173329}
-/* Dépôt et Retrait en bleu, comme demandé */
-.nav button[data-page="deposit"],.nav button[data-page="withdraw"]{color:#1769d2}
-.nav button[data-page="deposit"].active,.nav button[data-page="withdraw"].active{color:#084ca8;background:#eef5ff}
+.nav button{background:white;color:#c62828;padding:8px 1px;font-size:10px;font-weight:bold}
+.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:#8e0000}
 .plan-list{display:grid;gap:10px}.plan{position:relative}.plan.vip{border:2px solid #efd15c}
 .plan-top{display:flex;align-items:center;gap:10px;margin-bottom:13px}.plan-code{width:51px;height:51px;border-radius:14px;background:#e2ebff;color:#2d53bc;display:grid;place-items:center;font-size:19px;font-weight:900}
 .vip .plan-code{background:#fff2c8;color:#a35b19}.plan-title{flex:1}.plan-title b{display:block}.plan-title small{color:var(--muted)}
@@ -135,7 +132,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
 <div class="panel"><h3>Mon identifiant membre</h3><p class="sub">Votre identifiant personnel MADA INVEST.</p><div class="ref-box"><b id="myMemberId">Chargement...</b></div></div>
 <div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
-<section class="page" id="tasks"><div class="panel"><div class="task-banner"><h3>✓ Tâches du jour</h3><p>Suivez vos activités quotidiennes</p></div><p class="sub">Effectuez les activités quotidiennes et validez-les. Jusqu’à 10 tâches par jour. Après vérification sécurisée par le serveur, le gain de chaque tâche est crédité dans votre solde MADA INVEST et ajouté à votre historique.</p><div class="plan-active-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>Gain journalier indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Valeur indicative par tâche :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>État du cycle :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">—</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées</p></div></section>
+<section class="page" id="tasks"><div class="panel"><div class="task-banner"><h3>✓ Tâches du jour</h3><p>Suivez vos activités quotidiennes</p></div><p class="sub">Effectuez les activités quotidiennes et validez-les. Jusqu’à 10 tâches par jour. Chaque tâche terminée ajoute un crédit de tâche interne, calculé selon votre Plan VIP. Ce crédit est distinct du solde de dépôt et de retrait.</p><div class="plan-active-box"><b>Plan actif :</b> <span id="taskPlanName">Aucun</span><br><b>Gain journalier indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Valeur par tâche :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>Crédit tâche cumulé :</b> <span class="task-daily-gain" id="taskSimulationBalance">0 Ar</span><br><b>État du cycle :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">—</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées</p></div></section>
 <section class="page" id="plans"><div class="panel"><h3>Nos 8 plans VIP</h3><div class="notice"><b>Transparence :</b> le solde affiché est un solde interne. Un dépôt ne peut être crédité qu’après vérification du transfert reçu. Une demande de retrait enregistrée ne signifie pas qu’un paiement a été envoyé. Aucun rendement n’est garanti.</div>
 <div class="notice"><b>Information importante :</b> l’achat d’un plan ne garantit aucun bénéfice ni rendement. N’effectuez un paiement qu’après avoir vérifié les conditions, l’identité de l’exploitant et les autorisations applicables.</div>
 <div class="plan-list" id="planList"></div></div></section>
@@ -184,7 +181,7 @@ const firebaseConfig = {
   measurementId: "G-XHF2VFQXTZ"
 };
 const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43"; // zafyolemane@gmail.com
-const TASK_API = "/api/complete-task";
+const TASK_API = "https://mada-invest-task-worker.zafitianabrita.workers.dev/api/complete-task";
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
@@ -341,7 +338,7 @@ function personalInvite(){
  const link=location.origin+location.pathname+"?ref="+encodeURIComponent(currentUser.uid);
  document.querySelectorAll("#myInviteLink, #myInviteLinkTeam").forEach(el=>el.textContent=link);
 }
-function copyInvite(){personalInvite();const link=$("myInviteLinkTeam")?.textContent||$("myInviteLink")?.textContent||"";if(!link||link==="Chargement…")return alert("Lien d’inscription non disponible. Vérifiez que vous êtes connecté.");copyText(link,"Lien d’inscription");}
+function copyInvite(){personalInvite();const link=$("myInviteLink")?.textContent||$("myInviteLinkTeam")?.textContent||"";if(link)navigator.clipboard?.writeText(link).then(()=>notify("Lien copié.","success")).catch(()=>alert(link));}
 function renderHome(){
  renderDailyTasks();
  if($("profileNameDisplay")){
@@ -368,7 +365,7 @@ function renderMine(){
  renderHome();
  const sorted=myRequests.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
   const ledger=(Array.isArray(profileData.ledger)?profileData.ledger:[]).map(x=>({...x,kind:"ledger"}));
-  const taskEvents=(Array.isArray(profileData.taskEvents)?profileData.taskEvents:[]).map(x=>({...x,kind:"task"}));
+  const taskEvents=[...(Array.isArray(profileData.taskEvents)?profileData.taskEvents:[]),...(Array.isArray(profileData.simulationTaskEvents)?profileData.simulationTaskEvents:[])].map(x=>({...x,kind:"task"}));
   const combined=[...sorted.map(r=>({...r,kind:"request"})),...ledger,...taskEvents].sort((a,b)=>String(b.createdAt||b.date||"").localeCompare(String(a.createdAt||a.date||"")));
   const visible=myHistoryFilter==="all"?combined:myHistoryFilter==="Gains"?combined.filter(r=>r.direction==="credit"||r.type==="Gain de tâche"||Number(r.amount||0)>0):combined.filter(r=>r.type===myHistoryFilter);
   $("myHistory").innerHTML=visible.length?visible.map(r=>r.kind==="request"?`<div class="list-item"><div class="item-top"><b>${esc(r.type)} — ${fmt(r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${esc(r.date||"")}<br>Référence / numéro : ${esc(r.details?.reference||r.details?.number||"—")}${r.type==="Retrait"?`<br>Frais 5 % : ${fmt(r.details?.fee||0)}<br>Net estimé : ${fmt(r.details?.netAmount??(Number(r.details?.amount||0)-Number(r.details?.fee||0)))}`:""}</div></div>`:`<div class="list-item"><div class="item-top"><b>${esc(r.type||"Mouvement")}${r.amount?" — "+fmt(r.amount):""}</b><span class="status">${esc(r.status||"Enregistré")}</span></div><div class="meta">${esc(r.createdAt||r.date||"")}<br>${esc(r.note||r.description||"Historique du compte")}</div></div>`).join(""):
@@ -392,11 +389,8 @@ function todayMadagascarKey(date=new Date()){
  const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`;
 }
 function tasksDoneToday(){
- const completed=profileData.dailyTasksCompletedAt;
- const completedDate=completed?.toDate?completed.toDate():(typeof completed==="string"?new Date(completed):null);
- const legacyDay=completedDate&&!Number.isNaN(completedDate.getTime())?todayMadagascarKey(completedDate):todayMadagascarKey();
- const saved=String(profileData.dailyTasksDate||legacyDay);
- return saved===todayMadagascarKey()&&Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone.filter(id=>/^task(0[1-9]|10)$/.test(id)):[];
+ const saved=String(profileData.simulationTasksDate||"");
+ return saved===todayMadagascarKey()&&Array.isArray(profileData.simulationTasksDone)?profileData.simulationTasksDone.filter(id=>/^task(0[1-9]|10)$/.test(id)):[];
 }
 function taskCooldownRemaining(){return tasksDoneToday().length>=10?1:0;}
 function renderDailyTasks(){
@@ -406,13 +400,14 @@ function renderDailyTasks(){
  const perTaskGain=taskRates[activeCode]||0,dailyGain=perTaskGain*10;
  $("taskDailyGain").textContent=hasPlan?fmt(dailyGain):"—";
  $("taskPerGain").textContent=hasPlan?fmt(perTaskGain):"—";
+ $("taskSimulationBalance").textContent=fmt(profileData.simulationCredits||0);
  const done=tasksDoneToday(),cycleComplete=done.length>=10;
  $("taskPlanName").textContent=hasPlan?(activeCode||"Plan actif"):"Aucun plan actif";
  $("taskCycleState").textContent=!hasPlan?"Plan VIP actif requis":cycleComplete?"Vita ny asa androany — miverena rahampitso":"Tâches disponibles";
  $("taskCountdown").textContent=cycleComplete?"Miverena rahampitso":"Ouvert maintenant";
  el.innerHTML=DAILY_TASKS.map(t=>{
   const isDone=done.includes(t.id),locked=!hasPlan||cycleComplete||isDone;
-  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cycleComplete?"Miverena rahampitso":isDone?"Terminée":"Tâche disponible"}</small><span class="task-gain">Crédit après validation serveur : ${fmt(perTaskGain)} Ar</span></div><span class="task-state ${isDone?"done":""}">${isDone?"Terminée":locked?"Bloquée":"À faire"}</span></div>${locked?"":`<button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Valider la tâche</button>`}</div>`;
+  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cycleComplete?"Miverena rahampitso":isDone?"Terminée":"Tâche disponible"}</small><span class="task-gain">Crédit tâche : ${fmt(perTaskGain)} Ar</span></div><span class="task-state ${isDone?"done":""}">${isDone?"VALIDÉ · TERMINÉ":locked?"Bloquée":"À faire"}</span></div>${locked?"":`<button class="btn primary small full" style="margin-top:10px" data-task="${t.id}">Valider la tâche</button>`}</div>`;
  }).join("");
  $("taskProgress").textContent=done.length+"/10 terminées aujourd’hui";
 }
@@ -421,20 +416,29 @@ document.addEventListener("click",async e=>{
  if(!currentUser||isAdmin)return;
  if(!profileData.activePlan){alert("Un plan VIP actif est nécessaire pour effectuer les tâches.");return;}
  if(taskCooldownRemaining()>0){alert("Efa vita ny tâches 10 androany. Miverena rahampitso (ora Madagascar).");return;}
- const id=b.dataset.task,doneToday=tasksDoneToday();
- // Aza sakanana noho ny asa vita omaly: ny fanamarinana dia anio ihany (ora Madagascar).
- if(!DAILY_TASKS.some(t=>t.id===id)||doneToday.includes(id)||b.disabled)return;
- const card=b.closest(".task-card");b.disabled=true;card.classList.add("running");b.textContent="Validation sécurisée…";
+ const id=b.dataset.task,prior=Array.isArray(profileData.dailyTasksDone)?profileData.dailyTasksDone:[];
+ if(!DAILY_TASKS.some(t=>t.id===id)||prior.includes(id)||b.disabled)return;
+ const card=b.closest(".task-card");b.disabled=true;card.classList.add("running");b.textContent="Validation…";
  try{
-  const token=await currentUser.getIdToken(true);
-  const response=await fetch(TASK_API,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({taskId:id})});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.ok!==true)throw new Error(result.error||"Validation serveur refusée.");
-  notify("Tâche validée : +"+fmt(result.credited)+" Ar dans votre solde.","success");
-  // Le profil est relu depuis Firestore par le listener sécurisé.
-  const fresh=await getDoc(doc(db,"users",currentUser.uid));if(fresh.exists())profileData=fresh.data();
+  // Crédit de simulation séparé : ne modifie jamais le solde réel ni les demandes de retrait.
+  const userRef=doc(db,"users",currentUser.uid),today=todayMadagascarKey();
+  let credited=0;
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(userRef);if(!snap.exists())throw new Error("Profil membre introuvable.");
+   const data=snap.data(),savedDate=String(data.simulationTasksDate||data.dailyTasksDate||"");
+   const done=savedDate===today&&Array.isArray(data.simulationTasksDone)?data.simulationTasksDone:[];
+   if(done.includes(id))throw new Error("Efa voamarina ity tâche ity androany.");
+   const planCode=data.activePlan?.code;if(!planCode)throw new Error("Plan VIP actif requis.");
+   const rates={V1:40,V2:240,V3:480,V4:960,V5:2000,V6:3600};credited=rates[planCode]||0;
+   if(!credited)throw new Error("Tsy fantatra ny Plan VIP.");
+   const nextDone=[...done,id],events=Array.isArray(data.simulationTaskEvents)?data.simulationTaskEvents:[];
+   events.push({type:"Crédit tâche",amount:credited,direction:"credit",taskId:id,plan:planCode,status:"VALIDÉ · TERMINÉ",date:new Date().toISOString(),createdAt:new Date().toISOString(),note:"Crédit simulation interne — tsy azo alaina amin’ny Orange Money."});
+   tx.update(userRef,{simulationCredits:Number(data.simulationCredits||0)+credited,simulationTasksDate:today,simulationTasksDone:nextDone,simulationTaskEvents:events});
+  });
+  const fresh=await getDoc(userRef);if(fresh.exists())profileData=fresh.data();
+  notify("Tâche VALIDÉE : +"+fmt(credited)+" Ar crédit tâche.","success");
   renderHome();renderMine();
- }catch(err){alert("Tsy voaray ny gain: "+(err.message||friendlyError(err)));b.disabled=false;card.classList.remove("running");b.textContent="Avereno";}
+ }catch(err){alert("Tsy voaray ny crédit: "+(err.message||friendlyError(err)));b.disabled=false;card.classList.remove("running");b.textContent="Avereno";}
 });
 async function renderTeam(){
  if(!currentUser||isAdmin)return;
@@ -640,7 +644,7 @@ $("profileForm").onsubmit=async e=>{
  }catch(err){notify(friendlyError(err),"error");}
  finally{if(btn)btn.disabled=false;}
 };
-window.copyInvite=()=>copyInvite();
+window.copyInvite=()=>{const v=$("myInviteLink")?.textContent||$("myInviteLinkTeam")?.textContent||"";if(!v||v==="—")return alert("Lien invitation non disponible.");copyText(v,"Lien");};
 window.selectPlan=selectPlan;
 async function logout(){await signOut(auth);}
 $("memberOut").onclick=logout;$("adminOut").onclick=logout;
