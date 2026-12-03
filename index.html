@@ -187,7 +187,7 @@ const firebaseConfig = {
   measurementId: "G-XHF2VFQXTZ"
 };
 const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43"; // zafyolemane@gmail.com
-const TASK_API = "https://mada-invest-task-worker.zafitianabrita.workers.dev/api/complete-task";
+const TASK_API = "/api/complete-task";
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
