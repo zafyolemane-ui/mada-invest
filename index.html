@@ -450,8 +450,12 @@ document.addEventListener("click",async e=>{
  try{
   const token=await currentUser.getIdToken(true);
   const response=await fetch(TASK_API,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({taskId:id})});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.ok!==true)throw new Error(result.error||"Validation serveur refusée.");
+  const raw = await response.text();
+let result = {};
+try { result = JSON.parse(raw); } catch(e) {}
+if (!response.ok || result.ok !== true) {
+  throw new Error(`API ${response.status}: ${result.error || raw.slice(0,250) || "Réponse vide"}`);
+}
   delete taskWatchState[id];
   notify("Tâche validée : +"+fmt(result.credited)+" Ar dans votre solde.","success");
   const fresh=await getDoc(doc(db,"users",currentUser.uid));if(fresh.exists())profileData=fresh.data();
