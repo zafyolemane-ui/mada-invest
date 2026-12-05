@@ -407,6 +407,15 @@ function tasksDoneToday(){
  return date===today&&Array.isArray(list)?list.filter(id=>/^task(0[1-9]|10)$/.test(id)):[];
 }
 function taskCooldownRemaining(){return tasksDoneToday().length>=10?1:0;}
+function taskCooldownMs(taskId){
+ const raw=profileData.simulationTaskCompletedAt?.[taskId];
+ const stamp=raw?Date.parse(raw):NaN;
+ return Number.isFinite(stamp)?Math.max(0,stamp+86400000-Date.now()):0;
+}
+function taskCooldownLabel(ms){
+ const total=Math.ceil(ms/1000),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60;
+ return `${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;
+}
 function renderDailyTasks(){
  const el=$("dailyTasks");if(!el)return;
  const hasPlan=!!profileData.activePlan,activeCode=profileData.activePlan?.code;
@@ -417,61 +426,88 @@ function renderDailyTasks(){
  const done=tasksDoneToday(),cycleComplete=done.length>=10;
  $("taskPlanName").textContent=hasPlan?(activeCode||"Plan actif"):"Aucun plan actif";
  $("taskCycleState").textContent=!hasPlan?"Plan VIP actif requis":cycleComplete?"Toutes les tâches du jour sont terminées 🎉":"Tâches disponibles";
- $("taskCountdown").textContent=cycleComplete?"Miverena rahampitso":"Regardez chaque publicité pendant 5 secondes, puis validez";
+ $("taskCountdown").textContent=cycleComplete?"Miverena rahampitso":"Attendez 5 secondes : la tâche sera validée automatiquement";
  const validUntil=new Date();
  $("taskValidUntil").textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:"Indian/Antananarivo",day:"2-digit",month:"short",year:"numeric"}).format(validUntil);
  $("taskProgressCount").textContent=done.length+" / 10";
  el.innerHTML=DAILY_TASKS.map(t=>{
-  const isDone=done.includes(t.id),locked=!hasPlan||cycleComplete||isDone;
+  const isDone=done.includes(t.id),cooldown=taskCooldownMs(t.id),cooling=cooldown>0;
+  const locked=!hasPlan||cycleComplete||isDone||cooling;
   const until=Number(taskWatchState[t.id]||0),remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
   const button=locked?"":remaining>0?`<button class="btn light small full" style="margin-top:10px" data-task-start="${t.id}" disabled>Regardez la publicité : ${remaining}s</button>`:`<button class="btn primary small full" style="margin-top:10px" ${until>0?`data-task="${t.id}"`:`data-task-start="${t.id}"`}>${until>0?"Valider la tâche":"Commencer la tâche"}</button>`;
-  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${!hasPlan?"Plan VIP actif requis":cycleComplete?"Toutes les tâches terminées":isDone?"Terminée":"Regardez la publicité jusqu'au bout (5 secondes), puis validez la tâche."}</small><span class="task-gain">GAIN / TÂCHE : ${fmt(perTaskGain)}</span></div><span class="task-state ${isDone?"done":""}">${isDone?"Validée":locked?"Bloquée":remaining>0?"En cours":"À faire"}</span></div>${button}</div>`;
+  const detail=!hasPlan?"Plan VIP actif requis":isDone?"Terminée aujourd’hui":cooling?"Miverina afaka "+taskCooldownLabel(cooldown):cycleComplete?"Toutes les tâches terminées":"Attendez 5 secondes : validation automatique de la tâche.";
+  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${detail}</small><span class="task-gain">GAIN / TÂCHE : ${fmt(perTaskGain)}</span></div><span class="task-state ${isDone?"done":""}">${isDone?"Validée":cooling?"En attente":locked?"Bloquée":remaining>0?"En cours":"À faire"}</span></div>${button}</div>`;
  }).join("");
  $("taskProgress").textContent=cycleComplete?"Toutes les tâches du jour sont terminées 🎉":done.length+"/10 terminées aujourd’hui";
 }
-document.addEventListener("click",async e=>{
- const start=e.target.closest("button[data-task-start]");
- if(start){
-  if(!currentUser||isAdmin||!profileData.activePlan)return;
-  const id=start.dataset.taskStart;
-  if(!DAILY_TASKS.some(t=>t.id===id)||tasksDoneToday().includes(id)||taskCooldownRemaining()>0||start.disabled)return;
-  start.disabled=true;taskWatchState[id]=Date.now()+5000;
-  const card=start.closest(".task-card"),state=card?.querySelector(".task-state");
-  if(state)state.textContent="En cours";
-  const tick=()=>{
-   const left=Math.max(0,Math.ceil((taskWatchState[id]-Date.now())/1000));
-   if(!start.isConnected)return;
-   if(left>0){start.textContent="Regardez la publicité : "+left+"s";}
-   else{clearInterval(timer);start.disabled=false;start.removeAttribute("data-task-start");start.dataset.task=id;start.textContent="Valider la tâche";if(state)state.textContent="Prête";}
-  };
-  const timer=setInterval(tick,200);tick();return;
- }
- const b=e.target.closest("button[data-task]");if(!b)return;
+async function submitTaskCredit(taskId, button){
  if(!currentUser||isAdmin)return;
- if(!profileData.activePlan){alert("Un plan VIP actif est nécessaire pour effectuer les tâches.");return;}
- if(taskCooldownRemaining()>0){alert("Efa vita ny tâches 10 androany. Miverena rahampitso (ora Madagascar).");return;}
- const id=b.dataset.task,doneToday=tasksDoneToday();
- if(!DAILY_TASKS.some(t=>t.id===id)||doneToday.includes(id)||b.disabled)return;
- if(!taskWatchState[id]||Date.now()<taskWatchState[id]){alert("Veuillez attendre les 5 secondes avant de valider.");return;}
- const card=b.closest(".task-card");b.disabled=true;b.textContent="Validation sécurisée…";
+ button.disabled=true;
+ button.textContent="Validation sécurisée…";
  try{
   const token=await currentUser.getIdToken(true);
-  const response=await fetch(TASK_API,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({taskId:id})});
+  const response=await fetch(TASK_API,{
+   method:"POST",
+   headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+   body:JSON.stringify({taskId})
+  });
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.ok!==true)throw new Error(result.error||"Validation serveur refusée.");
-  delete taskWatchState[id];
-  // Le serveur a déjà crédité Firestore : refléter immédiatement son résultat dans l'interface.
+  if(!response.ok||result.ok!==true)throw new Error(result.error||`Erreur serveur (${response.status}).`);
+  delete taskWatchState[taskId];
+  const existing=(profileData.simulationTasksDate===result.day&&Array.isArray(profileData.simulationTasksDone))
+   ?profileData.simulationTasksDone:[];
+  const completed=Array.isArray(result.simulationTasksDone)
+   ?result.simulationTasksDone
+   :(existing.includes(taskId)?existing:[...existing,taskId]);
   profileData={...profileData,
-   simulationCredits:Number(result.simulationCredits),
-   simulationTasksDate:result.day,
-   simulationTasksDone:[...(profileData.simulationTasksDate===result.day&&Array.isArray(profileData.simulationTasksDone)?profileData.simulationTasksDone:[]),id]
+   simulationCredits:Number(result.simulationCredits??profileData.simulationCredits??0),
+   simulationTasksDate:result.day||todayMadagascarKey(),
+   simulationTasksDone:completed,
+   simulationTaskCompletedAt:result.simulationTaskCompletedAt||{
+    ...(profileData.simulationTaskCompletedAt||{}),
+    [taskId]:result.completedAt||new Date().toISOString()
+   }
   };
   renderHome();renderMine();
-  notify("Tâche validée : +"+fmt(result.credited)+" Ar dans votre solde.","success");
-  // Recharger en arrière-plan sans annuler un crédit déjà confirmé par le serveur.
-  try{const fresh=await getDoc(doc(db,"users",currentUser.uid));if(fresh.exists()){profileData=fresh.data();renderHome();renderMine();}}
-  catch(refreshError){console.warn("Profil déjà crédité côté serveur; actualisation différée:",refreshError);}
- }catch(err){alert("Tsy voaray ny gain: "+(err.message||friendlyError(err)));b.disabled=false;b.textContent="Valider la tâche";}
+  notify("Tâche validée : +"+fmt(result.credited||0)+" de crédit. Progression : "+completed.length+"/10.","success");
+  // Confirmer avec Firestore après l’écriture serveur; le listener temps réel actualise aussi le solde.
+  const fresh=await getDoc(doc(db,"users",currentUser.uid));
+  if(fresh.exists()){
+   profileData=fresh.data();
+   renderHome();renderMine();
+  }
+ }catch(err){
+  console.error("Validation tâche:",err);
+  delete taskWatchState[taskId];
+  button.disabled=false;
+  button.textContent="Réessayer la validation";
+  notify("Gain non confirmé : "+(err.message||friendlyError(err)),"error");
+ }
+}
+document.addEventListener("click",e=>{
+ const start=e.target.closest("button[data-task-start]");
+ if(!start)return;
+ if(!currentUser||isAdmin||!profileData.activePlan)return;
+ const id=start.dataset.taskStart;
+ if(!DAILY_TASKS.some(t=>t.id===id)||tasksDoneToday().includes(id)||taskCooldownRemaining()>0||start.disabled)return;
+ start.disabled=true;
+ taskWatchState[id]=Date.now()+5000;
+ const card=start.closest(".task-card"),state=card?.querySelector(".task-state");
+ if(state)state.textContent="En cours";
+ const tick=()=>{
+  const left=Math.max(0,Math.ceil((taskWatchState[id]-Date.now())/1000));
+  if(!start.isConnected){clearInterval(timer);return;}
+  if(left>0){start.textContent="Attendez : "+left+"s";return;}
+  clearInterval(timer);
+  start.removeAttribute("data-task-start");
+  start.dataset.task=id;
+  start.textContent="Validation sécurisée…";
+  if(state)state.textContent="Validation";
+  // À la fin des 5 secondes, envoyer automatiquement la validation au serveur.
+  submitTaskCredit(id,start);
+ };
+ const timer=setInterval(tick,200);
+ tick();
 });
 async function renderTeam(){
  if(!currentUser||isAdmin)return;
