@@ -1,28 +1,36 @@
 
 const crypto = require("crypto");
 
-const PROJECT_ID = "mada-invest";
-const API_KEY = process.env.FIREBASE_API_KEY;
-const SERVICE_ACCOUNT_RAW = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+const PROJECT = "mada-invest";
+const DATABASE = "(default)";
+const RATES = Object.freeze({
+  V1: 40,
+  V2: 240,
+  V3: 480,
+  V4: 960,
+  V5: 2000,
+  V6: 3600
+});
 
-const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43";
+const TASKS = new Set(
+  Array.from({ length: 10 }, (_, i) =>
+    `task${String(i + 1).padStart(2, "0")}`
+  )
+);
 
-const PLANS = {
-  V1: { daily: 400, perTask: 40 },
-  V2: { daily: 2400, perTask: 240 },
-  V3: { daily: 4800, perTask: 480 },
-  V4: { daily: 9600, perTask: 960 },
-  V5: { daily: 20000, perTask: 2000 },
-  V6: { daily: 36000, perTask: 3600 }
-};
+const BASE =
+  `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/${DATABASE}/documents`;
 
-const MAX_TASKS_PER_DAY = 10;
+const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-function send(res, status, data) {
-  return res.status(status).json(data);
+function send(res, status, body) {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  return res.end(JSON.stringify(body));
 }
 
-function base64url(value) {
+function b64url(value) {
   return Buffer.from(value)
     .toString("base64")
     .replace(/=/g, "")
@@ -30,113 +38,114 @@ function base64url(value) {
     .replace(/\//g, "_");
 }
 
-function getToday() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Indian/Antananarivo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date());
+function fromValue(v) {
+  if (!v) return null;
+  if ("nullValue" in v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("timestampValue" in v) return v.timestampValue;
 
-  const values = {};
-  for (const part of parts) {
-    values[part.type] = part.value;
+  if ("arrayValue" in v) {
+    return (v.arrayValue.values || []).map(fromValue);
   }
 
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-function decodeFirestoreValue(value) {
-  if (!value) return null;
-
-  if (value.stringValue !== undefined) return value.stringValue;
-  if (value.integerValue !== undefined) return Number(value.integerValue);
-  if (value.doubleValue !== undefined) return Number(value.doubleValue);
-  if (value.booleanValue !== undefined) return value.booleanValue;
-  if (value.timestampValue !== undefined) return value.timestampValue;
-
-  if (value.mapValue) {
-    const result = {};
-    for (const [key, val] of Object.entries(
-      value.mapValue.fields || {}
-    )) {
-      result[key] = decodeFirestoreValue(val);
-    }
-    return result;
-  }
-
-  if (value.arrayValue) {
-    return (value.arrayValue.values || []).map(decodeFirestoreValue);
+  if ("mapValue" in v) {
+    return fromFields(v.mapValue.fields || {});
   }
 
   return null;
 }
 
-function encodeFirestoreValue(value) {
-  if (value === null || value === undefined) {
+function fromFields(fields) {
+  const out = {};
+  for (const [key, value] of Object.entries(fields || {})) {
+    out[key] = fromValue(value);
+  }
+  return out;
+}
+
+function toValue(v) {
+  if (v === null || v === undefined) {
     return { nullValue: null };
   }
 
-  if (typeof value === "string") {
-    return { stringValue: value };
+  if (typeof v === "string") {
+    return { stringValue: v };
   }
 
-  if (typeof value === "boolean") {
-    return { booleanValue: value };
+  if (typeof v === "boolean") {
+    return { booleanValue: v };
   }
 
-  if (typeof value === "number") {
-    return Number.isInteger(value)
-      ? { integerValue: String(value) }
-      : { doubleValue: value };
+  if (typeof v === "number") {
+    return Number.isInteger(v)
+      ? { integerValue: String(v) }
+      : { doubleValue: v };
   }
 
-  if (Array.isArray(value)) {
+  if (Array.isArray(v)) {
     return {
       arrayValue: {
-        values: value.map(encodeFirestoreValue)
+        values: v.map(toValue)
       }
     };
   }
 
-  if (typeof value === "object") {
-    const fields = {};
-    for (const [key, val] of Object.entries(value)) {
-      fields[key] = encodeFirestoreValue(val);
+  if (typeof v === "object") {
+    if (v instanceof Date) {
+      return { timestampValue: v.toISOString() };
     }
-    return { mapValue: { fields } };
+
+    return {
+      mapValue: {
+        fields: toFields(v)
+      }
+    };
   }
 
-  return { nullValue: null };
+  throw new Error("Valeur Firestore non prise en charge.");
 }
 
-function decodeDocument(doc) {
-  const result = {};
-  for (const [key, value] of Object.entries(doc.fields || {})) {
-    result[key] = decodeFirestoreValue(value);
-  }
-  return result;
-}
-
-function encodeDocument(data) {
+function toFields(obj) {
   const fields = {};
-  for (const [key, value] of Object.entries(data)) {
-    fields[key] = encodeFirestoreValue(value);
+
+  for (const [key, value] of Object.entries(obj)) {
+    fields[key] = toValue(value);
   }
-  return { fields };
+
+  return fields;
 }
 
-async function verifyUserToken(idToken) {
+function mgDay(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Indian/Antananarivo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+
+  const p = Object.fromEntries(
+    parts.map(x => [x.type, x.value])
+  );
+
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+async function verifyUser(idToken, apiKey) {
   const response = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${API_KEY}`,
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({ idToken })
     }
   );
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (
     !response.ok ||
@@ -144,290 +153,423 @@ async function verifyUserToken(idToken) {
     !data.users[0] ||
     !data.users[0].localId
   ) {
-    throw new Error("TOKEN_INVALID");
+    throw new Error(
+      "Session Firebase invalide. Reconnectez-vous puis réessayez."
+    );
   }
 
   return data.users[0].localId;
 }
 
-async function getAccessToken() {
-  const serviceAccount = JSON.parse(SERVICE_ACCOUNT_RAW);
-
-  if (serviceAccount.project_id !== PROJECT_ID) {
-    throw new Error("PROJECT_ID_INCORRECT");
-  }
-
+async function googleToken(serviceAccount) {
   const now = Math.floor(Date.now() / 1000);
 
-  const header = base64url(
-    JSON.stringify({ alg: "RS256", typ: "JWT" })
+  const header = b64url(
+    JSON.stringify({
+      alg: "RS256",
+      typ: "JWT"
+    })
   );
 
-  const claim = base64url(
+  const claim = b64url(
     JSON.stringify({
       iss: serviceAccount.client_email,
       scope: "https://www.googleapis.com/auth/datastore",
-      aud: "https://oauth2.googleapis.com/token",
+      aud:
+        serviceAccount.token_uri ||
+        "https://oauth2.googleapis.com/token",
       iat: now,
       exp: now + 3600
     })
   );
 
-  const unsignedToken = `${header}.${claim}`;
-
+  const unsigned = `${header}.${claim}`;
   const signer = crypto.createSign("RSA-SHA256");
-  signer.update(unsignedToken);
-  signer.end();
 
-  const signature = signer.sign(serviceAccount.private_key, "base64")
-    .replace(/=/g, "")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
+  signer.update(unsigned);
 
-  const jwt = `${unsignedToken}.${signature}`;
+  const assertion =
+    `${unsigned}.${signer.sign(serviceAccount.private_key, "base64url")}`;
 
   const response = await fetch(
-    "https://oauth2.googleapis.com/token",
+    serviceAccount.token_uri ||
+      "https://oauth2.googleapis.com/token",
     {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
       body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion: jwt
+        grant_type:
+          "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion
       })
     }
   );
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok || !data.access_token) {
-    throw new Error("SERVICE_ACCOUNT_TOKEN_FAILED");
+    throw new Error(
+      "Impossible d’obtenir l’accès sécurisé à Firestore."
+    );
   }
 
   return data.access_token;
 }
 
-async function firestoreRequest(url, token, options = {}) {
-  const response = await fetch(url, {
-    ...options,
+async function firestoreGet(path, token) {
+  const response = await fetch(`${BASE}/${path}`, {
     headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      ...(options.headers || {})
+      Authorization: `Bearer ${token}`
     }
   });
 
-  const text = await response.text();
-  let data = {};
+  const data = await response.json().catch(() => ({}));
 
-  try {
-    data = text ? JSON.parse(text) : {};
-  } catch (_) {}
+  if (response.status === 404) return null;
 
   if (!response.ok) {
-    const error = new Error("FIRESTORE_REQUEST_FAILED");
-    error.status = response.status;
-    error.details = data;
-    throw error;
+    throw new Error(
+      data.error?.message || "Lecture Firestore impossible."
+    );
   }
 
   return data;
 }
 
+function getTaskCompletionTime(times, taskId) {
+  const value = times && times[taskId];
+
+  if (!value) return null;
+
+  const timestamp = Date.parse(value);
+
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+function successResponse(user, taskId, rate, plan, day, alreadyCredited = false) {
+  const done =
+    user.simulationTasksDate === day &&
+    Array.isArray(user.simulationTasksDone)
+      ? user.simulationTasksDone
+      : [];
+
+  return {
+    ok: true,
+    taskId,
+    plan,
+    credited: rate,
+    simulationCredits: Number(user.simulationCredits || 0),
+    completedToday: done.length,
+    day,
+    alreadyCredited
+  };
+}
+
 module.exports = async function handler(req, res) {
+  if (req.method === "OPTIONS") {
+    res.setHeader("Allow", "POST, OPTIONS");
+    res.statusCode = 204;
+    return res.end();
+  }
+
   if (req.method !== "POST") {
     return send(res, 405, {
       ok: false,
-      message: "Méthode non autorisée"
+      error: "Méthode non autorisée."
     });
   }
 
   try {
-    if (!API_KEY || !SERVICE_ACCOUNT_RAW) {
-      return send(res, 500, {
-        ok: false,
-        message: "Configuration serveur manquante"
-      });
+    const apiKey = process.env.FIREBASE_API_KEY;
+    const serviceJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+
+    if (!apiKey || !serviceJson) {
+      throw new Error(
+        "Configuration serveur manquante: FIREBASE_API_KEY / FIREBASE_SERVICE_ACCOUNT_JSON."
+      );
     }
 
-    const authorization = req.headers.authorization || "";
-    const idToken = authorization.startsWith("Bearer ")
-      ? authorization.slice(7)
-      : "";
+    const authHeader = req.headers.authorization || "";
+    const match = authHeader.match(/^Bearer\s+(.+)$/i);
 
-    if (!idToken) {
+    if (!match) {
       return send(res, 401, {
         ok: false,
-        message: "Connexion requise"
+        error: "Connexion requise."
       });
     }
 
-    const uid = await verifyUserToken(idToken);
+    const uid = await verifyUser(match[1], apiKey);
 
-    if (uid === ADMIN_UID) {
-      return send(res, 403, {
-        ok: false,
-        message: "Action réservée aux membres"
-      });
-    }
+    const taskId = req.body?.taskId;
 
-    const taskId = String(req.body?.taskId || "");
-
-    if (!/^task(0[1-9]|10)$/.test(taskId)) {
+    if (typeof taskId !== "string" || !TASKS.has(taskId)) {
       return send(res, 400, {
         ok: false,
-        message: "Tâche invalide"
+        error: "Tâche inconnue."
       });
     }
 
-    const today = getToday();
-    const accessToken = await getAccessToken();
+    const serviceAccount = JSON.parse(serviceJson);
 
-    const baseUrl =
-      `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
-      `/databases/(default)/documents`;
+    if (
+      serviceAccount.project_id !== PROJECT ||
+      !serviceAccount.client_email ||
+      !serviceAccount.private_key
+    ) {
+      throw new Error(
+        "Le compte de service ne correspond pas au projet mada-invest."
+      );
+    }
 
-    const userUrl = `${baseUrl}/users/${uid}`;
+    const accessToken = await googleToken(serviceAccount);
 
-    const userDoc = await firestoreRequest(
-      userUrl,
+    const userPath =
+      `users/${encodeURIComponent(uid)}`;
+
+    const document = await firestoreGet(
+      userPath,
       accessToken
     );
 
-    const profile = decodeDocument(userDoc);
+    if (!document) {
+      return send(res, 404, {
+        ok: false,
+        error: "Profil membre introuvable dans Firestore."
+      });
+    }
 
-    const activePlan = profile.activePlan || {};
-    const planCode = activePlan.code || activePlan.planCode;
-    const plan = PLANS[planCode];
+    const user = fromFields(document.fields || {});
+    const plan = user.activePlan;
 
-    if (
-      activePlan.status !== "Actif" ||
-      !plan
-    ) {
+    const rate =
+      plan && plan.status === "Actif"
+        ? RATES[plan.code]
+        : 0;
+
+    if (!rate) {
       return send(res, 403, {
         ok: false,
-        message: "Mila Plan VIP actif aloha"
+        error: "Un plan VIP actif V1 à V6 est requis."
       });
     }
 
-    const oldDate = profile.simulationTasksDate || "";
-    const completedToday = oldDate === today
-      ? Number(profile.simulationTasksDone || 0)
-      : 0;
+    const now = new Date();
+    const nowMs = now.getTime();
+    const nowISO = now.toISOString();
+    const day = mgDay(now);
 
-    const oldEvents = Array.isArray(profile.simulationTaskEvents)
-      ? profile.simulationTaskEvents
-      : [];
+    const completedTimes =
+      user.simulationTaskCompletedAt &&
+      typeof user.simulationTaskCompletedAt === "object"
+        ? { ...user.simulationTaskCompletedAt }
+        : {};
 
-    if (completedToday >= MAX_TASKS_PER_DAY) {
-      return send(res, 400, {
-        ok: false,
-        message: "Vita ny tâches 10 androany"
-      });
-    }
+    const lastCompletion = getTaskCompletionTime(
+      completedTimes,
+      taskId
+    );
 
-    const alreadyDone = oldDate === today &&
-      oldEvents.some(event =>
-        event &&
-        event.date === today &&
-        event.taskId === taskId
-      );
+    // Une tâche déjà validée reste bloquée pendant 24 heures.
+    if (
+      lastCompletion !== null &&
+      nowMs < lastCompletion + COOLDOWN_MS
+    ) {
+      const remainingMs =
+        lastCompletion + COOLDOWN_MS - nowMs;
 
-    if (alreadyDone) {
       return send(res, 409, {
         ok: false,
-        message: "Efa nahazo crédit tamin'ity tâche ity ianao"
+        alreadyCompleted: true,
+        error: "Cette tâche est déjà validée. Revenez après 24 heures.",
+        remainingMs,
+        simulationCredits: Number(user.simulationCredits || 0)
       });
     }
 
-    const currentCredits = Number(profile.simulationCredits || 0);
-    const newCredits = currentCredits + plan.perTask;
-    const newDone = completedToday + 1;
+    // Limite de 10 tâches par jour à Madagascar.
+    const done =
+      user.simulationTasksDate === day &&
+      Array.isArray(user.simulationTasksDone)
+        ? user.simulationTasksDone.filter(
+            x => typeof x === "string" && TASKS.has(x)
+          )
+        : [];
 
-    const newEvents = [
-      ...oldEvents,
-      {
-        date: today,
-        taskId,
-        plan: planCode,
-        amount: plan.perTask,
-        createdAt: new Date().toISOString()
-      }
-    ].slice(-300);
+    if (done.length >= 10 && !done.includes(taskId)) {
+      return send(res, 409, {
+        ok: false,
+        error: "Les 10 tâches du jour sont déjà terminées."
+      });
+    }
 
-    const markerId = `${uid}_${today}_${taskId}`;
-    const markerUrl = `${baseUrl}/taskCredits/${markerId}`;
+    const oldCredits = Number(user.simulationCredits || 0);
 
-    const commitUrl =
-      `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
-      `/databases/(default)/documents:commit`;
+    if (!Number.isFinite(oldCredits) || oldCredits < 0) {
+      throw new Error(
+        "Valeur de crédit invalide dans le profil."
+      );
+    }
 
-    const commitBody = {
-      writes: [
-        {
-          update: {
-            name: userUrl,
-            fields: encodeDocument({
-              ...profile,
-              simulationCredits: newCredits,
-              simulationTasksDate: today,
-              simulationTasksDone: newDone,
-              simulationTaskEvents: newEvents
-            }).fields
-          },
-          updateTime: userDoc.updateTime
-        },
-        {
-          update: {
-            name: markerUrl,
-            fields: encodeDocument({
-              uid,
-              date: today,
-              taskId,
-              credited: plan.perTask,
-              createdAt: new Date().toISOString()
-            }).fields
-          },
-          currentDocument: { exists: false }
-        }
-      ]
+    const nextDone = done.includes(taskId)
+      ? done
+      : [...done, taskId];
+
+    completedTimes[taskId] = nowISO;
+
+    const oldEvents = Array.isArray(user.simulationTaskEvents)
+      ? user.simulationTaskEvents
+      : [];
+
+    const event = {
+      type: "Crédit tâche",
+      direction: "credit",
+      amount: rate,
+      taskId,
+      plan: plan.code,
+      status: "VALIDÉ · TERMINÉ",
+      createdAt: nowISO,
+      day
     };
 
-    await firestoreRequest(commitUrl, accessToken, {
+    const nextEvents = [
+      ...oldEvents.slice(-199),
+      event
+    ];
+
+    const markerId = `${uid}_${day}_${taskId}`;
+
+    const markerName =
+      `${BASE}/taskCredits/${encodeURIComponent(markerId)}`;
+
+    const userName =
+      `${BASE}/users/${encodeURIComponent(uid)}`;
+
+    // Une seule écriture atomique: profil + marqueur anti-doublon.
+    const writes = [
+      {
+        update: {
+          name: userName,
+          fields: toFields({
+            simulationCredits: oldCredits + rate,
+            simulationTasksDate: day,
+            simulationTasksDone: nextDone,
+            simulationTaskCompletedAt: completedTimes,
+            simulationTaskEvents: nextEvents
+          })
+        },
+        updateMask: {
+          fieldPaths: [
+            "simulationCredits",
+            "simulationTasksDate",
+            "simulationTasksDone",
+            "simulationTaskCompletedAt",
+            "simulationTaskEvents"
+          ]
+        },
+        currentDocument: {
+          updateTime: document.updateTime
+        }
+      },
+      {
+        update: {
+          name: markerName,
+          fields: toFields({
+            uid,
+            day,
+            taskId,
+            credited: rate,
+            createdAt: nowISO
+          })
+        },
+        currentDocument: {
+          exists: false
+        }
+      }
+    ];
+
+    const commit = await fetch(`${BASE}:commit`, {
       method: "POST",
-      body: JSON.stringify(commitBody)
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ writes })
     });
+
+    const commitData = await commit.json().catch(() => ({}));
+
+    if (!commit.ok) {
+      const message =
+        commitData.error?.message ||
+        "Écriture Firestore refusée.";
+
+      if (/ALREADY_EXISTS|FAILED_PRECONDITION|ABORTED/i.test(message)) {
+        // Vérifier si une première requête a déjà enregistré le gain.
+        const freshDocument = await firestoreGet(
+          userPath,
+          accessToken
+        );
+
+        if (freshDocument) {
+          const freshUser = fromFields(
+            freshDocument.fields || {}
+          );
+
+          const freshTimes =
+            freshUser.simulationTaskCompletedAt || {};
+
+          if (getTaskCompletionTime(freshTimes, taskId) !== null) {
+            return send(
+              res,
+              200,
+              successResponse(
+                freshUser,
+                taskId,
+                rate,
+                plan.code,
+                day,
+                true
+              )
+            );
+          }
+        }
+
+        return send(res, 409, {
+          ok: false,
+          error:
+            "Cette tâche n’a pas pu être confirmée. Actualisez votre profil avant de réessayer."
+        });
+      }
+
+      throw new Error(message);
+    }
 
     return send(res, 200, {
       ok: true,
       taskId,
-      plan: planCode,
-      credited: plan.perTask,
-      simulationCredits: newCredits,
-      completedToday: newDone,
-      day: today
+      plan: plan.code,
+      credited: rate,
+      simulationCredits: oldCredits + rate,
+      completedToday: nextDone.length,
+      day,
+      completedAt: nowISO,
+      nextAvailableAt: new Date(
+        nowMs + COOLDOWN_MS
+      ).toISOString(),
+      alreadyCredited: false
     });
 
   } catch (error) {
-    console.error("COMPLETE_TASK_ERROR", error);
-
-    if (error.message === "TOKEN_INVALID") {
-      return send(res, 401, {
-        ok: false,
-        message: "Firebase login token invalide"
-      });
-    }
-
-    if (error.status === 409) {
-      return send(res, 409, {
-        ok: false,
-        message: "Efa voaray ny crédit amin'ity tâche ity"
-      });
-    }
+    console.error("complete-task:", error);
 
     return send(res, 500, {
       ok: false,
-      message: "Tsy afaka nanampy crédit. Andramo indray."
+      error:
+        error.message ||
+        "Erreur serveur pendant la validation."
     });
   }
 };
