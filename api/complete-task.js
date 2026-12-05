@@ -21,13 +21,11 @@ const TASKS = new Set(
 const BASE =
   `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/${DATABASE}/documents`;
 
-const COOLDOWN_MS = 24 * 60 * 60 * 1000;
-
 function send(res, status, body) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
-  return res.end(JSON.stringify(body));
+  res.end(JSON.stringify(body));
 }
 
 function b64url(value) {
@@ -60,9 +58,11 @@ function fromValue(v) {
 
 function fromFields(fields) {
   const out = {};
-  for (const [key, value] of Object.entries(fields || {})) {
-    out[key] = fromValue(value);
+
+  for (const [k, v] of Object.entries(fields || {})) {
+    out[k] = fromValue(v);
   }
+
   return out;
 }
 
@@ -111,20 +111,20 @@ function toValue(v) {
 function toFields(obj) {
   const fields = {};
 
-  for (const [key, value] of Object.entries(obj)) {
-    fields[key] = toValue(value);
+  for (const [k, v] of Object.entries(obj)) {
+    fields[k] = toValue(v);
   }
 
   return fields;
 }
 
-function mgDay(date = new Date()) {
+function mgDay() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Indian/Antananarivo",
     year: "numeric",
     month: "2-digit",
     day: "2-digit"
-  }).formatToParts(date);
+  }).formatToParts(new Date());
 
   const p = Object.fromEntries(
     parts.map(x => [x.type, x.value])
@@ -184,8 +184,8 @@ async function googleToken(serviceAccount) {
   );
 
   const unsigned = `${header}.${claim}`;
-  const signer = crypto.createSign("RSA-SHA256");
 
+  const signer = crypto.createSign("RSA-SHA256");
   signer.update(unsigned);
 
   const assertion =
@@ -238,35 +238,6 @@ async function firestoreGet(path, token) {
   return data;
 }
 
-function getTaskCompletionTime(times, taskId) {
-  const value = times && times[taskId];
-
-  if (!value) return null;
-
-  const timestamp = Date.parse(value);
-
-  return Number.isFinite(timestamp) ? timestamp : null;
-}
-
-function successResponse(user, taskId, rate, plan, day, alreadyCredited = false) {
-  const done =
-    user.simulationTasksDate === day &&
-    Array.isArray(user.simulationTasksDone)
-      ? user.simulationTasksDone
-      : [];
-
-  return {
-    ok: true,
-    taskId,
-    plan,
-    credited: rate,
-    simulationCredits: Number(user.simulationCredits || 0),
-    completedToday: done.length,
-    day,
-    alreadyCredited
-  };
-}
-
 module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") {
     res.setHeader("Allow", "POST, OPTIONS");
@@ -283,7 +254,8 @@ module.exports = async function handler(req, res) {
 
   try {
     const apiKey = process.env.FIREBASE_API_KEY;
-    const serviceJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    const serviceJson =
+      process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 
     if (!apiKey || !serviceJson) {
       throw new Error(
@@ -301,11 +273,15 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const uid = await verifyUser(match[1], apiKey);
+    const idToken = match[1];
+    const uid = await verifyUser(idToken, apiKey);
 
     const taskId = req.body?.taskId;
 
-    if (typeof taskId !== "string" || !TASKS.has(taskId)) {
+    if (
+      typeof taskId !== "string" ||
+      !TASKS.has(taskId)
+    ) {
       return send(res, 400, {
         ok: false,
         error: "Tâche inconnue."
@@ -326,11 +302,8 @@ module.exports = async function handler(req, res) {
 
     const accessToken = await googleToken(serviceAccount);
 
-    const userPath =
-      `users/${encodeURIComponent(uid)}`;
-
     const document = await firestoreGet(
-      userPath,
+      `users/${encodeURIComponent(uid)}`,
       accessToken
     );
 
@@ -356,72 +329,137 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const now = new Date();
-    const nowMs = now.getTime();
-    const nowISO = now.toISOString();
-    const day = mgDay(now);
+    const day = mgDay();
+    const markerId = `${uid}_${day}_${taskId}`;
+    const markerPath =
+      `taskCredits/${encodeURIComponent(markerId)}`;
 
-    const completedTimes =
-      user.simulationTaskCompletedAt &&
-      typeof user.simulationTaskCompletedAt === "object"
-        ? { ...user.simulationTaskCompletedAt }
-        : {};
-
-    const lastCompletion = getTaskCompletionTime(
-      completedTimes,
-      taskId
+    const priorMarker = await firestoreGet(
+      markerPath,
+      accessToken
     );
 
-    // Une tâche déjà validée reste bloquée pendant 24 heures.
-    if (
-      lastCompletion !== null &&
-      nowMs < lastCompletion + COOLDOWN_MS
-    ) {
-      const remainingMs =
-        lastCompletion + COOLDOWN_MS - nowMs;
+    if (priorMarker) {
+      const latestUser = await firestoreGet(
+        `users/${encodeURIComponent(uid)}`,
+        accessToken
+      );
 
-      return send(res, 409, {
-        ok: false,
-        alreadyCompleted: true,
-        error: "Cette tâche est déjà validée. Revenez après 24 heures.",
-        remainingMs,
-        simulationCredits: Number(user.simulationCredits || 0)
+      const latestFields = fromFields(
+        latestUser?.fields || {}
+      );
+
+      const markerFields = fromFields(
+        priorMarker.fields || {}
+      );
+
+      return send(res, 200, {
+        ok: true,
+        alreadyCredited: true,
+        taskId,
+        credited: Number(markerFields.credited || 0),
+        simulationCredits: Number(
+          latestFields.simulationCredits || 0
+        ),
+        completedToday:
+          latestFields.simulationTasksDate === day &&
+          Array.isArray(latestFields.simulationTasksDone)
+            ? latestFields.simulationTasksDone.length
+            : 0,
+        simulationTasksDone:
+          latestFields.simulationTasksDate === day &&
+          Array.isArray(latestFields.simulationTasksDone)
+            ? latestFields.simulationTasksDone
+            : [],
+        simulationTaskCompletedAt:
+          latestFields.simulationTaskCompletedAt || {},
+        day,
+        completedAt: markerFields.createdAt || null
       });
     }
 
-    // Limite de 10 tâches par jour à Madagascar.
+    const now = Date.now();
+
+    const completedAt =
+      user.simulationTaskCompletedAt &&
+      typeof user.simulationTaskCompletedAt === "object"
+        ? user.simulationTaskCompletedAt
+        : {};
+
+    const lastDone = completedAt[taskId]
+      ? Date.parse(completedAt[taskId])
+      : NaN;
+
+    const cooldownMs = 24 * 60 * 60 * 1000;
+
+    if (
+      Number.isFinite(lastDone) &&
+      now - lastDone < cooldownMs
+    ) {
+      const remainingMs =
+        cooldownMs - (now - lastDone);
+
+      return send(res, 409, {
+        ok: false,
+        cooldown: true,
+        remainingMs,
+        error:
+          "Efa voamarina ity tâche ity. Afaka averina rehefa afaka 24 ora."
+      });
+    }
+
     const done =
       user.simulationTasksDate === day &&
       Array.isArray(user.simulationTasksDone)
         ? user.simulationTasksDone.filter(
-            x => typeof x === "string" && TASKS.has(x)
+            x => typeof x === "string"
           )
         : [];
 
-    if (done.length >= 10 && !done.includes(taskId)) {
+    if (done.includes(taskId)) {
       return send(res, 409, {
         ok: false,
-        error: "Les 10 tâches du jour sont déjà terminées."
+        error:
+          "Cette tâche est déjà validée aujourd’hui."
       });
     }
 
-    const oldCredits = Number(user.simulationCredits || 0);
+    if (done.length >= 10) {
+      return send(res, 409, {
+        ok: false,
+        error:
+          "Les 10 tâches du jour sont déjà terminées."
+      });
+    }
 
-    if (!Number.isFinite(oldCredits) || oldCredits < 0) {
+    const oldCredits = Number(
+      user.simulationCredits || 0
+    );
+
+    if (
+      !Number.isFinite(oldCredits) ||
+      oldCredits < 0
+    ) {
       throw new Error(
         "Valeur de crédit invalide dans le profil."
       );
     }
 
-    const nextDone = done.includes(taskId)
-      ? done
-      : [...done, taskId];
+    const nextDone = [...done, taskId];
 
-    completedTimes[taskId] = nowISO;
-
-    const oldEvents = Array.isArray(user.simulationTaskEvents)
+    const oldEvents = Array.isArray(
+      user.simulationTaskEvents
+    )
       ? user.simulationTaskEvents
       : [];
+
+    const completedAtIso =
+      new Date(now).toISOString();
+
+    const nextCompletedAt = {
+      ...completedAt,
+      [taskId]: completedAtIso
+    };
 
     const event = {
       type: "Crédit tâche",
@@ -430,7 +468,7 @@ module.exports = async function handler(req, res) {
       taskId,
       plan: plan.code,
       status: "VALIDÉ · TERMINÉ",
-      createdAt: nowISO,
+      createdAt: completedAtIso,
       day
     };
 
@@ -439,15 +477,12 @@ module.exports = async function handler(req, res) {
       event
     ];
 
-    const markerId = `${uid}_${day}_${taskId}`;
-
     const markerName =
       `${BASE}/taskCredits/${encodeURIComponent(markerId)}`;
 
     const userName =
       `${BASE}/users/${encodeURIComponent(uid)}`;
 
-    // Une seule écriture atomique: profil + marqueur anti-doublon.
     const writes = [
       {
         update: {
@@ -456,7 +491,7 @@ module.exports = async function handler(req, res) {
             simulationCredits: oldCredits + rate,
             simulationTasksDate: day,
             simulationTasksDone: nextDone,
-            simulationTaskCompletedAt: completedTimes,
+            simulationTaskCompletedAt: nextCompletedAt,
             simulationTaskEvents: nextEvents
           })
         },
@@ -481,7 +516,7 @@ module.exports = async function handler(req, res) {
             day,
             taskId,
             credited: rate,
-            createdAt: nowISO
+            createdAt: new Date().toISOString()
           })
         },
         currentDocument: {
@@ -490,61 +525,88 @@ module.exports = async function handler(req, res) {
       }
     ];
 
-    const commit = await fetch(`${BASE}:commit`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ writes })
-    });
+    const commit = await fetch(
+      `${BASE}:commit`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ writes })
+      }
+    );
 
-    const commitData = await commit.json().catch(() => ({}));
+    const commitData = await commit
+      .json()
+      .catch(() => ({}));
 
     if (!commit.ok) {
-      const message =
+      const msg =
         commitData.error?.message ||
         "Écriture Firestore refusée.";
 
-      if (/ALREADY_EXISTS|FAILED_PRECONDITION|ABORTED/i.test(message)) {
-        // Vérifier si une première requête a déjà enregistré le gain.
-        const freshDocument = await firestoreGet(
-          userPath,
+      if (
+        /ALREADY_EXISTS|FAILED_PRECONDITION|ABORTED/i.test(msg)
+      ) {
+        const confirmedMarker = await firestoreGet(
+          markerPath,
           accessToken
         );
 
-        if (freshDocument) {
-          const freshUser = fromFields(
-            freshDocument.fields || {}
+        if (confirmedMarker) {
+          const latestUser = await firestoreGet(
+            `users/${encodeURIComponent(uid)}`,
+            accessToken
           );
 
-          const freshTimes =
-            freshUser.simulationTaskCompletedAt || {};
+          const latestFields = fromFields(
+            latestUser?.fields || {}
+          );
 
-          if (getTaskCompletionTime(freshTimes, taskId) !== null) {
-            return send(
-              res,
-              200,
-              successResponse(
-                freshUser,
-                taskId,
-                rate,
-                plan.code,
-                day,
-                true
+          const markerFields = fromFields(
+            confirmedMarker.fields || {}
+          );
+
+          return send(res, 200, {
+            ok: true,
+            alreadyCredited: true,
+            taskId,
+            credited: Number(
+              markerFields.credited || 0
+            ),
+            simulationCredits: Number(
+              latestFields.simulationCredits || 0
+            ),
+            completedToday:
+              latestFields.simulationTasksDate === day &&
+              Array.isArray(
+                latestFields.simulationTasksDone
               )
-            );
-          }
+                ? latestFields.simulationTasksDone.length
+                : 0,
+            simulationTasksDone:
+              latestFields.simulationTasksDate === day &&
+              Array.isArray(
+                latestFields.simulationTasksDone
+              )
+                ? latestFields.simulationTasksDone
+                : [],
+            simulationTaskCompletedAt:
+              latestFields.simulationTaskCompletedAt || {},
+            day,
+            completedAt: markerFields.createdAt || null
+          });
         }
 
         return send(res, 409, {
           ok: false,
           error:
-            "Cette tâche n’a pas pu être confirmée. Actualisez votre profil avant de réessayer."
+            "Validation en cours. Actualisez votre profil avant de réessayer."
         });
       }
 
-      throw new Error(message);
+      throw new Error(msg);
     }
 
     return send(res, 200, {
@@ -554,12 +616,12 @@ module.exports = async function handler(req, res) {
       credited: rate,
       simulationCredits: oldCredits + rate,
       completedToday: nextDone.length,
+      simulationTasksDone: nextDone,
+      simulationTaskCompletedAt: nextCompletedAt,
       day,
-      completedAt: nowISO,
-      nextAvailableAt: new Date(
-        nowMs + COOLDOWN_MS
-      ).toISOString(),
-      alreadyCredited: false
+      completedAt: completedAtIso,
+      nextAvailableAt:
+        new Date(now + cooldownMs).toISOString()
     });
 
   } catch (error) {
