@@ -460,9 +460,17 @@ document.addEventListener("click",async e=>{
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.ok!==true)throw new Error(result.error||"Validation serveur refusée.");
   delete taskWatchState[id];
-  notify("Tâche validée : +"+fmt(result.credited)+" Ar dans votre solde.","success");
-  const fresh=await getDoc(doc(db,"users",currentUser.uid));if(fresh.exists())profileData=fresh.data();
+  // Le serveur a déjà crédité Firestore : refléter immédiatement son résultat dans l'interface.
+  profileData={...profileData,
+   simulationCredits:Number(result.simulationCredits),
+   simulationTasksDate:result.day,
+   simulationTasksDone:[...(profileData.simulationTasksDate===result.day&&Array.isArray(profileData.simulationTasksDone)?profileData.simulationTasksDone:[]),id]
+  };
   renderHome();renderMine();
+  notify("Tâche validée : +"+fmt(result.credited)+" Ar dans votre solde.","success");
+  // Recharger en arrière-plan sans annuler un crédit déjà confirmé par le serveur.
+  try{const fresh=await getDoc(doc(db,"users",currentUser.uid));if(fresh.exists()){profileData=fresh.data();renderHome();renderMine();}}
+  catch(refreshError){console.warn("Profil déjà crédité côté serveur; actualisation différée:",refreshError);}
  }catch(err){alert("Tsy voaray ny gain: "+(err.message||friendlyError(err)));b.disabled=false;b.textContent="Valider la tâche";}
 });
 async function renderTeam(){
@@ -607,7 +615,7 @@ async function submitRequest(type,details){
   const pending=fresh.docs.map(d=>d.data()).filter(r=>r.type==="Retrait"&&r.status==="En attente").reduce((sum,r)=>sum+Number(r.details?.amount||0),0);
   if(Number(details.amount||0)>availableBalance(profile)-pending)throw new Error("Solde disponible insuffisant (en tenant compte des retraits en attente).");
  }
- const saved = await addDoc(collection(db,"requests"),{uid:currentUser.uid,memberName:profile.name||currentUser.displayName||"",email:currentUser.email||"",phone:profile.phone||"",type,details,status:"En attente",date:new Date().toLocaleString("fr-FR"),createdAt:serverTimestamp()});
+ const saved = await addDoc(collection(db,"requests"),{uid:currentUser.uid,memberName:profile.name||currentUser.displayName||"",email:currentUser.email||"",phone:profile.phone||"",type,details,simulationOnly:type==="Retrait",status:"En attente",date:new Date().toLocaleString("fr-FR"),createdAt:serverTimestamp()});
  return saved.id;
 }
 async function selectPlan(code,priceText){
