@@ -135,7 +135,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
 <div class="panel"><h3>Mon identifiant membre</h3><p class="sub">Votre identifiant personnel MADA INVEST.</p><div class="ref-box"><b id="myMemberId">Chargement...</b></div></div>
 <div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
-<section class="page" id="tasks"><div class="panel"><div class="task-banner"><h3>✓ Tâches du jour</h3><p>Suivez vos activités quotidiennes</p></div><p class="sub">Effectuez les activités quotidiennes et validez-les. Jusqu’à 10 tâches par jour. Après vérification sécurisée par le serveur, le gain de chaque tâche est crédité dans votre solde MADA INVEST et ajouté à votre historique.</p><div class="plan-active-box"><b>Plan VIP :</b> <span id="taskPlanName">Aucun</span><br><b>GAIN / TÂCHE :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>Total de gain indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Tâches du jour :</b> <span id="taskProgressCount">0 / 10</span><br><b>Valide jusqu'au :</b> <span id="taskValidUntil">—</span><br><b>État :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">10 tâches maximum par jour</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées aujourd’hui</p></div></section>
+<section class="page" id="tasks"><div class="panel"><div class="task-banner"><h3>✓ Tâches du jour</h3><p>Suivez vos activités quotidiennes</p></div><p class="sub">Effectuez les activités quotidiennes et validez-les. Jusqu’à 10 tâches par jour. Après 5 secondes, la validation est envoyée directement à Firestore et le crédit interne est ajouté à votre solde et à votre historique.</p><div class="plan-active-box"><b>Plan VIP :</b> <span id="taskPlanName">Aucun</span><br><b>GAIN / TÂCHE :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>Total de gain indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Tâches du jour :</b> <span id="taskProgressCount">0 / 10</span><br><b>Valide jusqu'au :</b> <span id="taskValidUntil">—</span><br><b>État :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">10 tâches maximum par jour</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/10 terminées aujourd’hui</p></div></section>
 <section class="page" id="plans"><div class="panel"><h3>Nos 8 plans VIP</h3><div class="notice"><b>Transparence :</b> le solde affiché est un solde interne. Un dépôt ne peut être crédité qu’après vérification du transfert reçu. Une demande de retrait enregistrée ne signifie pas qu’un paiement a été envoyé. Aucun rendement n’est garanti.</div>
 <div class="notice"><b>Information importante :</b> l’achat d’un plan ne garantit aucun bénéfice ni rendement. N’effectuez un paiement qu’après avoir vérifié les conditions, l’identité de l’exploitant et les autorisations applicables.</div>
 <div class="plan-list" id="planList"></div></div></section>
@@ -187,7 +187,7 @@ const firebaseConfig = {
   measurementId: "G-XHF2VFQXTZ"
 };
 const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43"; // zafyolemane@gmail.com
-const TASK_API = "/api/complete-task";
+const TASK_API = "/api/validate-task";
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
@@ -479,8 +479,13 @@ async function submitTaskCredit(taskId, button){
  }catch(err){
   console.error("Validation tâche:",err);
   delete taskWatchState[taskId];
-  button.disabled=false;
-  button.textContent="Réessayer la validation";
+  // Recharger l’état fiable: si le serveur signale un cooldown de 24 h,
+  // l’interface doit immédiatement masquer le bouton de validation.
+  try{
+   const fresh=await getDoc(doc(db,"users",currentUser.uid));
+   if(fresh.exists())profileData=fresh.data();
+  }catch(refreshError){console.warn("Actualisation du profil après refus:",refreshError);}
+  renderHome();renderMine();
   notify("Gain non confirmé : "+(err.message||friendlyError(err)),"error");
  }
 }
