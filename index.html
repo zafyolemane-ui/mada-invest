@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — espace membre et gestion des demandes"><title>MADA INVEST</title>
-<meta name="version" content="MADA-2026-12-07-TEAM-POINTS-VIP-FIX">
+<meta name="version" content="MADA-2026-12-07-MULTI-VIP-TASKS">
 <!-- MADA INVEST build: 2026-11-28; Admin UID corrected -->
 <style>
 :root{--navy:#073b2a;--teal:#15966b;--blue:#176b4b;--bg:#f4f8f4;--ink:#173329;--muted:#718078;--line:#dce8df}
@@ -135,7 +135,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
 <div class="panel"><h3>Mon identifiant membre</h3><p class="sub">Votre identifiant personnel MADA INVEST.</p><div class="ref-box"><b id="myMemberId">Chargement...</b></div></div>
 <div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
-<section class="page" id="tasks"><div class="panel"><div class="task-banner"><h3>✓ Tâches du jour</h3><p>Suivez vos activités quotidiennes</p></div><p class="sub">Effectuez les activités quotidiennes et validez-les. Jusqu’à 4 tâches par jour. Après 5 secondes, la validation est envoyée directement à Firestore et le crédit interne est ajouté à votre solde et à votre historique.</p><div class="plan-active-box"><b>Plan VIP :</b> <span id="taskPlanName">Aucun</span><br><b>GAIN / TÂCHE :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>Total de gain indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Tâches du jour :</b> <span id="taskProgressCount">0 / 4</span><br><b>Valide jusqu'au :</b> <span id="taskValidUntil">—</span><br><b>État :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">4 tâches maximum par jour</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/4 terminées aujourd’hui</p></div></section>
+<section class="page" id="tasks"><div class="panel"><div class="task-banner"><h3>✓ Tâches du jour</h3><p>Suivez vos activités quotidiennes</p></div><p class="sub">Effectuez les activités quotidiennes et validez-les. Jusqu’à 4 tâches par jour. Après 5 secondes, la validation est envoyée directement à Firestore et le crédit interne est ajouté à votre solde et à votre historique.</p><div class="plan-active-box"><b>Plan VIP :</b> <span id="taskPlanName">Aucun</span><br><b>GAIN / TÂCHE :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>Total de gain indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Tâches du jour :</b> <span id="taskProgressCount">0 / 0</span><br><b>Valide jusqu'au :</b> <span id="taskValidUntil">—</span><br><b>État :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">4 tâches par plan actif et par jour</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/4 terminées aujourd’hui</p></div></section>
 <section class="page" id="plans"><div class="panel"><h3>Plans d’investissement</h3><p class="sub">Les soldes et gains affichés sont des crédits internes. Les demandes de retrait restent soumises à validation.</p><div class="plan-list" id="planList"></div></div></section>
 <section class="page" id="deposit"><div class="panel"><h3 class="section-title">↓ Dépôt</h3><h3>Alimenter mon solde</h3>
 <p class="sub">Envoyez votre argent au numéro affiché de votre opérateur, puis complétez le formulaire. Disponible 24h/24. Votre solde est mis à jour uniquement après vérification du transfert par l’administrateur.</p>
@@ -357,22 +357,22 @@ function renderHome(){
  renderDailyTasks();
  if($("profileNameDisplay")){
   $("profileNameDisplay").textContent=profileData.name||currentUser?.displayName||"Membre";
-  $("profilePlanDisplay").textContent=profileData.activePlan?.code?"Plan "+profileData.activePlan.code:"Aucun plan VIP";
+  $("profilePlanDisplay").textContent=activePlanCodes().length?"Plans "+activePlanCodes().join(" + "):"Aucun plan VIP";
   $("profileMemberId").textContent=profileData.memberId||"—";
   $("profileEmailDisplay").textContent=currentUser?.email||"—";
   $("profileBalanceDisplay").textContent=fmt(displayedBalance());
   $("profileNameInput").value=profileData.name||currentUser?.displayName||"";
   $("profilePhoneInput").value=profileData.phone||"";
  }
- const balance=displayedBalance(), active=profileData.activePlan||null;
+ const balance=displayedBalance(), active=activePlanCodes().length>0;
  $("myMemberId").textContent=profileData.memberId||("MADA-"+(currentUser?.uid||"").slice(0,8).toUpperCase());
  $("myBalance").textContent=fmt(balance);
- $("myActivePlan").textContent=active?(active.code||"Actif"):"Aucun";
- $("balanceHint").textContent=active?"Retrait possible selon les limites":"Solde bloqué jusqu'au choix d'un plan";
+ $("myActivePlan").textContent=active?activePlanCodes().join(" + "):"Aucun";
+ $("balanceHint").textContent=active?"Plusieurs plans VIP actifs possibles":"Solde bloqué jusqu'au choix d'un plan";
  $("withdrawBalance").textContent=fmt(balance);
- $("withdrawEligibility").textContent=active?"Plan actif — retrait autorisé":"Choisissez d'abord un plan VIP";
+ $("withdrawEligibility").textContent=active?"Plan(s) actif(s) — retrait selon limites":"Choisissez d'abord un plan VIP";
  $("wAmount").max=Math.min(200000,balance);
- $("myActivePlan").textContent=active?(active.code||"Actif"):"Aucun";
+ $("myActivePlan").textContent=active?activePlanCodes().join(" + "):"Aucun";
 }
 function renderMine(){
  $("myPending").textContent=myRequests.filter(r=>(r.status||"En attente")==="En attente").length;
@@ -406,18 +406,20 @@ function todayMadagascarKey(date=new Date()){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Indian/Antananarivo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
  const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`;
 }
-function tasksDoneToday(){
- const today=todayMadagascarKey();
- // Le serveur complete-task.js utilise simulationTasksDate / simulationTasksDone.
- // Les anciens champs sont lus uniquement pour conserver l’historique existant.
- const date=profileData.simulationTasksDate||profileData.dailyTasksDate||"";
- const list=profileData.simulationTasksDone||profileData.dailyTasksDone||[];
- return date===today&&Array.isArray(list)?list.filter(id=>/^task(0[1-9]|10)$/.test(id)):[];
+function activePlanCodes(data=profileData){
+ const codes=Array.isArray(data.activePlans)?data.activePlans.filter(c=>/^V[1-6]$/.test(c)):[];
+ if(!codes.length&&data.activePlan?.status==="Actif"&&/^V[1-6]$/.test(data.activePlan.code))codes.push(data.activePlan.code);
+ return [...new Set(codes)];
 }
-function taskCooldownRemaining(){return tasksDoneToday().length>=4?1:0;}
-function taskCooldownMs(taskId){
- const raw=profileData.simulationTaskCompletedAt?.[taskId];
- const stamp=raw?Date.parse(raw):NaN;
+function planTaskState(planCode,data=profileData){
+ const today=todayMadagascarKey(),all=data.planTaskStates||{};
+ let state=all[planCode]||{date:"",done:[],times:{}};
+ if(!all[planCode]&&data.activePlan?.code===planCode)state={date:data.simulationTasksDate||data.dailyTasksDate||"",done:data.simulationTasksDone||data.dailyTasksDone||[],times:data.simulationTaskCompletedAt||{}};
+ return {date:state.date||"",done:state.date===today&&Array.isArray(state.done)?state.done:[],times:state.times||{}};
+}
+function tasksDoneToday(planCode){return planTaskState(planCode).done;}
+function taskCooldownMs(taskId,planCode){
+ const raw=planTaskState(planCode).times?.[taskId],stamp=raw?Date.parse(raw):NaN;
  return Number.isFinite(stamp)?Math.max(0,stamp+86400000-Date.now()):0;
 }
 function taskCooldownLabel(ms){
@@ -426,105 +428,81 @@ function taskCooldownLabel(ms){
 }
 function renderDailyTasks(){
  const el=$("dailyTasks");if(!el)return;
- const hasPlan=!!profileData.activePlan,activeCode=profileData.activePlan?.code;
- const taskRates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000};
- const perTaskGain=taskRates[activeCode]||0,dailyGain=perTaskGain*4;
- $("taskDailyGain").textContent=hasPlan?fmt(dailyGain):"—";
- $("taskPerGain").textContent=hasPlan?fmt(perTaskGain):"—";
- const done=tasksDoneToday(),cycleComplete=done.length>=4;
- $("taskPlanName").textContent=hasPlan?(activeCode||"Plan actif"):"Aucun plan actif";
- $("taskCycleState").textContent=!hasPlan?"Plan VIP actif requis":cycleComplete?"Toutes les tâches du jour sont terminées 🎉":"Tâches disponibles";
- $("taskCountdown").textContent=cycleComplete?"Miverena rahampitso":"Attendez 5 secondes : la tâche sera validée automatiquement";
- const validUntil=new Date();
- $("taskValidUntil").textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:"Indian/Antananarivo",day:"2-digit",month:"short",year:"numeric"}).format(validUntil);
- $("taskProgressCount").textContent=Math.min(done.length,4)+" / 4";
- el.innerHTML=DAILY_TASKS.slice(0,4).map(t=>{
-  const isDone=done.includes(t.id),cooldown=taskCooldownMs(t.id),cooling=cooldown>0;
-  const locked=!hasPlan||cycleComplete||isDone||cooling;
-  const until=Number(taskWatchState[t.id]||0),remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
-  const button=locked?"":remaining>0?`<button class="btn light small full" style="margin-top:10px" data-task-start="${t.id}" disabled>Regardez la publicité : ${remaining}s</button>`:`<button class="btn primary small full" style="margin-top:10px" ${until>0?`data-task="${t.id}"`:`data-task-start="${t.id}"`}>${until>0?"Valider la tâche":"Commencer la tâche"}</button>`;
-  const detail=!hasPlan?"Plan VIP actif requis":isDone?"Terminée aujourd’hui":cooling?"Miverina afaka "+taskCooldownLabel(cooldown):cycleComplete?"Toutes les tâches terminées":"Attendez 5 secondes : validation automatique de la tâche.";
-  return `<div class="task-card ${locked?"locked":""}" id="card-${t.id}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${detail}</small><span class="task-gain">GAIN / TÂCHE : ${fmt(perTaskGain)}</span></div><span class="task-state ${isDone?"done":""}">${isDone?"Validée":cooling?"En attente":locked?"Bloquée":remaining>0?"En cours":"À faire"}</span></div>${button}</div>`;
- }).join("");
- $("taskProgress").textContent=cycleComplete?"Toutes les tâches du jour sont terminées 🎉":Math.min(done.length,4)+"/4 terminées aujourd’hui";
+ const codes=activePlanCodes(),rates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000};
+ const totalTasks=codes.length*4,totalDone=codes.reduce((n,c)=>n+tasksDoneToday(c).length,0);
+ const totalDaily=codes.reduce((n,c)=>n+(rates[c]||0)*4,0);
+ $("taskDailyGain").textContent=codes.length?fmt(totalDaily):"—";
+ $("taskPerGain").textContent=codes.length?"Selon le VIP sélectionné":"—";
+ $("taskPlanName").textContent=codes.length?codes.join(" + "):"Aucun plan actif";
+ $("taskCycleState").textContent=!codes.length?"Plan VIP actif requis":totalDone>=totalTasks?"Toutes les tâches des plans sont terminées 🎉":"Tâches disponibles";
+ $("taskCountdown").textContent=totalDone>=totalTasks&&totalTasks?"Miverena rahampitso":"Chaque plan dispose de 4 tâches indépendantes par jour.";
+ $("taskValidUntil").textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:"Indian/Antananarivo",day:"2-digit",month:"short",year:"numeric"}).format(new Date());
+ $("taskProgressCount").textContent=totalDone+" / "+totalTasks;
+ el.innerHTML=codes.length?codes.map(code=>{
+  const done=tasksDoneToday(code),rate=rates[code]||0;
+  const cards=DAILY_TASKS.slice(0,4).map(t=>{
+   const taskId=code+"_"+t.id,isDone=done.includes(t.id),cooldown=taskCooldownMs(t.id,code),cooling=cooldown>0;
+   const locked=isDone||cooling,until=Number(taskWatchState[taskId]||0),remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
+   const button=locked?"":remaining>0?`<button class="btn light small full" style="margin-top:10px" data-task-start="${taskId}" disabled>Regardez la publicité : ${remaining}s</button>`:`<button class="btn primary small full" style="margin-top:10px" ${until>0?`data-task="${taskId}"`:`data-task-start="${taskId}"`}>${until>0?"Valider la tâche":"Commencer la tâche"}</button>`;
+   const detail=isDone?"Terminée aujourd’hui":cooling?"Miverina afaka "+taskCooldownLabel(cooldown):"Attendez 5 secondes : validation automatique.";
+   return `<div class="task-card ${locked?"locked":""}" id="card-${taskId}"><div class="task-head"><div class="task-icon">${t.icon}</div><div class="task-info"><b>${esc(t.label)}</b><small>${detail}</small><span class="task-gain">GAIN / TÂCHE : ${fmt(rate)}</span></div><span class="task-state ${isDone?"done":""}">${isDone?"Validée":cooling?"En attente":remaining>0?"En cours":"À faire"}</span></div>${button}</div>`;
+  }).join("");
+  return `<div class="panel" style="margin:12px 0"><h3>Plan actif : ${esc(code)}</h3><p class="sub">Progression : ${done.length}/4 tâches · Gain potentiel du jour : ${fmt(rate*4)}</p>${cards}</div>`;
+ }).join(""):'<div class="empty">Achetez un plan VIP pour débloquer les tâches.</div>';
+ $("taskProgress").textContent=totalDone+"/"+totalTasks+" tâches terminées aujourd’hui";
 }
 async function submitTaskCredit(taskId, button){
  if(!currentUser||isAdmin)return;
- button.disabled=true;
- button.textContent="Validation en cours…";
+ button.disabled=true;button.textContent="Validation en cours…";
  try{
-  if(!DAILY_TASKS.some(t=>t.id===taskId))throw new Error("Tâche invalide.");
-  const userRef=doc(db,"users",currentUser.uid);
-  const day=todayMadagascarKey();
-  const completedAt=new Date().toISOString();
+  const match=/^(V[1-6])_(task0[1-4])$/.exec(taskId);
+  if(!match)throw new Error("Tâche invalide.");
+  const planCode=match[1],baseTaskId=match[2],userRef=doc(db,"users",currentUser.uid),day=todayMadagascarKey(),completedAt=new Date().toISOString();
   const credited=await runTransaction(db,async tx=>{
-   const snap=await tx.get(userRef);
-   if(!snap.exists())throw new Error("Profil membre introuvable.");
-   const u=snap.data();
-   const plan=u.activePlan?.code;
-   const rates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000};
-   const rate=rates[plan]||0;
-   if(u.activePlan?.status!=="Actif"||!rate)throw new Error("Votre plan VIP n’est pas actif. Demandez à l’Admin de vérifier votre plan.");
-   const done=(u.simulationTasksDate===day&&Array.isArray(u.simulationTasksDone))?u.simulationTasksDone:[];
-   if(done.includes(taskId))throw new Error("Efa voaray ny gain amin’ity tâche ity.");
-   if(done.length>=4)throw new Error("Efa vita ny tâches 4 androany. Miverena rahampitso.");
-   const nextDone=[...done,taskId];
-   const nextTimes={...(u.simulationTaskCompletedAt||{}),[taskId]:completedAt};
+   const snap=await tx.get(userRef);if(!snap.exists())throw new Error("Profil membre introuvable.");
+   const u=snap.data(),codes=activePlanCodes(u);
+   if(!codes.includes(planCode))throw new Error("Ce plan VIP n’est pas actif.");
+   const rates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000},rate=rates[planCode]||0;
+   const allStates={...(u.planTaskStates||{})};let state=allStates[planCode]||{date:"",done:[],times:{}};
+   if(!allStates[planCode]&&u.activePlan?.code===planCode)state={date:u.simulationTasksDate||"",done:u.simulationTasksDone||[],times:u.simulationTaskCompletedAt||{}};
+   const done=state.date===day&&Array.isArray(state.done)?state.done:[];
+   if(done.includes(baseTaskId))throw new Error("Efa voaray ny gain amin’ity tâche ity.");
+   if(done.length>=4)throw new Error("Efa vita ny tâches an’ity plan ity androany.");
+   const nextDone=[...done,baseTaskId],nextTimes={...(state.times||{}),[baseTaskId]:completedAt};
+   allStates[planCode]={date:day,done:nextDone,times:nextTimes};
    const events=Array.isArray(u.simulationTaskEvents)?u.simulationTaskEvents:[];
-   const nextEvents=[...events.slice(-199),{type:"Gain de tâche",direction:"credit",amount:rate,taskId,plan,status:"TEST · VALIDÉ",createdAt:completedAt,day}];
-   tx.update(userRef,{
-    simulationCredits:Math.max(0,Number(u.simulationCredits||0))+rate,
-    simulationTasksDate:day,
-    simulationTasksDone:nextDone,
-    simulationTaskCompletedAt:nextTimes,
-    simulationTaskEvents:nextEvents
-   });
-   return {rate,done:nextDone,credits:Math.max(0,Number(u.simulationCredits||0))+rate,times:nextTimes};
+   const nextEvents=[...events.slice(-199),{type:"Gain de tâche",direction:"credit",amount:rate,taskId:baseTaskId,plan:planCode,status:"TEST · VALIDÉ",createdAt:completedAt,day}];
+   const nextCredits=Math.max(0,Number(u.simulationCredits||0))+rate;
+   tx.update(userRef,{simulationCredits:nextCredits,planTaskStates:allStates,simulationTaskPlan:planCode,simulationTaskEvents:nextEvents});
+   return {rate,done:nextDone,credits:nextCredits,states:allStates};
   });
-  delete taskWatchState[taskId];
-  profileData={...profileData,simulationCredits:credited.credits,simulationTasksDate:day,simulationTasksDone:credited.done,simulationTaskCompletedAt:credited.times};
-  renderHome();renderMine();
-  notify("TEST : tâche validée, +"+fmt(credited.rate)+" crédit. Progression : "+Math.min(credited.done.length,4)+"/4.","success");
+  delete taskWatchState[taskId];profileData={...profileData,simulationCredits:credited.credits,planTaskStates:credited.states};
+  renderHome();renderMine();notify("Tâche "+planCode+" validée, +"+fmt(credited.rate)+" crédit. Progression : "+credited.done.length+"/4.","success");
  }catch(err){
-  console.error("Validation tâche TEST:",err);
-  delete taskWatchState[taskId];
+  console.error("Validation tâche TEST:",err);delete taskWatchState[taskId];
   try{const fresh=await getDoc(doc(db,"users",currentUser.uid));if(fresh.exists())profileData=fresh.data();}catch(refreshError){console.warn(refreshError);}
-  renderHome();renderMine();
-  button.disabled=false;
-  button.textContent="Réessayer la validation";
-  const detail=err?.code==="permission-denied"
-    ?"Accès Firestore refusé : publiez les nouvelles Firestore Rules fournies avec ce fichier."
-    :(err?.message||friendlyError(err));
+  renderHome();renderMine();button.disabled=false;button.textContent="Réessayer la validation";
+  const detail=err?.code==="permission-denied"?"Accès Firestore refusé : publiez les nouvelles Firestore Rules fournies avec ce fichier.":(err?.message||friendlyError(err));
   notify("Gain non confirmé : "+detail,"error");
  }
 }
 document.addEventListener("click",e=>{
  const start=e.target.closest("button[data-task-start],button[data-task]");
  if(!start)return;
- if(!currentUser||isAdmin||!profileData.activePlan)return;
- const legacyId=start.dataset.task;
- const id=start.dataset.taskStart||legacyId;
- if(!DAILY_TASKS.slice(0,4).some(t=>t.id===id)||tasksDoneToday().includes(id)||tasksDoneToday().length>=4||start.disabled)return;
- // Ancien bouton « Valider la tâche » : le clic déclenche directement la validation.
+ if(!currentUser||isAdmin)return;
+ const legacyId=start.dataset.task,id=start.dataset.taskStart||legacyId,match=/^(V[1-6])_(task0[1-4])$/.exec(id);
+ if(!match||!activePlanCodes().includes(match[1])||tasksDoneToday(match[1]).includes(match[2])||tasksDoneToday(match[1]).length>=4||start.disabled)return;
  if(legacyId){submitTaskCredit(id,start);return;}
- start.disabled=true;
- taskWatchState[id]=Date.now()+5000;
- const card=start.closest(".task-card"),state=card?.querySelector(".task-state");
- if(state)state.textContent="En cours";
+ start.disabled=true;taskWatchState[id]=Date.now()+5000;
+ const card=start.closest(".task-card"),state=card?.querySelector(".task-state");if(state)state.textContent="En cours";
  const tick=()=>{
   const left=Math.max(0,Math.ceil((taskWatchState[id]-Date.now())/1000));
   if(!start.isConnected){clearInterval(timer);return;}
   if(left>0){start.textContent="Attendez : "+left+"s";return;}
-  clearInterval(timer);
-  start.removeAttribute("data-task-start");
-  start.dataset.task=id;
-  start.textContent="Validation…";
-  if(state)state.textContent="Validation";
-  // Après 5 secondes, valider directement dans Firestore en mode test.
-  submitTaskCredit(id,start);
+  clearInterval(timer);start.removeAttribute("data-task-start");start.dataset.task=id;start.textContent="Validation…";
+  if(state)state.textContent="Validation";submitTaskCredit(id,start);
  };
- const timer=setInterval(tick,200);
- tick();
+ const timer=setInterval(tick,200);tick();
 });
 async function renderTeam(){
  if(!currentUser||isAdmin)return;
@@ -673,23 +651,23 @@ async function submitRequest(type,details){
 }
 async function selectPlan(code,priceText){
  if(!currentUser||isAdmin){alert("Compte membre requis.");return;}
- const price=Number(String(priceText).replace(/\s/g,""));
- if(!Number.isFinite(price)||price<=0)return;
- const oldPlan=profileData.activePlan?.code;
- const action=oldPlan?"remplacer votre plan "+oldPlan+" par "+code:"activer le plan "+code;
- if(!confirm("Voulez-vous "+action+" pour "+fmt(price)+" ? Le prix sera déduit une seule fois de votre solde."))return;
+ const price=Number(String(priceText).replace(/\\s/g,""));if(!Number.isFinite(price)||price<=0)return;
+ const currentCodes=activePlanCodes();if(currentCodes.includes(code)){notify("Vous possédez déjà "+code+".","error");return;}
+ if(!confirm("Voulez-vous ajouter "+code+" à vos plans actifs pour "+fmt(price)+" ? Les plans déjà actifs seront conservés. Le prix sera déduit une seule fois de votre solde."))return;
  try{
   await runTransaction(db,async tx=>{
-   const ref=doc(db,"users",currentUser.uid),snap=await tx.get(ref);
-   if(!snap.exists())throw new Error("Profil membre introuvable.");
+   const ref=doc(db,"users",currentUser.uid),snap=await tx.get(ref);if(!snap.exists())throw new Error("Profil membre introuvable.");
    const u=snap.data(),balance=Math.max(0,Number(u.balance||0)),credits=Math.max(0,Number(u.simulationCredits||0));
+   const codes=Array.isArray(u.activePlans)?u.activePlans.slice():[];
+   const legacy=u.activePlan?.status==="Actif"&&u.activePlan.code&&!codes.includes(u.activePlan.code)?[...codes,u.activePlan.code]:codes;
+   if(legacy.includes(code))throw new Error("Vous possédez déjà ce plan VIP.");
    if(balance+credits<price)throw new Error("Solde insuffisant. Effectuez un dépôt et attendez sa validation.");
-   const useCredits=Math.min(credits,price),remaining=price-useCredits;
-   const ledger=Array.isArray(u.ledger)?u.ledger.slice(-99):[];
-   ledger.push({type:"Activation plan",amount:-price,direction:"debit",note:"Déduction du solde disponible (crédits tâche puis solde dépôt)",plan:code,createdAt:new Date().toISOString()});
-   tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlan:{code,price,activatedAt:new Date().toISOString(),status:"Actif"},planActivatedAt:serverTimestamp()});
+   const useCredits=Math.min(credits,price),remaining=price-useCredits,ledger=Array.isArray(u.ledger)?u.ledger.slice(-99):[];
+   ledger.push({type:"Activation plan",amount:-price,direction:"debit",note:"Achat d’un plan VIP supplémentaire",plan:code,createdAt:new Date().toISOString()});
+   const nextCodes=[...legacy,code],plansData={...(u.activePlansData||{}),[code]:{code,price,activatedAt:new Date().toISOString(),status:"Actif"}};
+   tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:{code,price,activatedAt:new Date().toISOString(),status:"Actif"},planActivatedAt:serverTimestamp()});
   });
-  notify("Plan "+code+" activé avec succès. Solde mis à jour.","success");go("home");
+  notify("Plan "+code+" ajouté. Vos anciens VIP restent actifs.","success");go("home");
  }catch(err){notify(friendlyError(err),"error");}
 }
 function showSent(id){const box=$(id);box.classList.add("show");box.scrollIntoView({behavior:"smooth",block:"nearest"});}
