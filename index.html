@@ -651,7 +651,7 @@ async function submitRequest(type,details){
 }
 async function selectPlan(code,priceText){
  if(!currentUser||isAdmin){alert("Compte membre requis.");return;}
- const price=Number(String(priceText).replace(/\\s/g,""));if(!Number.isFinite(price)||price<=0)return;
+ const price=Number(String(priceText).replace(/[^0-9]/g,""));if(!Number.isFinite(price)||price<=0){notify("Prix du plan invalide. Réessayez.","error");return;}
  const currentCodes=activePlanCodes();if(currentCodes.includes(code)){notify("Vous possédez déjà "+code+".","error");return;}
  if(!confirm("Voulez-vous ajouter "+code+" à vos plans actifs pour "+fmt(price)+" ? Les plans déjà actifs seront conservés. Le prix sera déduit une seule fois de votre solde."))return;
  try{
