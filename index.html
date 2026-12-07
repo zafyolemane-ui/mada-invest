@@ -44,13 +44,10 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 /* Dépôt et Retrait en bleu, comme demandé */
 .nav button[data-page="deposit"],.nav button[data-page="withdraw"]{color:#1769d2}
 .nav button[data-page="deposit"].active,.nav button[data-page="withdraw"].active{color:#084ca8;background:#eef5ff}
-.plan-list{display:grid;gap:10px}.plan{position:relative}.plan.vip{border:2px solid #efd15c}
-.plan-top{display:flex;align-items:center;gap:10px;margin-bottom:13px}.plan-code{width:51px;height:51px;border-radius:14px;background:#e2ebff;color:#2d53bc;display:grid;place-items:center;font-size:19px;font-weight:900}
-.vip .plan-code{background:#fff2c8;color:#a35b19}.plan-title{flex:1}.plan-title b{display:block}.plan-title small{color:var(--muted)}
-.tag{font-size:10px;font-weight:800;background:#eef2f7;padding:6px 9px;border-radius:18px}.tag.vip{background:#fff0be;color:#8a560d}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.metric{background:#f7f9fc;border-radius:10px;padding:9px 3px;text-align:center}
-.metric:nth-child(2){background:#eafaf4}.metric:nth-child(3){background:#edf2ff}
-.metric small{font-size:9px;color:#8794a5;display:block;margin-bottom:5px}.metric b{font-size:11px}
+.plan-list{display:grid;gap:12px}.plan{position:relative;overflow:hidden}.plan.vip{border:2px solid #e6c45b;background:linear-gradient(145deg,#fffdf5 0%,#fff 48%,#f7fbff 100%);box-shadow:0 5px 16px rgba(28,48,78,.08)}
+.plan-top{display:flex;align-items:center;gap:10px;margin:-2px -2px 13px;padding:12px;border-radius:12px;background:linear-gradient(110deg,#142b59,#2458a6);color:#fff}.plan-code{width:51px;height:51px;flex:0 0 51px;border-radius:14px;background:linear-gradient(145deg,#ffe58b,#f5a623);color:#553400;display:grid;place-items:center;font-size:19px;font-weight:950;box-shadow:inset 0 1px 0 #fff8}.vip .plan-code{background:linear-gradient(145deg,#fff1a8,#ffbd35);color:#704400}.plan-title{flex:1;min-width:0}.plan-title b{display:block;font-size:16px;letter-spacing:.2px}.plan-title small{display:inline-block;margin-top:4px;color:#fff4c4;font-size:14px;font-weight:900}.tag{font-size:10px;font-weight:900;background:#eef2f7;padding:6px 9px;border-radius:18px}.tag.vip{background:linear-gradient(135deg,#ffe98b,#ffbd32);color:#694000;border:1px solid #fff1ad}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.metric{background:#f2f5fa;border:1px solid #e4eaf2;border-radius:10px;padding:10px 3px;text-align:center}.metric:nth-child(1){background:linear-gradient(145deg,#fff2c7,#ffe19a);border-color:#f0cf6c}.metric:nth-child(2){background:linear-gradient(145deg,#dff8eb,#c5f0d9);border-color:#b7e5ca}.metric:nth-child(3){background:linear-gradient(145deg,#e5edff,#d3e0ff);border-color:#c6d6fa}.metric:nth-child(4){background:#f3eaff;border-color:#e4d4fa}.metric:nth-child(5){background:#e5f6ff;border-color:#cdeafa}
+.metric small{font-size:9px;color:#58677b;display:block;margin-bottom:5px;font-weight:800}.metric b{font-size:12px;color:#172b4d;font-weight:950}.metric:nth-child(1) b{color:#875000}.metric:nth-child(2) b{color:#08724b}.metric:nth-child(3) b{color:#234ca4}
 .notice{background:#fff7df;border:1px solid #f0d98a;color:#815b12;padding:11px;border-radius:11px;font-size:12px;line-height:1.5;margin-bottom:12px}
 .payment-number{display:block;font-size:25px;line-height:1.2;font-weight:900;letter-spacing:1px;color:#075f4b;background:#e8fff5;border:1px solid #b7ead7;border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-variant-numeric:tabular-nums}.payment-label{font-size:11px;font-weight:800;color:#735314}.task-gain{font-size:11px;font-weight:800;color:#087b58;background:#e8faf2;border-radius:8px;padding:6px 8px;display:inline-block;margin-top:8px}.task-daily-gain{color:#087b58;font-weight:900}
 .list-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -200,10 +197,10 @@ let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all"
 const taskWatchState = Object.create(null);
 
 const plans = [
-["V1","5 000","400","133"],["V2","30 000","2 400","800"],["V3","60 000","4 800","1 600"],["V4","120 000","9 600","3 200"],
-["V5","250 000","20 000","6 666"],["V6","450 000","36 000","12 000"]
+["V1","5 000",100,400,64000],["V2","30 000",600,2400,384000],["V3","60 000",1200,4800,768000],["V4","120 000",2400,9600,1536000],
+["V5","250 000",5000,20000,3200000],["V6","450 000",9000,36000,5760000]
 ];
-$("planList").innerHTML = plans.map(p => `<article class="plan vip"><div class="plan-top"><div class="plan-code">${p[0]}</div><div class="plan-title"><b>Plan ${p[0]}</b><small>${p[1]} Ar</small></div><span class="tag vip">VIP</span></div><div class="metrics"><div class="metric"><small>PRIX</small><b>${p[1]} Ar</b></div><div class="metric"><small>TÂCHES / CYCLE</small><b>10</b></div><div class="metric"><small>DURÉE AFFICHÉE</small><b>160 jours</b></div></div><div class="meta">Aucun rendement ni bénéfice n’est garanti. Vérifiez les conditions et les autorisations avant tout paiement.</div><button class="btn light plan-buy" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir ce plan</button></article>`).join("");
+$("planList").innerHTML = plans.map((p,i) => `<article class="plan vip vip-${p[0].toLowerCase()}"><div class="plan-top"><div class="plan-code">${p[0]}</div><div class="plan-title"><b>PLAN ${p[0]}</b><small>💰 ${p[1]} Ar</small></div><span class="tag vip">★ VIP</span></div><div class="metrics"><div class="metric"><small>PRIX DU PLAN</small><b>${p[1]} Ar</b></div><div class="metric"><small>GAIN / TÂCHE</small><b>${fmt(p[2])} Ar</b></div><div class="metric"><small>GAIN / 4 TÂCHES / JOUR</small><b>${fmt(p[3])} Ar</b></div><div class="metric"><small>TOTAL GAIN / 160 JOURS</small><b>${fmt(p[4])} Ar</b></div><div class="metric"><small>TÂCHES / JOUR</small><b>4</b></div><div class="metric"><small>DURÉE</small><b>160 jours</b></div></div><div class="meta">Les montants affichés sont des crédits internes indicatifs. Aucun rendement ni bénéfice en argent réel n’est garanti.</div><button class="btn light plan-buy" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir le plan ${p[0]} · ${p[1]} Ar</button></article>`).join("");
 
 function showError(id, message){ const el=$(id); el.textContent=message; el.style.display="block"; }
 let toastTimer=null;
@@ -420,7 +417,7 @@ function taskCooldownLabel(ms){
 function renderDailyTasks(){
  const el=$("dailyTasks");if(!el)return;
  const hasPlan=!!profileData.activePlan,activeCode=profileData.activePlan?.code;
- const taskRates={V1:40,V2:240,V3:480,V4:960,V5:2000,V6:3600};
+ const taskRates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000};
  const perTaskGain=taskRates[activeCode]||0,dailyGain=perTaskGain*4;
  $("taskDailyGain").textContent=hasPlan?fmt(dailyGain):"—";
  $("taskPerGain").textContent=hasPlan?fmt(perTaskGain):"—";
@@ -455,7 +452,7 @@ async function submitTaskCredit(taskId, button){
    if(!snap.exists())throw new Error("Profil membre introuvable.");
    const u=snap.data();
    const plan=u.activePlan?.code;
-   const rates={V1:40,V2:240,V3:480,V4:960,V5:2000,V6:3600};
+   const rates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000};
    const rate=rates[plan]||0;
    if(u.activePlan?.status!=="Actif"||!rate)throw new Error("Votre plan VIP n’est pas actif. Demandez à l’Admin de vérifier votre plan.");
    const done=(u.simulationTasksDate===day&&Array.isArray(u.simulationTasksDone))?u.simulationTasksDone:[];
