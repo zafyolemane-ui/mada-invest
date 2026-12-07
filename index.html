@@ -196,6 +196,7 @@ let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null
 let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all", taskCountdownTimer = null;
 const taskWatchState = Object.create(null);
 
+const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
 const plans = [
 ["V1","5 000",100,400,64000],["V2","30 000",600,2400,384000],["V3","60 000",1200,4800,768000],["V4","120 000",2400,9600,1536000],
 ["V5","250 000",5000,20000,3200000],["V6","450 000",9000,36000,5760000]
@@ -227,7 +228,6 @@ function authTab(which){
 $("tabReg").onclick=()=>{clearError("rErr");authTab("regForm")};
 $("tabLogin").onclick=()=>{clearError("lErr");authTab("loginForm")};
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
 const statusClass = s => s==="Validé"?"ok":s==="Refusé"?"no":"";
 function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
 window.go=go;
