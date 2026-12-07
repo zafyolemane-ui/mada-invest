@@ -44,8 +44,9 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 /* Couleurs des onglets : libellés du bas en noir */
 .nav button[data-page="deposit"],.nav button[data-page="withdraw"]{color:#111}
 .nav button[data-page="deposit"].active,.nav button[data-page="withdraw"].active{color:#111;background:#f2f4f6}
-/* Titres Dépôt et Retrait en rouge */
-.section-title{color:#d93636;font-size:25px!important;font-weight:900;margin-bottom:16px!important}
+/* Dépôt et Retrait en rouge en haut ; menu inférieur conservé en noir */
+.section-title{color:#d93636!important;font-size:25px!important;font-weight:900;margin-bottom:16px!important}
+.actions button[onclick="go('deposit')"],.actions button[onclick="go('withdraw')"]{background:#d93636!important;color:#fff!important;border:1px solid #c52c2c!important}
 .plan-list{display:grid;gap:12px}.plan{position:relative;overflow:hidden}.plan.vip{border:2px solid #e6c45b;background:linear-gradient(145deg,#fffdf5 0%,#fff 48%,#f7fbff 100%);box-shadow:0 5px 16px rgba(28,48,78,.08)}
 .plan-top{display:flex;align-items:center;gap:10px;margin:-2px -2px 13px;padding:12px;border-radius:12px;background:linear-gradient(110deg,#142b59,#2458a6);color:#fff}.plan-code{width:51px;height:51px;flex:0 0 51px;border-radius:14px;background:linear-gradient(145deg,#ffe58b,#f5a623);color:#553400;display:grid;place-items:center;font-size:19px;font-weight:950;box-shadow:inset 0 1px 0 #fff8}.vip .plan-code{background:linear-gradient(145deg,#fff1a8,#ffbd35);color:#704400}.plan-title{flex:1;min-width:0}.plan-title b{display:block;font-size:16px;letter-spacing:.2px}.plan-title small{display:inline-block;margin-top:4px;color:#fff4c4;font-size:14px;font-weight:900}.tag{font-size:10px;font-weight:900;background:#eef2f7;padding:6px 9px;border-radius:18px}.tag.vip{background:linear-gradient(135deg,#ffe98b,#ffbd32);color:#694000;border:1px solid #fff1ad}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.metric{background:#f2f5fa;border:1px solid #e4eaf2;border-radius:10px;padding:10px 3px;text-align:center}.metric:nth-child(1){background:linear-gradient(145deg,#fff2c7,#ffe19a);border-color:#f0cf6c}.metric:nth-child(2){background:linear-gradient(145deg,#dff8eb,#c5f0d9);border-color:#b7e5ca}.metric:nth-child(3){background:linear-gradient(145deg,#e5edff,#d3e0ff);border-color:#c6d6fa}.metric:nth-child(4){background:#f3eaff;border-color:#e4d4fa}.metric:nth-child(5){background:#e5f6ff;border-color:#cdeafa}
@@ -92,7 +93,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 .welcome{background:linear-gradient(120deg,#0a3827,#11734c)}
 .btn.primary{background:linear-gradient(100deg,#0b754d,#15966b);color:#fff}
 .page .panel h3{color:#0a4a32}
-.section-title{background:linear-gradient(100deg,#0a4a32,#168457);color:#fff;border-radius:12px;padding:12px 15px;margin:0 0 14px}
+.section-title{background:transparent!important;color:#d93636!important;border-radius:0;padding:0;margin:0 0 14px}
 .pay-card{background:#f3f8ff;border:1px solid #d7e6ff;border-radius:14px;padding:13px;margin:10px 0}
 .pay-number{font-size:22px;font-weight:900;letter-spacing:.5px;color:#0757a8;word-break:break-word}
 .success-message{display:none;background:#e2f8e9;border:1px solid #a9e6b8;color:#12632b;border-radius:13px;padding:13px;margin-top:13px;font-weight:800;line-height:1.45}
@@ -138,7 +139,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <section class="page" id="plans"><div class="panel"><h3>Plans d’investissement</h3><p class="sub">Les soldes et gains affichés sont des crédits internes. Les demandes de retrait restent soumises à validation.</p><div class="plan-list" id="planList"></div></div></section>
 <section class="page" id="deposit"><div class="panel"><h3 class="section-title">↓ Dépôt</h3><h3>Alimenter mon solde</h3>
 <p class="sub">Envoyez votre argent au numéro affiché de votre opérateur, puis complétez le formulaire. Disponible 24h/24. Votre solde est mis à jour uniquement après vérification du transfert par l’administrateur.</p>
-<div class="notice"><b>Minimum : 5 000 Ar.</b> N’envoyez aucun paiement avant d’avoir vérifié le numéro et le nom du bénéficiaire. Une déclaration n’est pas une preuve de paiement.</div>
+<div class="notice"><b>Minimum : 5 000 Ar.</b></div>
 <div class="pay-card"><div class="payment-label">MVola</div><div class="pay-number">034 543 4492</div><button class="btn light small" type="button" onclick="copyPayment('0345434492')">Copier</button></div>
 <div class="pay-card"><div class="payment-label">ORANGE MONEY</div><div class="pay-number">037 670 7495</div><button class="btn light small" type="button" onclick="copyPayment('0376707495')">Copier</button></div>
 <div class="pay-card"><div class="payment-label">AIRTEL MONEY</div><div class="pay-number">035 036 0153</div><button class="btn light small" type="button" onclick="copyPayment('0350360153')">Copier</button></div>
@@ -148,7 +149,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <div class="field"><label>Référence de la transaction</label><input id="dReference" placeholder="Référence indiquée sur le reçu" required></div>
 <button class="btn primary full">Déclarer mon dépôt</button></form>
 <div id="depSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de dépôt a été enregistrée et attend la vérification de l’administrateur. Votre solde n’est pas crédité avant validation.</small></div></div></section>
-<section class="page" id="withdraw"><div class="panel"><h3 class="section-title">↑ Retrait</h3><h3>Retirer mon solde disponible</h3><p class="sub">Les demandes sont examinées par l’équipe. L’envoi d’argent réel dépend de la vérification du solde et de la disponibilité des fonds.</p>
+<section class="page" id="withdraw"><div class="panel"><h3 class="section-title">↑ Retrait</h3><h3>Retirer mon solde disponible</h3><p class="sub">Les demandes sont examinées par l’équipe et soumises à validation de l’administrateur.</p>
 <div class="notice">Retraits ouverts du lundi au vendredi, de 9 h à 21 h (heure de Madagascar).<br><b>Minimum : 10 000 Ar · Maximum : 200 000 Ar · Frais : 5 % · Un retrait par jour.</b></div>
 <div class="ref-box" style="margin-bottom:12px">Solde disponible : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Vérification du compte</b></div>
 <div class="pay-card"><div class="payment-label">AIRTEL MONEY</div><div class="pay-number">035 036 0153</div><button class="btn light small" type="button" onclick="copyPayment('0350360153')">Copier</button></div>
@@ -347,6 +348,11 @@ function copyInvite(){personalInvite();const link=$("myInviteLinkTeam")?.textCon
 function availableBalance(data=profileData){
  return Math.max(0,Number(data.balance||0))+Math.max(0,Number(data.simulationCredits||0));
 }
+function displayedBalance(data=profileData){
+ const raw=availableBalance(data);
+ const pending=myRequests.filter(r=>r.type==="Retrait"&&(r.status||"En attente")==="En attente").reduce((sum,r)=>sum+Math.max(0,Number(r.details?.amount||0)),0);
+ return Math.max(0,raw-pending);
+}
 function renderHome(){
  renderDailyTasks();
  if($("profileNameDisplay")){
@@ -354,11 +360,11 @@ function renderHome(){
   $("profilePlanDisplay").textContent=profileData.activePlan?.code?"Plan "+profileData.activePlan.code:"Aucun plan VIP";
   $("profileMemberId").textContent=profileData.memberId||"—";
   $("profileEmailDisplay").textContent=currentUser?.email||"—";
-  $("profileBalanceDisplay").textContent=fmt(availableBalance());
+  $("profileBalanceDisplay").textContent=fmt(displayedBalance());
   $("profileNameInput").value=profileData.name||currentUser?.displayName||"";
   $("profilePhoneInput").value=profileData.phone||"";
  }
- const balance=availableBalance(), active=profileData.activePlan||null;
+ const balance=displayedBalance(), active=profileData.activePlan||null;
  $("myMemberId").textContent=profileData.memberId||("MADA-"+(currentUser?.uid||"").slice(0,8).toUpperCase());
  $("myBalance").textContent=fmt(balance);
  $("myActivePlan").textContent=active?(active.code||"Actif"):"Aucun";
