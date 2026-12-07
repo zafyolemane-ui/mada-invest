@@ -187,6 +187,8 @@ const firebaseConfig = {
   measurementId: "G-XHF2VFQXTZ"
 };
 const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43"; // zafyolemane@gmail.com
+// MODE TEST : validation et crédit directement dans Firestore (sans API).
+const TASK_API = null;
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
@@ -441,51 +443,52 @@ function renderDailyTasks(){
 }
 async function submitTaskCredit(taskId, button){
  if(!currentUser||isAdmin)return;
- if(!DAILY_TASKS.some(t=>t.id===taskId))return;
  button.disabled=true;
  button.textContent="Validation en cours…";
  try{
+  if(!DAILY_TASKS.some(t=>t.id===taskId))throw new Error("Tâche invalide.");
   const userRef=doc(db,"users",currentUser.uid);
-  const taskRates={V1:40,V2:240,V3:480,V4:960,V5:2000,V6:3600};
   const day=todayMadagascarKey();
   const completedAt=new Date().toISOString();
-  let credited=0,completed=[];
-  await runTransaction(db,async tx=>{
+  const credited=await runTransaction(db,async tx=>{
    const snap=await tx.get(userRef);
-   if(!snap.exists())throw new Error("Profil membre introuvable dans Firestore.");
-   const data=snap.data(),plan=data.activePlan||{};
-   if(plan.status!=="Actif"||!taskRates[plan.code])throw new Error("Plan VIP actif requis pour valider une tâche.");
-   const done=data.simulationTasksDate===day&&Array.isArray(data.simulationTasksDone)?data.simulationTasksDone:[];
-   if(done.includes(taskId))throw new Error("Efa voamarina androany io tâche io.");
-   if(done.length>=10)throw new Error("Efa vita ny tâches 10 androany. Miverena rahampitso.");
-   const previous=data.simulationTaskCompletedAt?.[taskId];
-   const previousMs=typeof previous==="string"?Date.parse(previous):(previous?.toMillis?previous.toMillis():NaN);
-   if(Number.isFinite(previousMs)&&Date.now()<previousMs+86400000)throw new Error("Mbola ao anatin'ny fotoana fiandrasana 24 ora ity tâche ity.");
-   credited=taskRates[plan.code];
-   completed=[...done,taskId];
-   const completedMap={...(data.simulationTaskCompletedAt||{}),[taskId]:completedAt};
-   const oldEvents=Array.isArray(data.simulationTaskEvents)?data.simulationTaskEvents:[];
-   const event={type:"Gain de tâche",taskId,amount:credited,direction:"credit",status:"Validé",date:completedAt,createdAt:completedAt,note:"Crédit interne — tâche quotidienne"};
+   if(!snap.exists())throw new Error("Profil membre introuvable.");
+   const u=snap.data();
+   const plan=u.activePlan?.code;
+   const rates={V1:40,V2:240,V3:480,V4:960,V5:2000,V6:3600};
+   const rate=rates[plan]||0;
+   if(u.activePlan?.status!=="Actif"||!rate)throw new Error("Votre plan VIP n’est pas actif. Demandez à l’Admin de vérifier votre plan.");
+   const done=(u.simulationTasksDate===day&&Array.isArray(u.simulationTasksDone))?u.simulationTasksDone:[];
+   if(done.includes(taskId))throw new Error("Efa voaray ny gain amin’ity tâche ity.");
+   if(done.length>=10)throw new Error("Efa vita ny tâches 10 androany.");
+   const nextDone=[...done,taskId];
+   const nextTimes={...(u.simulationTaskCompletedAt||{}),[taskId]:completedAt};
+   const events=Array.isArray(u.simulationTaskEvents)?u.simulationTaskEvents:[];
+   const nextEvents=[...events.slice(-199),{type:"Gain de tâche",direction:"credit",amount:rate,taskId,plan,status:"TEST · VALIDÉ",createdAt:completedAt,day}];
    tx.update(userRef,{
-    simulationCredits:Math.max(0,Number(data.simulationCredits||0))+credited,
+    simulationCredits:Math.max(0,Number(u.simulationCredits||0))+rate,
     simulationTasksDate:day,
-    simulationTasksDone:completed,
-    simulationTaskCompletedAt:completedMap,
-    simulationTaskEvents:[...oldEvents,event].slice(-100)
+    simulationTasksDone:nextDone,
+    simulationTaskCompletedAt:nextTimes,
+    simulationTaskEvents:nextEvents
    });
+   return {rate,done:nextDone,credits:Math.max(0,Number(u.simulationCredits||0))+rate,times:nextTimes};
   });
   delete taskWatchState[taskId];
-  const fresh=await getDoc(userRef);
-  if(fresh.exists())profileData=fresh.data();
+  profileData={...profileData,simulationCredits:credited.credits,simulationTasksDate:day,simulationTasksDone:credited.done,simulationTaskCompletedAt:credited.times};
   renderHome();renderMine();
-  notify("Tâche validée : +"+fmt(credited)+" de crédit. Progression : "+completed.length+"/10.","success");
+  notify("TEST : tâche validée, +"+fmt(credited.rate)+" crédit. Progression : "+credited.done.length+"/10.","success");
  }catch(err){
-  console.error("Validation tâche:",err);
+  console.error("Validation tâche TEST:",err);
   delete taskWatchState[taskId];
+  try{const fresh=await getDoc(doc(db,"users",currentUser.uid));if(fresh.exists())profileData=fresh.data();}catch(refreshError){console.warn(refreshError);}
+  renderHome();renderMine();
   button.disabled=false;
   button.textContent="Réessayer la validation";
-  const message=err.code==="permission-denied"?"Firestore Rules bloque l'écriture du crédit. Il faut autoriser cette opération pour le compte membre.":(err.message||friendlyError(err));
-  notify("Gain non confirmé : "+message,"error");
+  const detail=err?.code==="permission-denied"
+    ?"Accès Firestore refusé : publiez les nouvelles Firestore Rules fournies avec ce fichier."
+    :(err?.message||friendlyError(err));
+  notify("Gain non confirmé : "+detail,"error");
  }
 }
 document.addEventListener("click",e=>{
@@ -505,9 +508,9 @@ document.addEventListener("click",e=>{
   clearInterval(timer);
   start.removeAttribute("data-task-start");
   start.dataset.task=id;
-  start.textContent="Validation sécurisée…";
+  start.textContent="Validation…";
   if(state)state.textContent="Validation";
-  // À la fin des 5 secondes, envoyer automatiquement la validation au serveur.
+  // Après 5 secondes, valider directement dans Firestore en mode test.
   submitTaskCredit(id,start);
  };
  const timer=setInterval(tick,200);
