@@ -335,7 +335,7 @@ function startDataListeners(){
  const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
  stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
  if(isAdmin){
-  stopRequests=onSnapshot(collection(db,"requests"),snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();},err=>alert("Erreur demandes Admin: "+friendlyError(err)));
+  stopRequests=onSnapshot(collection(db,"requests"),snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();renderMine();},err=>alert("Erreur demandes Admin: "+friendlyError(err)));
   stopMembers=onSnapshot(collection(db,"users"),snap=>{renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));},err=>alert("Erreur membres: "+friendlyError(err)));
  }
 }
@@ -377,12 +377,16 @@ function renderHome(){
 function renderMine(){
  $("myPending").textContent=myRequests.filter(r=>(r.status||"En attente")==="En attente").length;
  renderHome();
- const sorted=myRequests.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  const ledger=(Array.isArray(profileData.ledger)?profileData.ledger:[]).map(x=>({...x,kind:"ledger"}));
-  const taskEvents=[...(Array.isArray(profileData.taskEvents)?profileData.taskEvents:[]),...(Array.isArray(profileData.simulationTaskEvents)?profileData.simulationTaskEvents:[])].map(x=>({...x,kind:"task"}));
-  const combined=[...sorted.map(r=>({...r,kind:"request"})),...ledger,...taskEvents].sort((a,b)=>String(b.createdAt||b.date||"").localeCompare(String(a.createdAt||a.date||"")));
-  const visible=myHistoryFilter==="all"?combined:myHistoryFilter==="Gains"?combined.filter(r=>r.direction==="credit"||r.type==="Gain de tâche"||Number(r.amount||0)>0):combined.filter(r=>r.type===myHistoryFilter);
-  $("myHistory").innerHTML=visible.length?visible.map(r=>r.kind==="request"?`<div class="list-item"><div class="item-top"><b>${esc(r.type)} — ${fmt(r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${esc(r.date||"")}<br>Référence / numéro : ${esc(r.details?.reference||r.details?.number||"—")}${r.type==="Retrait"?`<br>Frais 5 % : ${fmt(r.details?.fee||0)}<br>Net estimé : ${fmt(r.details?.netAmount??(Number(r.details?.amount||0)-Number(r.details?.fee||0)))}`:""}</div></div>`:`<div class="list-item"><div class="item-top"><b>${esc(r.type||"Mouvement")}${r.amount?" — "+fmt(r.amount):""}</b><span class="status">${esc(r.status||"Enregistré")}</span></div><div class="meta">${esc(r.createdAt||r.date||"")}<br>${esc(r.note||r.description||"Historique du compte")}</div></div>`).join(""):
+ const ledger=(Array.isArray(profileData.ledger)?profileData.ledger:[]).map(x=>({...x,kind:"ledger"}));
+ const taskEvents=[...(Array.isArray(profileData.taskEvents)?profileData.taskEvents:[]),...(Array.isArray(profileData.simulationTaskEvents)?profileData.simulationTaskEvents:[])].map(x=>({...x,kind:"task"}));
+ // Dans l'espace Admin, l'historique affiche les demandes de tous les membres.
+ const requestSource=isAdmin?allRequests:myRequests;
+ const sorted=requestSource.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ const combined=isAdmin
+  ?sorted.map(r=>({...r,kind:"request"}))
+  :[...sorted.map(r=>({...r,kind:"request"})),...ledger,...taskEvents].sort((a,b)=>String(b.createdAt||b.date||"").localeCompare(String(a.createdAt||a.date||"")));
+ const visible=myHistoryFilter==="all"?combined:myHistoryFilter==="Gains"?combined.filter(r=>r.direction==="credit"||r.type==="Gain de tâche"||Number(r.amount||0)>0):combined.filter(r=>r.type===myHistoryFilter);
+ $("myHistory").innerHTML=visible.length?visible.map(r=>r.kind==="request"?`<div class="list-item"><div class="item-top"><b>${isAdmin?esc(r.memberName||"Membre")+" — ":""}${esc(r.type)} — ${fmt(r.details?.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">${isAdmin?esc(r.phone||"")+" · "+esc(r.email||"")+"<br>":""}${esc(r.date||"")}<br>Référence / numéro : ${esc(r.details?.reference||r.details?.number||"—")}${r.type==="Retrait"?`<br>Frais 5 % : ${fmt(r.details?.fee||0)}<br>Net estimé : ${fmt(r.details?.netAmount??(Number(r.details?.amount||0)-Number(r.details?.fee||0)))}`:""}${isAdmin?"<br>ID membre : "+esc(r.uid||""):""}</div></div>`:`<div class="list-item"><div class="item-top"><b>${esc(r.type||"Mouvement")}${r.amount?" — "+fmt(r.amount):""}</b><span class="status">${esc(r.status||"Enregistré")}</span></div><div class="meta">${esc(r.createdAt||r.date||"")}<br>${esc(r.note||r.description||"Historique du compte")}</div></div>`).join(""):
 myHistoryFilter==="Gains"?'<div class="empty">Tsy mbola misy gain voamarina.</div>':'<div class="empty">Aucun historique.</div>';
  personalInvite();
 }
