@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — espace membre et gestion des demandes"><title>MADA INVEST</title>
-<meta name="version" content="MADA-2026-12-08-FIRESTORE-READ-OPTIMISE">
+<meta name="version" content="MADA-2026-12-07-MULTI-VIP-TASKS">
 <!-- MADA INVEST build: 2026-11-28; Admin UID corrected -->
 <style>
 :root{--navy:#073b2a;--teal:#15966b;--blue:#176b4b;--bg:#f4f8f4;--ink:#173329;--muted:#718078;--line:#dce8df}
@@ -164,8 +164,8 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Tâche terminée">Tâches</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
 <section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Points bonus d’équipe (non retirables)</b><br>Niveau 1 : 10 % de points<br>Niveau 2 : 2 % de points<br>Niveau 3 : 1 % de points<br><small>Ces points sont distincts du Solde disponible. Ils ne sont pas convertibles en argent et ne peuvent pas faire l’objet d’une demande de retrait.</small></div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
-<div class="stats"><div class="stat"><small>Membres affichés (max. 50)</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Demandes chargées (max. 150)</small><strong id="nAll">0</strong></div></div>
-<div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique récent</h3><p class="sub">50 demandes les plus récentes. Les demandes encore en attente sont suivies séparément (jusqu’à 100).</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres récents</h3><p class="sub">Affichage limité aux 50 profils les plus récents pour réduire les lectures Firestore.</p><div id="memberList"></div></div></section>
+<div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
+<div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
 </main>
 <nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button data-page="profile"><span>♙</span>Profil</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
 <div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
@@ -173,7 +173,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction, limit, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCypnXEzyN5Tdb4ZFVKH1yhOJ7huPXFtww",
@@ -193,10 +193,8 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 // Garder la session sur cet appareil après fermeture/réouverture du navigateur.
 const authReady = setPersistence(auth, browserLocalPersistence);
 const $ = id => document.getElementById(id);
-let currentUser = null, isAdmin = false, stopRequests = null, stopRecentRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
-let teamCache = null, teamCacheAt = 0;
+let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
 let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all", taskCountdownTimer = null;
-let pendingAdminRequests = [], recentAdminRequests = [];
 const taskWatchState = Object.create(null);
 
 const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
@@ -242,7 +240,7 @@ document.addEventListener("click",e=>{
  renderMine();
 });
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
-function stopListeners(){[stopRequests,stopRecentRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopRecentRequests=stopMembers=stopMine=stopProfile=null;pendingAdminRequests=[];recentAdminRequests=[];allRequests=[];profileData={};teamCache=null;teamCacheAt=0;}
+function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};}
 function enter(user){
   const userIsAdmin = user.uid === ADMIN_UID;
   if((AUTH_MODE === "admin" && !userIsAdmin) || (AUTH_MODE === "member" && userIsAdmin)){
@@ -330,38 +328,21 @@ function startDataListeners(){
   if(snap.exists()&&!isAdmin){
    const memberId=profileData.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase());
    if(!profileData.memberId){profileData.memberId=memberId;setDoc(doc(db,"users",currentUser.uid),{memberId},{merge:true}).catch(err=>console.warn("ID membre:",friendlyError(err)));}
+   setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{}),activePlans:activePlanCodes(profileData),activePlan:profileData.activePlan||null},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
   }
   renderHome();
  },err=>console.warn("Profil: ",friendlyError(err)));
- const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
- stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
- if(isAdmin){
-  // Admin : charger au maximum 100 demandes encore en attente, même anciennes.
-  // La requête status== évite de télécharger tout l'historique à chaque connexion.
-  const pendingQ=query(collection(db,"requests"),where("status","==","En attente"),limit(100));
-  stopRequests=onSnapshot(pendingQ,snap=>{
-   pendingAdminRequests=snap.docs.map(d=>({id:d.id,...d.data()}));
-   mergeAdminRequests();
-  },err=>alert("Erreur demandes en attente: "+friendlyError(err)));
-  // Historique : seulement les 50 demandes les plus récentes.
-  const recentQ=query(collection(db,"requests"),orderBy("createdAt","desc"),limit(50));
-  stopRecentRequests=onSnapshot(recentQ,snap=>{
-   recentAdminRequests=snap.docs.map(d=>({id:d.id,...d.data()}));
-   mergeAdminRequests();
-  },err=>alert("Erreur historique Admin: "+friendlyError(err)));
-  // Liste membres : 50 profils récents au maximum, au lieu de toute la collection.
-  const membersQ=query(collection(db,"users"),orderBy("createdAt","desc"),limit(50));
-  stopMembers=onSnapshot(membersQ,snap=>{
-   renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));
-  },err=>alert("Erreur membres: "+friendlyError(err)));
+ if(!isAdmin){
+  const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
+  stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
  }
-}
-function mergeAdminRequests(){
- const byId=new Map();
- for(const r of recentAdminRequests)byId.set(r.id,r);
- for(const r of pendingAdminRequests)byId.set(r.id,r);
- allRequests=[...byId.values()];
- renderAdmin();renderMine();
+ if(isAdmin){
+  // Admin: charger seulement les 100 demandes les plus récentes et 100 profils.
+  const adminRequestsQ=query(collection(db,"requests"),orderBy("createdAt","desc"),limit(100));
+  stopRequests=onSnapshot(adminRequestsQ,snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();},err=>alert("Erreur demandes Admin: "+friendlyError(err)));
+  const adminMembersQ=query(collection(db,"users"),limit(100));
+  stopMembers=onSnapshot(adminMembersQ,snap=>{renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));},err=>alert("Erreur membres: "+friendlyError(err)));
+ }
 }
 function personalInvite(){
  if(!currentUser)return;
@@ -533,33 +514,28 @@ function teamActivePlans(member){
  if(member.activePlan?.status==="Actif"&&/^V[1-6]$/.test(member.activePlan.code))codes.push(member.activePlan.code);
  return [...new Set(codes)].sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
 }
-async function profilesReferredBy(uids){
- const unique=[...new Set(uids.filter(Boolean))];
- if(!unique.length)return [];
- const found=new Map();
- // Firestore limite les requêtes "in" à 30 valeurs par lot.
- for(let i=0;i<unique.length;i+=30){
-  const batch=unique.slice(i,i+30);
-  const snap=await getDocs(query(collection(db,"publicProfiles"),where("referredByUid","in",batch)));
-  snap.docs.forEach(d=>found.set(d.id,{uid:d.id,...d.data()}));
- }
- return [...found.values()];
-}
-async function renderTeam(forceRefresh=false){
+async function renderTeam(){
  if(!currentUser||isAdmin)return;
  personalInvite();
  const target=$("teamMembers");target.innerHTML='<div class="empty">Chargement de votre équipe…</div>';
  try{
-  let level1,level2,level3;
-  if(!forceRefresh&&teamCache&&Date.now()-teamCacheAt<60000){
-   ({level1,level2,level3}=teamCache);
-  }else{
-   // Trois niveaux seulement : on ne télécharge plus toute la collection publicProfiles.
-   level1=await profilesReferredBy([currentUser.uid]);
-   level2=await profilesReferredBy(level1.map(p=>p.uid));
-   level3=await profilesReferredBy(level2.map(p=>p.uid));
-   teamCache={level1,level2,level3};teamCacheAt=Date.now();
-  }
+  // Lire uniquement les profils rattachés à cet utilisateur, sans scanner toute la collection.
+  const profilesFrom = async (parentIds) => {
+   if(!parentIds.length)return [];
+   const chunks=[];
+   for(let i=0;i<parentIds.length;i+=30){
+    const part=parentIds.slice(i,i+30);
+    const q=part.length===1
+      ? query(collection(db,"publicProfiles"),where("referredByUid","==",part[0]),limit(30))
+      : query(collection(db,"publicProfiles"),where("referredByUid","in",part),limit(30));
+    const snap=await getDocs(q);
+    chunks.push(...snap.docs.map(d=>({uid:d.id,...d.data()})));
+   }
+   return chunks;
+  };
+  const level1=await profilesFrom([currentUser.uid]);
+  const level2=await profilesFrom(level1.map(p=>p.uid));
+  const level3=await profilesFrom(level2.map(p=>p.uid));
   const visible=[
    {level:1,people:level1.filter(p=>teamActivePlans(p).length)},
    {level:2,people:level2.filter(p=>teamActivePlans(p).length)},
@@ -579,7 +555,7 @@ function renderRequestList(type,target){
  const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
  $(target).innerHTML=items.length?items.map(r=>{
   const d=r.details||{};
-  const extra=type==="Dépôt"?`Référence transaction : ${esc(d.reference||"—")}<br>Numéro expéditeur : ${esc(d.senderNumber||"—")}<br><b>Vérifier le reçu avant validation.</b>`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}`;
+  const extra=type==="Dépôt"?`Référence transaction : ${esc(d.reference||"—")}<br>Numéro expéditeur : ${esc(d.senderNumber||"—")}<br><b>Crédit de simulation : validation Admin.</b>`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}`;
   return `<div class="list-item"><div class="item-top"><b>${esc(r.memberName)} — ${fmt(d.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">Téléphone : ${esc(r.phone)}<br>E-mail : ${esc(r.email)}<br>Moyen : ${esc(d.method)}<br>${extra}${type==="Retrait"?`<br>Frais 5 % : ${fmt(d.fee||0)}<br>Net estimé : ${fmt(d.netAmount??(Number(d.amount||0)-Number(d.fee||0)))}`:""}<br>Date : ${esc(r.date)}<br>ID : ${esc(r.id)}</div>${r.status==="En attente"?`<div class="actions"><button class="btn primary small" data-action="approve" data-id="${esc(r.id)}">VALIDER</button><button class="btn danger small" data-action="reject" data-id="${esc(r.id)}">REFUSER</button></div>`:""}</div>`;
  }).join(""):'<div class="empty">Aucune demande.</div>';
 }
@@ -618,7 +594,7 @@ async function reviewRequest(requestId, status){
   if(r.type==="Dépôt"){
    if(!r.balanceCredited){
     const ledger=Array.isArray(u.ledger)?u.ledger.slice(-99):[];
-    ledger.push({type:"Dépôt validé",amount,direction:"credit",note:"Crédit interne après vérification du transfert reçu par Admin",requestId,createdAt:new Date().toISOString()});
+    ledger.push({type:"Dépôt validé",amount,direction:"credit",note:"Crédit de simulation ajouté après validation Admin",requestId,createdAt:new Date().toISOString()});
     tx.update(userRef,{balance:Number(u.balance||0)+amount,ledger});
     updates.balanceCredited=true;updates.creditedAmount=amount;updates.creditedAt=serverTimestamp();updates.creditedBy=currentUser.uid;
    }
@@ -652,7 +628,7 @@ async function syncLegacyDeposits(){
    if(!userSnap.exists())throw new Error("Profil membre absent pour le dépôt "+r.id);
    const amount=Number(data.details?.amount||0);
    const userData=userSnap.data(),ledger=Array.isArray(userData.ledger)?userData.ledger.slice(-99):[];
-   ledger.push({type:"Ancien dépôt validé",amount,direction:"credit",note:"Crédit interne historique — vérifier le justificatif du transfert",requestId:r.id,createdAt:new Date().toISOString()});
+   ledger.push({type:"Ancien dépôt validé",amount,direction:"credit",note:"Crédit de simulation historique",requestId:r.id,createdAt:new Date().toISOString()});
    tx.update(userRef,{balance:Number(userData.balance||0)+amount,ledger});
    tx.update(reqRef,{balanceCredited:true,creditedAmount:amount,creditedAt:serverTimestamp(),creditedBy:currentUser.uid});
   });
@@ -669,7 +645,7 @@ document.addEventListener("click",async e=>{
   else{
    const status=b.dataset.action==="approve"?"Validé":"Refusé";
    await reviewRequest(b.dataset.id,status);
-   notify(status==="Validé"?"OK — Demande validée. Vérifiez le paiement réel avant tout crédit.":"OK — Demande refusée. Aucun crédit effectué.","success");
+   notify(status==="Validé"?"OK — Demande validée. Crédit de simulation mis à jour.":"OK — Demande refusée. Le solde reste inchangé.","success");
   }
  }catch(err){notify("Opération impossible : "+friendlyError(err),"error");}
  finally{b.disabled=false;}
@@ -727,7 +703,6 @@ async function selectPlan(code,priceText){
    tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:nextActivePlan,planActivatedAt:serverTimestamp()});
    tx.set(pubRef,{uid:currentUser.uid,memberId:u.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name:u.name||currentUser.displayName||"Membre",...(u.referredByUid?{referredByUid:u.referredByUid}:{}),activePlans:nextCodes,activePlan:nextActivePlan},{merge:true});
   });
-  teamCache=null;teamCacheAt=0;
   notify("Plan "+code+" ajouté. Vos anciens VIP restent actifs.","success");go("home");
  }catch(err){notify(friendlyError(err),"error");}
 }
@@ -768,7 +743,6 @@ $("profileForm").onsubmit=async e=>{
  try{
   await updateDoc(doc(db,"users",currentUser.uid),{name,phone});
   await setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId:profileData.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name,...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{})},{merge:true});
-  teamCache=null;teamCacheAt=0;
   await updateProfile(currentUser,{displayName:name});
   notify("Profil mis à jour avec succès.","success");
  }catch(err){notify(friendlyError(err),"error");}
