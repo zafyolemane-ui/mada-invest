@@ -328,7 +328,7 @@ function startDataListeners(){
   if(snap.exists()&&!isAdmin){
    const memberId=profileData.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase());
    if(!profileData.memberId){profileData.memberId=memberId;setDoc(doc(db,"users",currentUser.uid),{memberId},{merge:true}).catch(err=>console.warn("ID membre:",friendlyError(err)));}
-   setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{})},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
+   setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{}),activePlans:activePlanCodes(profileData),activePlan:profileData.activePlan||null},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
   }
   renderHome();renderTeam();
  },err=>console.warn("Profil: ",friendlyError(err)));
@@ -504,20 +504,39 @@ document.addEventListener("click",e=>{
  };
  const timer=setInterval(tick,200);tick();
 });
+function teamActivePlans(member){
+ const codes=Array.isArray(member.activePlans)?member.activePlans.filter(c=>/^V[1-6]$/.test(c)):[];
+ if(member.activePlan?.status==="Actif"&&/^V[1-6]$/.test(member.activePlan.code))codes.push(member.activePlan.code);
+ return [...new Set(codes)].sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+}
 async function renderTeam(){
  if(!currentUser||isAdmin)return;
  personalInvite();
  const target=$("teamMembers");target.innerHTML='<div class="empty">Chargement de votre équipe…</div>';
  try{
-  const token=await currentUser.getIdToken(true);
-  const response=await fetch("/api/team",{method:"GET",headers:{Authorization:"Bearer "+token}});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||"Tsy afaka namaky ny ekipa.");
-  const l1=result.levels?.l1||[],l2=result.levels?.l2||[],l3=result.levels?.l3||[];
-  $("teamL1").textContent=l1.length;$("teamL2").textContent=l2.length;$("teamL3").textContent=l3.length;
-  const all=[...l1.map(x=>({...x,level:1})),...l2.map(x=>({...x,level:2})),...l3.map(x=>({...x,level:3}))];
-  target.innerHTML=all.length?all.map(m=>`<div class="list-item"><div class="item-top"><b>${esc(m.name||"Membre")}</b><span class="status">Niveau ${m.level}</span></div><div class="meta">ID : ${esc(m.memberId||"—")}<br>Inscription : ${m.createdAt?new Date(m.createdAt).toLocaleDateString("fr-FR"):"—"}</div></div>`).join(""):'<div class="empty">Tsy mbola misy olona nisoratra anarana tamin’ny lien-nao.</div>';
- }catch(err){target.innerHTML='<div class="empty">Tsy afaka mampiseho ny ekipa: '+esc(err.message||"Erreur")+'</div>';console.warn(err);}
+  // Lecture directe des profils publics Firestore.
+  const snap=await getDocs(collection(db,"publicProfiles"));
+  const profiles=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(p=>p.uid&&p.uid!==currentUser.uid);
+  const byUid=new Map(profiles.map(p=>[p.uid,p]));
+  const level1=profiles.filter(p=>p.referredByUid===currentUser.uid);
+  const level1Ids=new Set(level1.map(p=>p.uid));
+  const level2=profiles.filter(p=>level1Ids.has(p.referredByUid));
+  const level2Ids=new Set(level2.map(p=>p.uid));
+  const level3=profiles.filter(p=>level2Ids.has(p.referredByUid));
+  const visible=[
+   {level:1,people:level1.filter(p=>teamActivePlans(p).length)},
+   {level:2,people:level2.filter(p=>teamActivePlans(p).length)},
+   {level:3,people:level3.filter(p=>teamActivePlans(p).length)}
+  ];
+  $("teamL1").textContent=visible[0].people.length;
+  $("teamL2").textContent=visible[1].people.length;
+  $("teamL3").textContent=visible[2].people.length;
+  const sections=visible.map(group=>group.people.length?`<div class="panel" style="margin:12px 0"><h3>Niveau ${group.level}</h3>${group.people.map(m=>{
+   const plans=teamActivePlans(m).map(c=>"VIP"+c.slice(1)).join(" · ");
+   return `<div class="list-item"><div class="item-top"><b>${esc(m.name||"Membre")}</b><span class="status ok">Plan actif</span></div><div class="meta">Plan(s) actif(s) : <b>${esc(plans)}</b><br>ID : ${esc(m.memberId||"—")}</div></div>`;
+  }).join("")}</div>`:"").join("");
+  target.innerHTML=sections||'<div class="empty">Tsy mbola misy olona manana plan VIP actif ao amin’ny ekipanao.</div>';
+ }catch(err){target.innerHTML='<div class="empty">Tsy afaka mampiseho ny ekipa: '+esc(friendlyError(err))+'</div>';console.warn("Équipe Firestore:",err);}
 }
 function renderRequestList(type,target){
  const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
@@ -656,7 +675,8 @@ async function selectPlan(code,priceText){
  if(!confirm("Voulez-vous ajouter "+code+" à vos plans actifs pour "+fmt(price)+" ? Les plans déjà actifs seront conservés. Le prix sera déduit une seule fois de votre solde."))return;
  try{
   await runTransaction(db,async tx=>{
-   const ref=doc(db,"users",currentUser.uid),snap=await tx.get(ref);if(!snap.exists())throw new Error("Profil membre introuvable.");
+   const ref=doc(db,"users",currentUser.uid),pubRef=doc(db,"publicProfiles",currentUser.uid);
+   const snap=await tx.get(ref),pubSnap=await tx.get(pubRef);if(!snap.exists())throw new Error("Profil membre introuvable.");
    const u=snap.data(),balance=Math.max(0,Number(u.balance||0)),credits=Math.max(0,Number(u.simulationCredits||0));
    const codes=Array.isArray(u.activePlans)?u.activePlans.slice():[];
    const legacy=u.activePlan?.status==="Actif"&&u.activePlan.code&&!codes.includes(u.activePlan.code)?[...codes,u.activePlan.code]:codes;
@@ -664,8 +684,11 @@ async function selectPlan(code,priceText){
    if(balance+credits<price)throw new Error("Solde insuffisant. Effectuez un dépôt et attendez sa validation.");
    const useCredits=Math.min(credits,price),remaining=price-useCredits,ledger=Array.isArray(u.ledger)?u.ledger.slice(-99):[];
    ledger.push({type:"Activation plan",amount:-price,direction:"debit",note:"Achat d’un plan VIP supplémentaire",plan:code,createdAt:new Date().toISOString()});
-   const nextCodes=[...legacy,code],plansData={...(u.activePlansData||{}),[code]:{code,price,activatedAt:new Date().toISOString(),status:"Actif"}};
-   tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:{code,price,activatedAt:new Date().toISOString(),status:"Actif"},planActivatedAt:serverTimestamp()});
+   const activatedAt=new Date().toISOString();
+   const nextCodes=[...legacy,code],plansData={...(u.activePlansData||{}),[code]:{code,price,activatedAt,status:"Actif"}};
+   const nextActivePlan={code,price,activatedAt,status:"Actif"};
+   tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:nextActivePlan,planActivatedAt:serverTimestamp()});
+   tx.set(pubRef,{uid:currentUser.uid,memberId:u.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name:u.name||currentUser.displayName||"Membre",...(u.referredByUid?{referredByUid:u.referredByUid}:{}),activePlans:nextCodes,activePlan:nextActivePlan},{merge:true});
   });
   notify("Plan "+code+" ajouté. Vos anciens VIP restent actifs.","success");go("home");
  }catch(err){notify(friendlyError(err),"error");}
