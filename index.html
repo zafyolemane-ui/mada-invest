@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — espace membre et gestion des demandes"><title>MADA INVEST</title>
-<meta name="version" content="MADA-2026-12-07-MULTI-VIP-TASKS">
+<meta name="version" content="MADA-2026-12-08-FIRESTORE-READ-OPTIMISE">
 <!-- MADA INVEST build: 2026-11-28; Admin UID corrected -->
 <style>
 :root{--navy:#073b2a;--teal:#15966b;--blue:#176b4b;--bg:#f4f8f4;--ink:#173329;--muted:#718078;--line:#dce8df}
@@ -194,6 +194,7 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 const authReady = setPersistence(auth, browserLocalPersistence);
 const $ = id => document.getElementById(id);
 let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
+let teamCache = null, teamCacheAt = 0;
 let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all", taskCountdownTimer = null;
 const taskWatchState = Object.create(null);
 
@@ -240,7 +241,7 @@ document.addEventListener("click",e=>{
  renderMine();
 });
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
-function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};}
+function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};teamCache=null;teamCacheAt=0;}
 function enter(user){
   const userIsAdmin = user.uid === ADMIN_UID;
   if((AUTH_MODE === "admin" && !userIsAdmin) || (AUTH_MODE === "member" && userIsAdmin)){
@@ -328,9 +329,8 @@ function startDataListeners(){
   if(snap.exists()&&!isAdmin){
    const memberId=profileData.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase());
    if(!profileData.memberId){profileData.memberId=memberId;setDoc(doc(db,"users",currentUser.uid),{memberId},{merge:true}).catch(err=>console.warn("ID membre:",friendlyError(err)));}
-   setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{}),activePlans:activePlanCodes(profileData),activePlan:profileData.activePlan||null},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
   }
-  renderHome();renderTeam();
+  renderHome();
  },err=>console.warn("Profil: ",friendlyError(err)));
  const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
  stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
@@ -509,20 +509,33 @@ function teamActivePlans(member){
  if(member.activePlan?.status==="Actif"&&/^V[1-6]$/.test(member.activePlan.code))codes.push(member.activePlan.code);
  return [...new Set(codes)].sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
 }
-async function renderTeam(){
+async function profilesReferredBy(uids){
+ const unique=[...new Set(uids.filter(Boolean))];
+ if(!unique.length)return [];
+ const found=new Map();
+ // Firestore limite les requêtes "in" à 30 valeurs par lot.
+ for(let i=0;i<unique.length;i+=30){
+  const batch=unique.slice(i,i+30);
+  const snap=await getDocs(query(collection(db,"publicProfiles"),where("referredByUid","in",batch)));
+  snap.docs.forEach(d=>found.set(d.id,{uid:d.id,...d.data()}));
+ }
+ return [...found.values()];
+}
+async function renderTeam(forceRefresh=false){
  if(!currentUser||isAdmin)return;
  personalInvite();
  const target=$("teamMembers");target.innerHTML='<div class="empty">Chargement de votre équipe…</div>';
  try{
-  // Lecture directe des profils publics Firestore.
-  const snap=await getDocs(collection(db,"publicProfiles"));
-  const profiles=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(p=>p.uid&&p.uid!==currentUser.uid);
-  const byUid=new Map(profiles.map(p=>[p.uid,p]));
-  const level1=profiles.filter(p=>p.referredByUid===currentUser.uid);
-  const level1Ids=new Set(level1.map(p=>p.uid));
-  const level2=profiles.filter(p=>level1Ids.has(p.referredByUid));
-  const level2Ids=new Set(level2.map(p=>p.uid));
-  const level3=profiles.filter(p=>level2Ids.has(p.referredByUid));
+  let level1,level2,level3;
+  if(!forceRefresh&&teamCache&&Date.now()-teamCacheAt<60000){
+   ({level1,level2,level3}=teamCache);
+  }else{
+   // Trois niveaux seulement : on ne télécharge plus toute la collection publicProfiles.
+   level1=await profilesReferredBy([currentUser.uid]);
+   level2=await profilesReferredBy(level1.map(p=>p.uid));
+   level3=await profilesReferredBy(level2.map(p=>p.uid));
+   teamCache={level1,level2,level3};teamCacheAt=Date.now();
+  }
   const visible=[
    {level:1,people:level1.filter(p=>teamActivePlans(p).length)},
    {level:2,people:level2.filter(p=>teamActivePlans(p).length)},
@@ -690,6 +703,7 @@ async function selectPlan(code,priceText){
    tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:nextActivePlan,planActivatedAt:serverTimestamp()});
    tx.set(pubRef,{uid:currentUser.uid,memberId:u.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name:u.name||currentUser.displayName||"Membre",...(u.referredByUid?{referredByUid:u.referredByUid}:{}),activePlans:nextCodes,activePlan:nextActivePlan},{merge:true});
   });
+  teamCache=null;teamCacheAt=0;
   notify("Plan "+code+" ajouté. Vos anciens VIP restent actifs.","success");go("home");
  }catch(err){notify(friendlyError(err),"error");}
 }
@@ -730,6 +744,7 @@ $("profileForm").onsubmit=async e=>{
  try{
   await updateDoc(doc(db,"users",currentUser.uid),{name,phone});
   await setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId:profileData.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name,...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{})},{merge:true});
+  teamCache=null;teamCacheAt=0;
   await updateProfile(currentUser,{displayName:name});
   notify("Profil mis à jour avec succès.","success");
  }catch(err){notify(friendlyError(err),"error");}
