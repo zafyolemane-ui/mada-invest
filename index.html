@@ -164,8 +164,8 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Tâche terminée">Tâches</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
 <section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Points bonus d’équipe (non retirables)</b><br>Niveau 1 : 10 % de points<br>Niveau 2 : 2 % de points<br>Niveau 3 : 1 % de points<br><small>Ces points sont distincts du Solde disponible. Ils ne sont pas convertibles en argent et ne peuvent pas faire l’objet d’une demande de retrait.</small></div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
-<div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
-<div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
+<div class="stats"><div class="stat"><small>Membres affichés (max. 50)</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Demandes chargées (max. 150)</small><strong id="nAll">0</strong></div></div>
+<div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique récent</h3><p class="sub">50 demandes les plus récentes. Les demandes encore en attente sont suivies séparément (jusqu’à 100).</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres récents</h3><p class="sub">Affichage limité aux 50 profils les plus récents pour réduire les lectures Firestore.</p><div id="memberList"></div></div></section>
 </main>
 <nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button data-page="profile"><span>♙</span>Profil</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
 <div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
@@ -173,7 +173,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCypnXEzyN5Tdb4ZFVKH1yhOJ7huPXFtww",
@@ -193,9 +193,10 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 // Garder la session sur cet appareil après fermeture/réouverture du navigateur.
 const authReady = setPersistence(auth, browserLocalPersistence);
 const $ = id => document.getElementById(id);
-let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
+let currentUser = null, isAdmin = false, stopRequests = null, stopRecentRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
 let teamCache = null, teamCacheAt = 0;
 let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all", taskCountdownTimer = null;
+let pendingAdminRequests = [], recentAdminRequests = [];
 const taskWatchState = Object.create(null);
 
 const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
@@ -241,7 +242,7 @@ document.addEventListener("click",e=>{
  renderMine();
 });
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
-function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};teamCache=null;teamCacheAt=0;}
+function stopListeners(){[stopRequests,stopRecentRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopRecentRequests=stopMembers=stopMine=stopProfile=null;pendingAdminRequests=[];recentAdminRequests=[];allRequests=[];profileData={};teamCache=null;teamCacheAt=0;}
 function enter(user){
   const userIsAdmin = user.uid === ADMIN_UID;
   if((AUTH_MODE === "admin" && !userIsAdmin) || (AUTH_MODE === "member" && userIsAdmin)){
@@ -335,9 +336,32 @@ function startDataListeners(){
  const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
  stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
  if(isAdmin){
-  stopRequests=onSnapshot(collection(db,"requests"),snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();renderMine();},err=>alert("Erreur demandes Admin: "+friendlyError(err)));
-  stopMembers=onSnapshot(collection(db,"users"),snap=>{renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));},err=>alert("Erreur membres: "+friendlyError(err)));
+  // Admin : charger au maximum 100 demandes encore en attente, même anciennes.
+  // La requête status== évite de télécharger tout l'historique à chaque connexion.
+  const pendingQ=query(collection(db,"requests"),where("status","==","En attente"),limit(100));
+  stopRequests=onSnapshot(pendingQ,snap=>{
+   pendingAdminRequests=snap.docs.map(d=>({id:d.id,...d.data()}));
+   mergeAdminRequests();
+  },err=>alert("Erreur demandes en attente: "+friendlyError(err)));
+  // Historique : seulement les 50 demandes les plus récentes.
+  const recentQ=query(collection(db,"requests"),orderBy("createdAt","desc"),limit(50));
+  stopRecentRequests=onSnapshot(recentQ,snap=>{
+   recentAdminRequests=snap.docs.map(d=>({id:d.id,...d.data()}));
+   mergeAdminRequests();
+  },err=>alert("Erreur historique Admin: "+friendlyError(err)));
+  // Liste membres : 50 profils récents au maximum, au lieu de toute la collection.
+  const membersQ=query(collection(db,"users"),orderBy("createdAt","desc"),limit(50));
+  stopMembers=onSnapshot(membersQ,snap=>{
+   renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));
+  },err=>alert("Erreur membres: "+friendlyError(err)));
  }
+}
+function mergeAdminRequests(){
+ const byId=new Map();
+ for(const r of recentAdminRequests)byId.set(r.id,r);
+ for(const r of pendingAdminRequests)byId.set(r.id,r);
+ allRequests=[...byId.values()];
+ renderAdmin();renderMine();
 }
 function personalInvite(){
  if(!currentUser)return;
