@@ -150,11 +150,11 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <button class="btn primary full">Déclarer mon dépôt</button></form>
 <div id="depSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de dépôt a été enregistrée et attend la vérification de l’administrateur. Votre solde n’est pas crédité avant validation.</small></div></div></section>
 <section class="page" id="withdraw"><div class="panel"><h3 class="section-title">↑ Retrait</h3><h3>Retirer mon solde disponible</h3><p class="sub">Les demandes sont examinées par l’équipe et soumises à validation de l’administrateur.</p>
-<div class="notice" data-withdrawal-pause-notice style="border:1px solid #d88;background:#fff0f0;color:#9b1c1c;text-align:center;padding:18px"><div style="font-size:30px">⏸️</div><b>RETRAITS TEMPORAIREMENT FERMÉS</b><br>Les demandes de retrait sont suspendues dès maintenant et reprendront le <b>2 janvier 2027</b>. Merci de votre compréhension.</div>
+<div class="notice">⏸️ Retraits temporairement en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).<br>Réouverture automatique le 2 janvier 2027 à 09h00. Après la reprise : retraits du lundi au vendredi, de 9 h à 21 h.<br><b>Minimum : 10 000 Ar · Maximum : 200 000 Ar · Frais : 5 % · Un retrait par jour.</b></div>
 <div class="ref-box" style="margin-bottom:12px">Solde disponible : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Vérification du compte</b></div>
-<div class="pay-card" data-withdrawal-pause-hidden><div class="payment-label">AIRTEL MONEY</div><div class="pay-number">035 036 0153</div><button class="btn light small" type="button" onclick="copyPayment('0350360153')">Copier</button></div>
-<div class="pay-card" data-withdrawal-pause-hidden><div class="payment-label">MVola</div><div class="pay-number">034 543 4492</div><button class="btn light small" type="button" onclick="copyPayment('0345434492')">Copier</button></div>
-<div class="pay-card" data-withdrawal-pause-hidden><div class="payment-label">ORANGE MONEY</div><div class="pay-number">037 670 7495</div><button class="btn light small" type="button" onclick="copyPayment('0376707495')">Copier</button></div>
+<div class="pay-card"><div class="payment-label">AIRTEL MONEY</div><div class="pay-number">035 036 0153</div><button class="btn light small" type="button" onclick="copyPayment('0350360153')">Copier</button></div>
+<div class="pay-card"><div class="payment-label">MVola</div><div class="pay-number">034 543 4492</div><button class="btn light small" type="button" onclick="copyPayment('0345434492')">Copier</button></div>
+<div class="pay-card"><div class="payment-label">ORANGE MONEY</div><div class="pay-number">037 670 7495</div><button class="btn light small" type="button" onclick="copyPayment('0376707495')">Copier</button></div>
 <form id="wForm"><div class="field"><label>Moyen de réception</label><select id="wMethod"><option>MVola</option><option>Orange Money</option><option>Airtel Money</option></select></div>
 <div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="200000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais automatiques 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
 <div class="field"><label>Numéro qui recevra l’argent</label><input id="wNumber" inputmode="tel" required></div>
@@ -173,7 +173,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction, limit, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCypnXEzyN5Tdb4ZFVKH1yhOJ7huPXFtww",
@@ -230,7 +230,7 @@ $("tabReg").onclick=()=>{clearError("rErr");authTab("regForm")};
 $("tabLogin").onclick=()=>{clearError("lErr");authTab("loginForm")};
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const statusClass = s => s==="Validé"?"ok":s==="Refusé"?"no":"";
-function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(typeof updateWithdrawalAvailability==="function")updateWithdrawalAvailability();if(id==="tasks"&&typeof renderDailyTasks==="function")renderDailyTasks();}
+function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
 window.go=go;
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{go(b.dataset.page);if(b.dataset.page==="team")renderTeam();});
 document.addEventListener("click",e=>{
@@ -330,13 +330,18 @@ function startDataListeners(){
    if(!profileData.memberId){profileData.memberId=memberId;setDoc(doc(db,"users",currentUser.uid),{memberId},{merge:true}).catch(err=>console.warn("ID membre:",friendlyError(err)));}
    setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{}),activePlans:activePlanCodes(profileData),activePlan:profileData.activePlan||null},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
   }
-  renderHome();renderTeam();
+  renderHome();
  },err=>console.warn("Profil: ",friendlyError(err)));
- const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
- stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
+ if(!isAdmin){
+  const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
+  stopMine=onSnapshot(mineQ,snap=>{myRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderMine();},err=>alert("Erreur historique: "+friendlyError(err)));
+ }
  if(isAdmin){
-  stopRequests=onSnapshot(collection(db,"requests"),snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();renderMine();},err=>alert("Erreur demandes Admin: "+friendlyError(err)));
-  stopMembers=onSnapshot(collection(db,"users"),snap=>{renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));},err=>alert("Erreur membres: "+friendlyError(err)));
+  // Admin: charger seulement les 100 demandes les plus récentes et 100 profils.
+  const adminRequestsQ=query(collection(db,"requests"),orderBy("createdAt","desc"),limit(100));
+  stopRequests=onSnapshot(adminRequestsQ,snap=>{allRequests=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();},err=>alert("Erreur demandes Admin: "+friendlyError(err)));
+  const adminMembersQ=query(collection(db,"users"),limit(100));
+  stopMembers=onSnapshot(adminMembersQ,snap=>{renderMembers(snap.docs.map(d=>({id:d.id,...d.data()})));},err=>alert("Erreur membres: "+friendlyError(err)));
  }
 }
 function personalInvite(){
@@ -426,24 +431,15 @@ function taskCooldownLabel(ms){
  const total=Math.ceil(ms/1000),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60;
  return `${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;
 }
-const TASKS_PAUSE_UNTIL = "2027-01-02T00:00:00+03:00";
-const WITHDRAWALS_PAUSED = true;
+const TASKS_PAUSE_UNTIL = "2027-01-02T09:00:00+03:00";
 function areTasksPaused(){return Date.now()<Date.parse(TASKS_PAUSE_UNTIL);}
-function areWithdrawalsPaused(){return WITHDRAWALS_PAUSED && Date.now()<Date.parse(TASKS_PAUSE_UNTIL);}
-function updateWithdrawalAvailability(){
- const closed=areWithdrawalsPaused();
- document.querySelectorAll("[data-withdrawal-pause-hidden]").forEach(el=>el.style.display=closed?"none":"");
- const form=$("wForm");if(form)form.style.display=closed?"none":"";
- const notice=document.querySelector("[data-withdrawal-pause-notice]");if(notice)notice.style.display=closed?"":"none";
-}
-updateWithdrawalAvailability();
 function renderDailyTasks(){
  const el=$("dailyTasks");if(!el)return;
  if(areTasksPaused()){
   const reopen=new Intl.DateTimeFormat("fr-FR",{timeZone:"Indian/Antananarivo",day:"2-digit",month:"long",year:"numeric"}).format(new Date(TASKS_PAUSE_UNTIL));
   $("taskCycleState").textContent="Pause exceptionnelle – fêtes de fin d’année";
   $("taskCountdown").textContent="Reprise prévue le "+reopen+".";
-  el.innerHTML='<div class="panel" style="margin:12px 0;border:1px solid #f0d38a;background:#fff9e8;text-align:center;padding:22px"><div style="font-size:38px">⏸️ 🎄</div><h3 style="color:#805400;margin:8px 0">TÂCHES EN PAUSE</h3><p style="font-weight:700;color:#624b18">Les tâches sont temporairement suspendues pour les fêtes de fin d’année.</p><p style="color:#624b18">Elles reprendront le <b>2 janvier 2027</b>. Merci pour votre compréhension.</p></div>';
+  el.innerHTML='<div class="panel" style="margin:12px 0;border:1px solid #f0d38a;background:#fff9e8;text-align:center;padding:22px"><div style="font-size:38px">⏸️ 🎄</div><h3 style="color:#805400;margin:8px 0">TÂCHES EN PAUSE</h3><p style="font-weight:700;color:#624b18">Les tâches sont temporairement suspendues pour les fêtes de Noël et du Nouvel An.</p><p style="color:#624b18">Elles reprendront le <b>2 janvier 2027</b>. Merci pour votre compréhension.</p></div>';
   $("taskProgress").textContent="Tâches temporairement en pause jusqu’au 2 janvier 2027.";
   return;
  }
@@ -535,15 +531,23 @@ async function renderTeam(){
  personalInvite();
  const target=$("teamMembers");target.innerHTML='<div class="empty">Chargement de votre équipe…</div>';
  try{
-  // Lecture directe des profils publics Firestore.
-  const snap=await getDocs(collection(db,"publicProfiles"));
-  const profiles=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(p=>p.uid&&p.uid!==currentUser.uid);
-  const byUid=new Map(profiles.map(p=>[p.uid,p]));
-  const level1=profiles.filter(p=>p.referredByUid===currentUser.uid);
-  const level1Ids=new Set(level1.map(p=>p.uid));
-  const level2=profiles.filter(p=>level1Ids.has(p.referredByUid));
-  const level2Ids=new Set(level2.map(p=>p.uid));
-  const level3=profiles.filter(p=>level2Ids.has(p.referredByUid));
+  // Lire uniquement les profils rattachés à cet utilisateur, sans scanner toute la collection.
+  const profilesFrom = async (parentIds) => {
+   if(!parentIds.length)return [];
+   const chunks=[];
+   for(let i=0;i<parentIds.length;i+=30){
+    const part=parentIds.slice(i,i+30);
+    const q=part.length===1
+      ? query(collection(db,"publicProfiles"),where("referredByUid","==",part[0]),limit(30))
+      : query(collection(db,"publicProfiles"),where("referredByUid","in",part),limit(30));
+    const snap=await getDocs(q);
+    chunks.push(...snap.docs.map(d=>({uid:d.id,...d.data()})));
+   }
+   return chunks;
+  };
+  const level1=await profilesFrom([currentUser.uid]);
+  const level2=await profilesFrom(level1.map(p=>p.uid));
+  const level3=await profilesFrom(level2.map(p=>p.uid));
   const visible=[
    {level:1,people:level1.filter(p=>teamActivePlans(p).length)},
    {level:2,people:level2.filter(p=>teamActivePlans(p).length)},
@@ -563,7 +567,7 @@ function renderRequestList(type,target){
  const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
  $(target).innerHTML=items.length?items.map(r=>{
   const d=r.details||{};
-  const extra=type==="Dépôt"?`Référence transaction : ${esc(d.reference||"—")}<br>Numéro expéditeur : ${esc(d.senderNumber||"—")}<br><b>Vérifier le reçu avant validation.</b>`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}`;
+  const extra=type==="Dépôt"?`Référence transaction : ${esc(d.reference||"—")}<br>Numéro expéditeur : ${esc(d.senderNumber||"—")}<br><b>Crédit de simulation : validation Admin.</b>`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}`;
   return `<div class="list-item"><div class="item-top"><b>${esc(r.memberName)} — ${fmt(d.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">Téléphone : ${esc(r.phone)}<br>E-mail : ${esc(r.email)}<br>Moyen : ${esc(d.method)}<br>${extra}${type==="Retrait"?`<br>Frais 5 % : ${fmt(d.fee||0)}<br>Net estimé : ${fmt(d.netAmount??(Number(d.amount||0)-Number(d.fee||0)))}`:""}<br>Date : ${esc(r.date)}<br>ID : ${esc(r.id)}</div>${r.status==="En attente"?`<div class="actions"><button class="btn primary small" data-action="approve" data-id="${esc(r.id)}">VALIDER</button><button class="btn danger small" data-action="reject" data-id="${esc(r.id)}">REFUSER</button></div>`:""}</div>`;
  }).join(""):'<div class="empty">Aucune demande.</div>';
 }
@@ -602,7 +606,7 @@ async function reviewRequest(requestId, status){
   if(r.type==="Dépôt"){
    if(!r.balanceCredited){
     const ledger=Array.isArray(u.ledger)?u.ledger.slice(-99):[];
-    ledger.push({type:"Dépôt validé",amount,direction:"credit",note:"Crédit interne après vérification du transfert reçu par Admin",requestId,createdAt:new Date().toISOString()});
+    ledger.push({type:"Dépôt validé",amount,direction:"credit",note:"Crédit de simulation ajouté après validation Admin",requestId,createdAt:new Date().toISOString()});
     tx.update(userRef,{balance:Number(u.balance||0)+amount,ledger});
     updates.balanceCredited=true;updates.creditedAmount=amount;updates.creditedAt=serverTimestamp();updates.creditedBy=currentUser.uid;
    }
@@ -636,7 +640,7 @@ async function syncLegacyDeposits(){
    if(!userSnap.exists())throw new Error("Profil membre absent pour le dépôt "+r.id);
    const amount=Number(data.details?.amount||0);
    const userData=userSnap.data(),ledger=Array.isArray(userData.ledger)?userData.ledger.slice(-99):[];
-   ledger.push({type:"Ancien dépôt validé",amount,direction:"credit",note:"Crédit interne historique — vérifier le justificatif du transfert",requestId:r.id,createdAt:new Date().toISOString()});
+   ledger.push({type:"Ancien dépôt validé",amount,direction:"credit",note:"Crédit de simulation historique",requestId:r.id,createdAt:new Date().toISOString()});
    tx.update(userRef,{balance:Number(userData.balance||0)+amount,ledger});
    tx.update(reqRef,{balanceCredited:true,creditedAmount:amount,creditedAt:serverTimestamp(),creditedBy:currentUser.uid});
   });
@@ -653,7 +657,7 @@ document.addEventListener("click",async e=>{
   else{
    const status=b.dataset.action==="approve"?"Validé":"Refusé";
    await reviewRequest(b.dataset.id,status);
-   notify(status==="Validé"?"OK — Demande validée. Vérifiez le paiement réel avant tout crédit.":"OK — Demande refusée. Aucun crédit effectué.","success");
+   notify(status==="Validé"?"OK — Demande validée. Crédit de simulation mis à jour.":"OK — Demande refusée. Le solde reste inchangé.","success");
   }
  }catch(err){notify("Opération impossible : "+friendlyError(err),"error");}
  finally{b.disabled=false;}
@@ -672,13 +676,13 @@ function requestDayKey(r){
  return match?`${match[3]}-${match[2]}-${match[1]}`:"";
 }
 async function submitRequest(type,details){
- if(type==="Retrait"&&areWithdrawalsPaused())throw new Error("Les retraits sont fermés jusqu’au 2 janvier 2027.");
  if(!currentUser||isAdmin)throw new Error("Compte membre requis.");
  const userRef=doc(db,"users",currentUser.uid);
  const profileSnap=await getDoc(userRef);
  if(!profileSnap.exists())throw new Error("Profil membre manquant. Déconnectez-vous puis reconnectez-vous pour rétablir votre profil avant de refaire la demande.");
  const profile=profileSnap.data();
  if(type==="Retrait"){
+  if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL))throw new Error("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");
   if(!profile.activePlan)throw new Error("Tsy mbola nisafidy plan VIP ianao. Tsy mbola azo alaina ny solde.");
   const fresh=await getDocs(query(collection(db,"requests"),where("uid","==",currentUser.uid)));
   const today=madagascarDayKey(new Date());
@@ -729,12 +733,13 @@ $("wAmount").addEventListener("input",()=>{
  $("withdrawFeePreview").innerHTML="Frais 5 % : <b>"+fmt(fee)+"</b><br>Montant net estimé : <b>"+fmt(net)+"</b>";
 });
 function isWithdrawWindowOpen(){
+ if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL))return false;
  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Indian/Antananarivo",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
  const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));const day=v.weekday,h=Number(v.hour),m=Number(v.minute);
  return ["Mon","Tue","Wed","Thu","Fri"].includes(day)&&h>=9&&h<21;
 }
 $("wForm").onsubmit=async e=>{
- e.preventDefault();if(areWithdrawalsPaused()){alert("Les retraits sont fermés jusqu’au 2 janvier 2027.");return;}const amount=+$("wAmount").value;if(!isWithdrawWindowOpen()){alert("Les retraits sont ouverts du lundi au vendredi, de 09 h à 21 h (heure de Madagascar).");return;}if(amount<10000||amount>200000){alert("Le retrait doit être entre 10 000 Ar et 200 000 Ar.");return;}
+ e.preventDefault();const amount=+$("wAmount").value;if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL)){alert("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");return;}if(!isWithdrawWindowOpen()){alert("Après la reprise, les retraits sont ouverts du lundi au vendredi, de 09 h à 21 h (heure de Madagascar).");return;}if(amount<10000||amount>200000){alert("Le retrait doit être entre 10 000 Ar et 200 000 Ar.");return;}
  const btn=e.submitter;if(btn)btn.disabled=true;$("withSuccess").classList.remove("show");
  try{await submitRequest("Retrait",{amount,method:$("wMethod").value,number:$("wNumber").value.trim(),fee:Math.round(amount*0.05),netAmount:amount-Math.round(amount*0.05)});e.target.reset();showSent("withSuccess");}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
