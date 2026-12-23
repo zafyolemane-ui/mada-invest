@@ -38,7 +38,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 .stat small{color:var(--muted);font-size:11px}.stat[data-go]{cursor:pointer;transition:transform .15s,box-shadow .15s}.stat[data-go]:active{transform:scale(.98)}.stat strong{display:block;font-size:19px;margin-top:5px}
 .panel{margin:12px 0}.panel h3{margin:0 0 12px;font-size:17px}.page{display:none}.page.active{display:block}
 .nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:8}
-.nav-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(7,minmax(58px,1fr))}
+.nav-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(9,minmax(58px,1fr));overflow-x:auto}
 .nav button{background:white;color:#425466;padding:8px 1px;font-size:10px;font-weight:bold}
 .nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:#173329}
 /* Couleurs des onglets : libellés du bas en noir */
@@ -85,7 +85,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 
 .countdown{font-size:19px;font-weight:900;color:#0b6b52;margin-top:6px;font-variant-numeric:tabular-nums}
 .locked{opacity:.68}.plan-active-box{background:#eafaf4;border:1px solid #bdebd9;border-radius:13px;padding:13px;margin:12px 0}
-@media(max-width:390px){.nav button{font-size:9px}.nav button span{font-size:18px}.team-grid{gap:5px}.team-stat{padding:9px 4px}}
+.spin-wheel{width:230px;height:230px;margin:18px auto;border-radius:50%;border:9px solid #d6b34d;background:conic-gradient(#ffe49a 0 25%,#15966b 25% 50%,#e5edff 50% 75%,#f2a900 75% 100%);display:grid;place-items:center;box-shadow:0 8px 20px #102b5030;transition:transform 4s cubic-bezier(.12,.72,.12,1)}.spin-wheel b{background:white;border-radius:50%;padding:22px;color:#073b2a}.chat-box{height:330px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fbf8}.chat-msg{padding:9px 11px;margin:7px 0;background:white;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}.chat-msg small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.chat-compose{display:flex;gap:7px;margin-top:9px}.chat-compose input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px}.nav button{white-space:nowrap}@media(max-width:390px){.nav button{font-size:9px}.nav button span{font-size:18px}.team-grid{gap:5px}.team-stat{padding:9px 4px}}
 
 /* MADA INVEST refreshed mobile interface */
 .logo{background:transparent}
@@ -150,7 +150,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <button class="btn primary full">Déclarer mon dépôt</button></form>
 <div id="depSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de dépôt a été enregistrée et attend la vérification de l’administrateur. Votre solde n’est pas crédité avant validation.</small></div></div></section>
 <section class="page" id="withdraw"><div class="panel"><h3 class="section-title">↑ Retrait</h3><h3>Retirer mon solde disponible</h3><p class="sub">Les demandes sont examinées par l’équipe et soumises à validation de l’administrateur.</p>
-<div class="notice">⏸️ Retraits temporairement en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).<br>Réouverture automatique le 2 janvier 2027 à 09h00. Après la reprise : retraits du lundi au vendredi, de 9 h à 21 h.<br><b>Minimum : 10 000 Ar · Maximum : 200 000 Ar · Frais : 5 % · Un retrait par jour.</b></div>
+<div class="notice">⏸️ Retraits temporairement en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).<br>Après la reprise, les jours autorisés dépendent du VIP le plus élevé actif :<br><b>Lundi : V1, V4 · Mardi : V2, V5 · Mercredi : V3, V6 · Jeudi : V4, V5 · Vendredi : V1, V2, V3, V6.</b><br>Horaires : lundi à vendredi, 09h00–21h00 (heure de Madagascar).<br><b>Minimum : 10 000 Ar · Maximum : 200 000 Ar · Frais : 5 % · Un retrait par jour.</b></div>
 <div class="ref-box" style="margin-bottom:12px">Solde disponible : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Vérification du compte</b></div>
 <div class="pay-card"><div class="payment-label">AIRTEL MONEY</div><div class="pay-number">035 036 0153</div><button class="btn light small" type="button" onclick="copyPayment('0350360153')">Copier</button></div>
 <div class="pay-card"><div class="payment-label">MVola</div><div class="pay-number">034 543 4492</div><button class="btn light small" type="button" onclick="copyPayment('0345434492')">Copier</button></div>
@@ -162,12 +162,14 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <div id="withSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de retrait a été enregistrée. Elle reste en attente jusqu’à vérification par l’administrateur.</small></div></div></section>
 <section class="page" id="profile"><div class="panel"><h3>Mon profil MADA INVEST</h3><div class="ref-box" style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#0a5438,#d7b85a);display:grid;place-items:center;color:#fff;font-size:24px">🌳</div><div><b id="profileNameDisplay">Membre</b><div class="sub">Espace membre officiel</div><b id="profilePlanDisplay">Aucun plan VIP</b></div></div><div class="meta">Identifiant : <b id="profileMemberId">—</b><br>E-mail : <b id="profileEmailDisplay">—</b><br>Solde disponible : <b id="profileBalanceDisplay">0 Ar</b></div><form id="profileForm"><div class="field"><label>Nom complet</label><input id="profileNameInput" required maxlength="80"></div><div class="field"><label>Téléphone</label><input id="profilePhoneInput" required maxlength="20"></div><button class="btn primary full" type="submit">Enregistrer mes informations</button></form></div></section>
 <section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Tâche terminée">Tâches</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
+<section class="page" id="spin"><div class="panel"><h3>🎡 MADA SPIN VIP</h3><p class="sub">Réservé aux membres ayant déjà acheté au moins un plan VIP. Ouverture chaque vendredi de 18h00 à 18h30 (heure de Madagascar), un seul tour par vendredi.</p><div id="spinGate" class="notice">Vérification de votre plan VIP…</div><div class="spin-wheel" id="spinWheel"><b>SPIN</b></div><button class="btn primary full" id="spinButton" type="button">🎡 ROULER</button><div id="spinResult" class="notice" style="margin-top:12px;text-align:center">Bonne chance !</div></div></section>
+<section class="page" id="chat"><div class="panel"><h3>💬 Discussion commune VIP</h3><p class="sub">Un seul groupe de discussion pour les membres ayant déjà acheté au moins un plan VIP. Pas de messages privés.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" type="submit">Envoyer</button></form></div></div></section>
 <section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Points bonus d’équipe (non retirables)</b><br>Niveau 1 : 10 % de points<br>Niveau 2 : 2 % de points<br>Niveau 3 : 1 % de points<br><small>Ces points sont distincts du Solde disponible. Ils ne sont pas convertibles en argent et ne peuvent pas faire l’objet d’une demande de retrait.</small></div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
 <div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
 <div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
 </main>
-<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button data-page="profile"><span>♙</span>Profil</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
+<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button data-page="spin" id="spinNav" class="hidden"><span>🎡</span>Spin</button><button data-page="chat" id="chatNav" class="hidden"><span>💬</span>Chat VIP</button><button data-page="profile"><span>♙</span>Profil</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
 <div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
 
 <script type="module">
@@ -194,7 +196,7 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 const authReady = setPersistence(auth, browserLocalPersistence);
 const $ = id => document.getElementById(id);
 let currentUser = null, isAdmin = false, stopRequests = null, stopMembers = null, stopMine = null, stopProfile = null;
-let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all", taskCountdownTimer = null;
+let allRequests = [], myRequests = [], profileData = {}, myHistoryFilter = "all", taskCountdownTimer = null, stopChatMessages=null, chatUnsubscribed=false;
 const taskWatchState = Object.create(null);
 
 const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
@@ -232,7 +234,7 @@ const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 const statusClass = s => s==="Validé"?"ok":s==="Refusé"?"no":"";
 function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
 window.go=go;
-document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{go(b.dataset.page);if(b.dataset.page==="team")renderTeam();});
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{go(b.dataset.page);if(b.dataset.page==="team")renderTeam();if(b.dataset.page==="spin")renderSpinGate();if(b.dataset.page==="chat")renderChatGate();});
 document.addEventListener("click",e=>{
  const b=e.target.closest("button[data-history-filter]");if(!b)return;
  myHistoryFilter=b.dataset.historyFilter;
@@ -240,7 +242,7 @@ document.addEventListener("click",e=>{
  renderMine();
 });
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
-function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=null;profileData={};}
+function stopListeners(){[stopRequests,stopMembers,stopMine,stopProfile,stopChatMessages].forEach(fn=>{if(fn)fn()});stopRequests=stopMembers=stopMine=stopProfile=stopChatMessages=null;profileData={};}
 function enter(user){
   const userIsAdmin = user.uid === ADMIN_UID;
   if((AUTH_MODE === "admin" && !userIsAdmin) || (AUTH_MODE === "member" && userIsAdmin)){
@@ -331,6 +333,7 @@ function startDataListeners(){
    setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{}),activePlans:activePlanCodes(profileData),activePlan:profileData.activePlan||null},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
   }
   renderHome();
+  renderSpinGate(); renderChatGate();
  },err=>console.warn("Profil: ",friendlyError(err)));
  if(!isAdmin){
   const mineQ=query(collection(db,"requests"),where("uid","==",currentUser.uid));
@@ -375,7 +378,9 @@ function renderHome(){
  $("myActivePlan").textContent=active?activePlanCodes().join(" + "):"Aucun";
  $("balanceHint").textContent=active?"Plusieurs plans VIP actifs possibles":"Solde bloqué jusqu'au choix d'un plan";
  $("withdrawBalance").textContent=fmt(balance);
- $("withdrawEligibility").textContent=active?"Plan(s) actif(s) — retrait selon limites":"Choisissez d'abord un plan VIP";
+ const vipWithdraw=withdrawVipDayAllowed();
+ const dayNames={Mon:"lundi",Tue:"mardi",Wed:"mercredi",Thu:"jeudi",Fri:"vendredi",Sat:"samedi",Sun:"dimanche"};
+ $("withdrawEligibility").textContent=areTasksPaused()?"PAUSE jusqu’au 02/01/2027 à 09h00":(!active?"Choisissez d'abord un plan VIP":(vipWithdraw.allowed?`Autorisé aujourd’hui — ${vipWithdraw.vip}`:`Non autorisé aujourd’hui — VIP requis : ${(vipWithdraw.allowedVips.join(", ")||"aucun")} (VIP le plus élevé : ${vipWithdraw.vip||"aucun"})`));
  $("wAmount").max=Math.min(200000,balance);
  $("myActivePlan").textContent=active?activePlanCodes().join(" + "):"Aucun";
 }
@@ -415,6 +420,36 @@ function activePlanCodes(data=profileData){
  const codes=Array.isArray(data.activePlans)?data.activePlans.filter(c=>/^V[1-6]$/.test(c)):[];
  if(!codes.length&&data.activePlan?.status==="Actif"&&/^V[1-6]$/.test(data.activePlan.code))codes.push(data.activePlan.code);
  return [...new Set(codes)];
+}
+// Droit Spin/Chat : tout membre ayant déjà acheté au moins un plan VIP.
+// La preuve est conservée même si le plan n'est plus actif.
+function purchasedPlanCodes(data=profileData){
+ const found=[];
+ const add=value=>{if(typeof value==="string"&&/^V[1-6]$/.test(value))found.push(value);};
+ (Array.isArray(data.purchasedPlans)?data.purchasedPlans:[]).forEach(item=>add(typeof item==="string"?item:item?.code));
+ Object.keys(data.activePlansData||{}).forEach(add);
+ activePlanCodes(data).forEach(add);
+ add(data.activePlan?.code);
+ (Array.isArray(data.ledger)?data.ledger:[]).forEach(item=>{
+  if(/activation plan|achat.*plan|plan vip/i.test(String(item.type||"")))add(item.plan||item.code);
+ });
+ return [...new Set(found)].sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+}
+function hasEverPurchasedVip(data=profileData){return purchasedPlanCodes(data).length>0;}
+function highestPurchasedVip(data=profileData){const codes=purchasedPlanCodes(data);return codes.sort((a,b)=>Number(b.slice(1))-Number(a.slice(1)))[0]||null;}
+const WITHDRAW_VIP_DAYS={
+ Mon:["V1","V4"],Tue:["V2","V5"],Wed:["V3","V6"],
+ Thu:["V4","V5"],Fri:["V1","V2","V3","V6"]
+};
+function highestActiveVip(data=profileData){
+ const codes=activePlanCodes(data);
+ return codes.sort((a,b)=>Number(b.slice(1))-Number(a.slice(1)))[0]||null;
+}
+function withdrawVipDayAllowed(data=profileData,date=new Date()){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Indian/Antananarivo",weekday:"short"}).formatToParts(date);
+ const day=parts.find(x=>x.type==="weekday")?.value;
+ const vip=highestActiveVip(data);
+ return {allowed:!!vip&&(WITHDRAW_VIP_DAYS[day]||[]).includes(vip),vip,day,allowedVips:WITHDRAW_VIP_DAYS[day]||[]};
 }
 function planTaskState(planCode,data=profileData){
  const today=todayMadagascarKey(),all=data.planTaskStates||{};
@@ -683,7 +718,9 @@ async function submitRequest(type,details){
  const profile=profileSnap.data();
  if(type==="Retrait"){
   if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL))throw new Error("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");
-  if(!profile.activePlan)throw new Error("Tsy mbola nisafidy plan VIP ianao. Tsy mbola azo alaina ny solde.");
+  const vipDay=withdrawVipDayAllowed(profile);
+  if(!vipDay.allowed)throw new Error(`Retrait non autorisé aujourd’hui. VIP le plus élevé : ${vipDay.vip||"aucun"}. VIP autorisés : ${(vipDay.allowedVips.join(", ")||"aucun")}.`);
+
   const fresh=await getDocs(query(collection(db,"requests"),where("uid","==",currentUser.uid)));
   const today=madagascarDayKey(new Date());
   const alreadyRequested=fresh.docs.some(d=>{const r=d.data();return r.type==="Retrait"&&requestDayKey(r)===today;});
@@ -713,7 +750,8 @@ async function selectPlan(code,priceText){
    const activatedAt=new Date().toISOString();
    const nextCodes=[...legacy,code],plansData={...(u.activePlansData||{}),[code]:{code,price,activatedAt,status:"Actif"}};
    const nextActivePlan={code,price,activatedAt,status:"Actif"};
-   tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:nextActivePlan,planActivatedAt:serverTimestamp()});
+   const purchasedPlans=[...new Set([...(Array.isArray(u.purchasedPlans)?u.purchasedPlans:[]).map(x=>typeof x==="string"?x:x?.code).filter(x=>/^V[1-6]$/.test(x)),...legacy,code])];
+   tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:nextActivePlan,purchasedPlans,planActivatedAt:serverTimestamp()});
    tx.set(pubRef,{uid:currentUser.uid,memberId:u.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name:u.name||currentUser.displayName||"Membre",...(u.referredByUid?{referredByUid:u.referredByUid}:{}),activePlans:nextCodes,activePlan:nextActivePlan},{merge:true});
   });
   notify("Plan "+code+" ajouté. Vos anciens VIP restent actifs.","success");go("home");
@@ -735,11 +773,11 @@ $("wAmount").addEventListener("input",()=>{
 function isWithdrawWindowOpen(){
  if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL))return false;
  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Indian/Antananarivo",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
- const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));const day=v.weekday,h=Number(v.hour),m=Number(v.minute);
- return ["Mon","Tue","Wed","Thu","Fri"].includes(day)&&h>=9&&h<21;
+ const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));const h=Number(v.hour);
+ return h>=9&&h<21&&withdrawVipDayAllowed().allowed;
 }
 $("wForm").onsubmit=async e=>{
- e.preventDefault();const amount=+$("wAmount").value;if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL)){alert("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");return;}if(!isWithdrawWindowOpen()){alert("Après la reprise, les retraits sont ouverts du lundi au vendredi, de 09 h à 21 h (heure de Madagascar).");return;}if(amount<10000||amount>200000){alert("Le retrait doit être entre 10 000 Ar et 200 000 Ar.");return;}
+ e.preventDefault();const amount=+$("wAmount").value;if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL)){alert("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");return;}if(!isWithdrawWindowOpen()){const rule=withdrawVipDayAllowed();alert(`Retrait non autorisé aujourd’hui. VIP le plus élevé : ${rule.vip||"aucun"}. VIP autorisés aujourd’hui : ${(rule.allowedVips.join(", ")||"aucun")}. Horaires : 09h00–21h00 (heure de Madagascar).`);return;}if(amount<10000||amount>200000){alert("Le retrait doit être entre 10 000 Ar et 200 000 Ar.");return;}
  const btn=e.submitter;if(btn)btn.disabled=true;$("withSuccess").classList.remove("show");
  try{await submitRequest("Retrait",{amount,method:$("wMethod").value,number:$("wNumber").value.trim(),fee:Math.round(amount*0.05),netAmount:amount-Math.round(amount*0.05)});e.target.reset();showSent("withSuccess");}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
@@ -764,6 +802,69 @@ $("profileForm").onsubmit=async e=>{
 };
 window.copyInvite=()=>copyInvite();
 window.selectPlan=selectPlan;
+// --- MADA SPIN VIP + CHAT COMMUN VIP ---
+function madagascarParts(date=new Date()){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Indian/Antananarivo",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+ return Object.fromEntries(parts.map(x=>[x.type,x.value]));
+}
+function fridayKey(){const p=madagascarParts();return `${p.year}-${p.month}-${p.day}`;}
+function spinTimeOpen(){const p=madagascarParts();return p.weekday==="Fri"&&Number(p.hour)===18&&Number(p.minute)>=0&&Number(p.minute)<30;}
+function renderSpinGate(){
+ const gate=$("spinGate"),btn=$("spinButton"),nav=$("spinNav");if(!gate||!btn)return;
+ const eligible=hasEverPurchasedVip();nav?.classList.toggle("hidden",!eligible);
+ if(!eligible){gate.textContent="Accès refusé : vous devez avoir déjà acheté au moins un plan VIP pour voir et utiliser le Spin.";btn.disabled=true;return;}
+ const open=spinTimeOpen();gate.textContent=open?"🎉 Spin ouvert maintenant ! Vous avez droit à un tour cette semaine.":"Le Spin ouvre chaque vendredi de 18h00 à 18h30 (heure de Madagascar).";
+ btn.disabled=!open;btn.textContent=open?"🎡 ROULER":"Spin fermé";
+ const wheel=$("spinWheel");if(wheel)wheel.style.opacity="1";
+}
+function renderChatGate(){
+ const gate=$("chatGate"),area=$("chatArea"),nav=$("chatNav");if(!gate||!area)return;
+ const eligible=hasEverPurchasedVip();nav?.classList.toggle("hidden",!eligible);gate.classList.toggle("hidden",eligible);area.classList.toggle("hidden",!eligible);
+ gate.textContent=eligible?"":"Accès refusé : seuls les membres ayant déjà acheté un plan VIP peuvent participer au Chat.";
+ if(eligible&&!stopChatMessages&&currentUser&&!isAdmin)startChatMessages();
+ if(!eligible&&stopChatMessages){stopChatMessages();stopChatMessages=null;$("chatMessages").innerHTML="";}
+}
+function startChatMessages(){
+ const q=query(collection(db,"vipChatMessages"),orderBy("createdAt","desc"),limit(100));
+ stopChatMessages=onSnapshot(q,snap=>{
+  const messages=snap.docs.map(d=>({id:d.id,...d.data()})).reverse();
+  $("chatMessages").innerHTML=messages.map(m=>`<div class="chat-msg"><small><b>${esc(m.name||"Membre")}</b> · ${esc(m.createdAt?.toDate?m.createdAt.toDate().toLocaleString("fr-FR"):"")}</small>${esc(m.text||"")}</div>`).join("")||'<div class="empty">Aucun message pour le moment. Soyez le premier à écrire !</div>';
+  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+ },err=>{console.warn("Chat VIP:",friendlyError(err));notify("Impossible de charger le Chat VIP : "+friendlyError(err),"error");});
+}
+$("chatForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser||!hasEverPurchasedVip()){renderChatGate();return;}
+ const textValue=$("chatInput").value.trim();if(!textValue)return;
+ const submit=e.submitter;if(submit)submit.disabled=true;
+ try{await addDoc(collection(db,"vipChatMessages"),{uid:currentUser.uid,name:profileData.name||currentUser.displayName||"Membre",text:textValue,createdAt:serverTimestamp()});$("chatInput").value="";}
+ catch(err){notify("Message non envoyé : "+friendlyError(err),"error");}
+ finally{if(submit)submit.disabled=false;}
+};
+$("spinButton").onclick=async()=>{
+ if(!currentUser||!hasEverPurchasedVip()){renderSpinGate();return;}
+ if(!spinTimeOpen()){renderSpinGate();notify("Le Spin est ouvert uniquement le vendredi de 18h00 à 18h30.","error");return;}
+ const btn=$("spinButton"),wheel=$("spinWheel");btn.disabled=true;btn.textContent="La roue tourne…";
+ const vip=highestPurchasedVip(),prizes=Number(vip.slice(1))<=3?[{label:"Merci",amount:0,weight:45},{label:"500 Ar",amount:500,weight:30},{label:"1 000 Ar",amount:1000,weight:20},{label:"5 000 Ar",amount:5000,weight:5}]:[{label:"Merci",amount:0,weight:40},{label:"1 000 Ar",amount:1000,weight:25},{label:"3 000 Ar",amount:3000,weight:20},{label:"5 000 Ar",amount:5000,weight:12},{label:"10 000 Ar",amount:10000,weight:3}];
+ let roll=Math.random()*prizes.reduce((a,p)=>a+p.weight,0),prize=prizes[0];for(const p of prizes){roll-=p.weight;if(roll<=0){prize=p;break;}}
+ wheel.style.transform=`rotate(${1440+Math.floor(Math.random()*360)}deg)`;
+ try{
+  await new Promise(resolve=>setTimeout(resolve,4100));
+  const key=fridayKey(),claimRef=doc(db,"vipSpinClaims",currentUser.uid+"_"+key),userRef=doc(db,"users",currentUser.uid);
+  await runTransaction(db,async tx=>{
+   const [claimSnap,userSnap]=await Promise.all([tx.get(claimRef),tx.get(userRef)]);
+   if(claimSnap.exists())throw new Error("Vous avez déjà effectué votre Spin cette semaine.");
+   if(!userSnap.exists()||!hasEverPurchasedVip(userSnap.data()))throw new Error("Vous devez avoir déjà acheté au moins un plan VIP.");
+   const u=userSnap.data(),ledger=Array.isArray(u.ledger)?u.ledger.slice(-99):[];
+   if(prize.amount>0){ledger.push({type:"Gain Spin VIP",amount:prize.amount,direction:"credit",note:"Gain du Spin du vendredi — "+vip,createdAt:new Date().toISOString()});tx.update(userRef,{balance:Number(u.balance||0)+prize.amount,ledger});}
+   tx.set(claimRef,{uid:currentUser.uid,vip,prize:prize.label,amount:prize.amount,week:key,createdAt:serverTimestamp()});
+  });
+  if(prize.amount>0){profileData.balance=Number(profileData.balance||0)+prize.amount;profileData.ledger=Array.isArray(profileData.ledger)?profileData.ledger:[];profileData.ledger.push({type:"Gain Spin VIP",amount:prize.amount,direction:"credit",note:"Gain du Spin du vendredi — "+vip,createdAt:new Date().toISOString()});renderHome();renderMine();}
+  $("spinResult").textContent=prize.amount?`🎉 Félicitations ! Vous avez gagné ${prize.label}. Le gain est ajouté à votre solde et à votre historique.`:"Merci pour votre participation ! À vendredi prochain.";
+  notify(prize.amount?"Gain Spin ajouté au solde !":"Spin terminé.","success");
+ }catch(err){$("spinResult").textContent=friendlyError(err);notify(friendlyError(err),"error");}
+ finally{btn.disabled=true;btn.textContent="Spin terminé cette semaine";}
+};
+
 async function logout(){await signOut(auth);}
 $("memberOut").onclick=logout;$("adminOut").onclick=logout;
 
