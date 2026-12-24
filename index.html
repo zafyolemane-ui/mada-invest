@@ -85,7 +85,7 @@ header{background:var(--navy);color:white;padding:14px 17px;position:sticky;top:
 
 .countdown{font-size:19px;font-weight:900;color:#0b6b52;margin-top:6px;font-variant-numeric:tabular-nums}
 .locked{opacity:.68}.plan-active-box{background:#eafaf4;border:1px solid #bdebd9;border-radius:13px;padding:13px;margin:12px 0}
-.spin-wheel{width:230px;height:230px;margin:18px auto;border-radius:50%;border:9px solid #d6b34d;background:conic-gradient(#ffe49a 0 25%,#15966b 25% 50%,#e5edff 50% 75%,#f2a900 75% 100%);display:grid;place-items:center;box-shadow:0 8px 20px #102b5030;transition:transform 4s cubic-bezier(.12,.72,.12,1)}.spin-wheel b{background:white;border-radius:50%;padding:22px;color:#073b2a}.spin-prizes{margin:12px 0 16px;padding:13px;border:1px solid #e4c56d;border-radius:14px;background:#fffaf0;text-align:center}.spin-prizes h4{margin:0 0 10px;color:#76500a}.spin-prize-groups{display:grid;grid-template-columns:1fr 1fr;gap:9px}.spin-prize-group{display:flex;flex-direction:column;gap:6px;padding:10px 7px;border-radius:11px;background:#fff;border:1px solid #eadcae}.spin-prize-group b{color:#075d3c;margin-bottom:3px}.spin-prize-group span{font-weight:800;color:#27364a;font-size:13px}.spin-prizes>small{display:block;color:#667085;margin-top:9px;font-size:10px}@media(max-width:390px){.spin-prize-groups{gap:5px}.spin-prize-group{padding:8px 4px}.spin-prize-group span{font-size:11px}}.chat-box{height:330px;max-height:45vh;min-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fbf8}.chat-msg{padding:9px 11px;margin:7px 0;background:white;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}.chat-msg small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.chat-compose{display:flex;gap:7px;margin-top:9px}.chat-compose input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px}.nav button{white-space:nowrap}@media(max-width:390px){.nav button{font-size:9px}.nav button span{font-size:18px}.team-grid{gap:5px}.team-stat{padding:9px 4px}}
+ .spin-wheel{position:relative;width:250px;height:250px;margin:26px auto 20px;border-radius:50%;border:9px solid #d6b34d;background:conic-gradient(#ffe49a 0 25%,#15966b 25% 50%,#e5edff 50% 75%,#f2a900 75% 100%);display:grid;place-items:center;box-shadow:0 8px 24px #102b5040,inset 0 0 0 4px #fff8;transition:transform 7.5s cubic-bezier(.08,.78,.12,1);will-change:transform}.spin-wheel:before{content:"";position:absolute;top:-19px;left:50%;transform:translateX(-50%);z-index:3;border-left:13px solid transparent;border-right:13px solid transparent;border-top:25px solid #d62828;filter:drop-shadow(0 2px 2px #3338)}.spin-wheel b{position:relative;z-index:2;background:#fff;border:4px solid #f1c94b;border-radius:50%;width:76px;height:76px;display:grid;place-items:center;padding:0;color:#073b2a;box-shadow:0 3px 10px #0003}.wheel-label{position:absolute;left:50%;top:50%;width:76px;margin-left:-38px;margin-top:-12px;text-align:center;color:#fff;font-size:13px;font-weight:900;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}.spin-prizes{margin:12px 0 16px;padding:13px;border:1px solid #e4c56d;border-radius:14px;background:#fffaf0;text-align:center}.spin-prizes h4{margin:0 0 10px;color:#76500a}.spin-prize-groups{display:grid;grid-template-columns:1fr 1fr;gap:9px}.spin-prize-group{display:flex;flex-direction:column;gap:6px;padding:10px 7px;border-radius:11px;background:#fff;border:1px solid #eadcae}.spin-prize-group b{color:#075d3c;margin-bottom:3px}.spin-prize-group span{font-weight:800;color:#27364a;font-size:13px}.spin-prizes>small{display:block;color:#667085;margin-top:9px;font-size:10px}@media(max-width:390px){.spin-prize-groups{gap:5px}.spin-prize-group{padding:8px 4px}.spin-prize-group span{font-size:11px}}.chat-box{height:330px;max-height:45vh;min-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fbf8}.chat-msg{padding:9px 11px;margin:7px 0;background:white;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}.chat-msg small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.chat-compose{display:flex;gap:7px;margin-top:9px}.chat-compose input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px}.nav button{white-space:nowrap}@media(max-width:390px){.nav button{font-size:9px}.nav button span{font-size:18px}.team-grid{gap:5px}.team-stat{padding:9px 4px}}
 
 /* MADA INVEST refreshed mobile interface */
 .logo{background:transparent}
@@ -163,7 +163,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <section class="page" id="profile"><div class="panel"><h3>Mon profil MADA INVEST</h3><div class="ref-box" style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#0a5438,#d7b85a);display:grid;place-items:center;color:#fff;font-size:24px">🌳</div><div><b id="profileNameDisplay">Membre</b><div class="sub">Espace membre officiel</div><b id="profilePlanDisplay">Aucun plan VIP</b></div></div><div class="meta">Identifiant : <b id="profileMemberId">—</b><br>E-mail : <b id="profileEmailDisplay">—</b><br>Solde disponible : <b id="profileBalanceDisplay">0 Ar</b></div><form id="profileForm"><div class="field"><label>Nom complet</label><input id="profileNameInput" required maxlength="80"></div><div class="field"><label>Téléphone</label><input id="profilePhoneInput" required maxlength="20"></div><button class="btn primary full" type="submit">Enregistrer mes informations</button></form></div></section>
 <section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Tâche terminée">Tâches</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
 <section class="page" id="spin"><div class="panel"><h3>🎡 MADA SPIN VIP</h3><p class="sub">Réservé aux membres ayant déjà acheté au moins un plan VIP. Ouverture chaque vendredi de 18h00 à 18h30 (heure de Madagascar), un seul tour par vendredi.</p><div id="spinGate" class="notice">Vérification de votre plan VIP…</div><div class="spin-wheel" id="spinWheel"><b>SPIN</b></div><div class="spin-prizes" id="spinPrizes"><h4>🎁 LOTS À GAGNER</h4><div class="spin-prize-groups"><div class="spin-prize-group"><b>VIP V1 – V3</b><span>🙏 Merci</span><span>500 Ar</span><span>1 000 Ar</span><span>5 000 Ar</span></div><div class="spin-prize-group"><b>VIP V4 – V6</b><span>🙏 Merci</span><span>1 000 Ar</span><span>3 000 Ar</span><span>5 000 Ar</span><span>10 000 Ar</span></div></div><small>Les lots applicables dépendent du VIP le plus élevé déjà acheté.</small></div><button class="btn primary full" id="spinButton" type="button">🎡 ROULER</button><div id="spinResult" class="notice" style="margin-top:12px;text-align:center">Bonne chance !</div></div></section>
-<section class="page" id="chat"><div class="panel"><h3>💬 Discussion commune VIP</h3><p class="sub">Discussion commune réservée aux membres ayant déjà acheté au moins un plan VIP V1 à V6, même si le plan a expiré. Pas de messages privés · 15 derniers messages affichés automatiquement.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" type="submit">Envoyer</button></form></div></div></section>
+<section class="page" id="chat"><div class="panel"><h3>💬 Discussion commune VIP</h3><p class="sub">Discussion commune réservée aux membres ayant déjà acheté au moins un plan VIP V1 à V6, même si le plan a expiré. Pas de messages privés · 15 derniers messages affichés automatiquement.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" id="chatSendBtn" type="submit">Envoyer</button></form><div id="chatStatus" class="sub" role="status" aria-live="polite" style="margin-top:8px"></div></div></div></section>
 <section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Points bonus d’équipe (non retirables)</b><br>Niveau 1 : 10 % de points<br>Niveau 2 : 2 % de points<br>Niveau 3 : 1 % de points<br><small>Ces points sont distincts du Solde disponible. Ils ne sont pas convertibles en argent et ne peuvent pas faire l’objet d’une demande de retrait.</small></div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
 <div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
@@ -330,7 +330,7 @@ function startDataListeners(){
   if(snap.exists()&&!isAdmin){
    const memberId=profileData.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase());
    if(!profileData.memberId){profileData.memberId=memberId;setDoc(doc(db,"users",currentUser.uid),{memberId},{merge:true}).catch(err=>console.warn("ID membre:",friendlyError(err)));}
-   setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{}),activePlans:activePlanCodes(profileData),activePlan:profileData.activePlan||null},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
+   setDoc(doc(db,"publicProfiles",currentUser.uid),{uid:currentUser.uid,memberId,name:profileData.name||currentUser.displayName||"Membre",...(profileData.referredByUid?{referredByUid:profileData.referredByUid}:{}),activePlans:activePlanCodes(profileData),purchasedPlans:purchasedPlanCodes(profileData),activePlan:profileData.activePlan||null},{merge:true}).catch(err=>console.warn("Profil public:",friendlyError(err)));
   }
   renderHome();
   renderSpinGate(); renderChatGate();
@@ -557,8 +557,8 @@ document.addEventListener("click",e=>{
  const timer=setInterval(tick,200);tick();
 });
 function teamActivePlans(member){
- const codes=Array.isArray(member.activePlans)?member.activePlans.filter(c=>/^V[1-6]$/.test(c)):[];
- if(member.activePlan?.status==="Actif"&&/^V[1-6]$/.test(member.activePlan.code))codes.push(member.activePlan.code);
+ // Équipe: afficher les membres ayant déjà acheté au moins un VIP, même expiré.
+ const codes=purchasedPlanCodes(member);
  return [...new Set(codes)].sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
 }
 async function renderTeam(){
@@ -752,7 +752,7 @@ async function selectPlan(code,priceText){
    const nextActivePlan={code,price,activatedAt,status:"Actif"};
    const purchasedPlans=[...new Set([...(Array.isArray(u.purchasedPlans)?u.purchasedPlans:[]).map(x=>typeof x==="string"?x:x?.code).filter(x=>/^V[1-6]$/.test(x)),...legacy,code])];
    tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:nextActivePlan,purchasedPlans,planActivatedAt:serverTimestamp()});
-   tx.set(pubRef,{uid:currentUser.uid,memberId:u.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name:u.name||currentUser.displayName||"Membre",...(u.referredByUid?{referredByUid:u.referredByUid}:{}),activePlans:nextCodes,activePlan:nextActivePlan},{merge:true});
+   tx.set(pubRef,{uid:currentUser.uid,memberId:u.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name:u.name||currentUser.displayName||"Membre",...(u.referredByUid?{referredByUid:u.referredByUid}:{}),activePlans:nextCodes,purchasedPlans,activePlan:nextActivePlan},{merge:true});
   });
   notify("Plan "+code+" ajouté. Vos anciens VIP restent actifs.","success");go("home");
  }catch(err){notify(friendlyError(err),"error");}
@@ -809,11 +809,20 @@ function madagascarParts(date=new Date()){
 }
 function fridayKey(){const p=madagascarParts();return `${p.year}-${p.month}-${p.day}`;}
 function spinTimeOpen(){const p=madagascarParts();return p.weekday==="Fri"&&Number(p.hour)===18&&Number(p.minute)>=0&&Number(p.minute)<30;}
+function renderSpinWheel(prizes){
+ const wheel=$("spinWheel");if(!wheel)return;
+ const colors=["#f2a900","#15966b","#5c69c9","#e05a35","#0c83bd"];
+ const step=360/prizes.length;
+ wheel.style.background=`conic-gradient(${prizes.map((p,i)=>`${colors[i%colors.length]} ${i*step}deg ${(i+1)*step}deg`).join(",")})`;
+ wheel.innerHTML=`<b>SPIN</b>`+prizes.map((p,i)=>{const a=(i+.5)*step;return `<span class="wheel-label" style="transform:rotate(${a}deg) translateY(-83px) rotate(${-a}deg)">${esc(p.label)}</span>`;}).join("");
+ wheel.style.transform="rotate(0deg)";
+}
+function spinPrizesForVip(vip){return Number(String(vip||"V1").replace("V",""))<=3?[{label:"Merci",amount:0,weight:45},{label:"500 Ar",amount:500,weight:30},{label:"1 000 Ar",amount:1000,weight:20},{label:"5 000 Ar",amount:5000,weight:5}]:[{label:"Merci",amount:0,weight:40},{label:"1 000 Ar",amount:1000,weight:25},{label:"3 000 Ar",amount:3000,weight:20},{label:"5 000 Ar",amount:5000,weight:12},{label:"10 000 Ar",amount:10000,weight:3}];}
 function renderSpinGate(){
  const gate=$("spinGate"),btn=$("spinButton"),nav=$("spinNav");if(!gate||!btn)return;
  const eligible=hasEverPurchasedVip();nav?.classList.toggle("hidden",!eligible);
  if(!eligible){gate.textContent="Accès refusé : vous devez avoir déjà acheté au moins un plan VIP pour voir et utiliser le Spin.";btn.disabled=true;return;}
- const open=spinTimeOpen();gate.textContent=open?"🎉 Spin ouvert maintenant ! Vous avez droit à un tour cette semaine.":"Le Spin ouvre chaque vendredi de 18h00 à 18h30 (heure de Madagascar).";
+ const open=spinTimeOpen();const memberVip=highestPurchasedVip();renderSpinWheel(spinPrizesForVip(memberVip));gate.textContent=open?"🎉 Spin ouvert maintenant ! Vous avez droit à un tour cette semaine.":"Le Spin ouvre chaque vendredi de 18h00 à 18h30 (heure de Madagascar).";
  btn.disabled=!open;btn.textContent=open?"🎡 ROULER":"Spin fermé";
  const wheel=$("spinWheel");if(wheel)wheel.style.opacity="1";
 }
@@ -830,25 +839,26 @@ function startChatMessages(){
   const messages=snap.docs.map(d=>({id:d.id,...d.data()})).reverse();
   $("chatMessages").innerHTML=messages.map(m=>`<div class="chat-msg"><small><b>${esc(m.name||"Membre")}</b> · ${esc(m.createdAt?.toDate?m.createdAt.toDate().toLocaleString("fr-FR"):"")}</small>${esc(m.text||"")}</div>`).join("")||'<div class="empty">Aucun message pour le moment. Soyez le premier à écrire !</div>';
   $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
- },err=>{console.warn("Chat VIP:",friendlyError(err));notify("Impossible de charger le Chat VIP : "+friendlyError(err),"error");});
+ },err=>{const status=$("chatStatus");if(status)status.textContent="Impossible de charger les messages : "+friendlyError(err);console.warn("Chat VIP:",err);notify("Impossible de charger le Chat VIP : "+friendlyError(err),"error");});
 }
 $("chatForm").onsubmit=async e=>{
  e.preventDefault();if(!currentUser||!hasEverPurchasedVip()){renderChatGate();return;}
  const textValue=$("chatInput").value.trim();if(!textValue)return;
- const submit=e.submitter;if(submit)submit.disabled=true;
- try{await addDoc(collection(db,"vipChatMessages"),{uid:currentUser.uid,name:profileData.name||currentUser.displayName||"Membre",text:textValue,createdAt:serverTimestamp()});$("chatInput").value="";}
- catch(err){notify("Message non envoyé : "+friendlyError(err),"error");}
+ const submit=e.submitter||$("chatSendBtn");if(submit)submit.disabled=true;
+ const status=$("chatStatus");if(status)status.textContent="Envoi du message…";
+ try{await addDoc(collection(db,"vipChatMessages"),{uid:currentUser.uid,name:profileData.name||currentUser.displayName||"Membre",text:textValue,createdAt:serverTimestamp()});$("chatInput").value="";if(status)status.textContent="Message envoyé.";}
+ catch(err){const message=friendlyError(err);if(status)status.textContent="Échec de l’envoi : "+message;notify("Message non envoyé : "+message,"error");console.error("Envoi Chat VIP:",err);}
  finally{if(submit)submit.disabled=false;}
 };
 $("spinButton").onclick=async()=>{
  if(!currentUser||!hasEverPurchasedVip()){renderSpinGate();return;}
  if(!spinTimeOpen()){renderSpinGate();notify("Le Spin est ouvert uniquement le vendredi de 18h00 à 18h30.","error");return;}
  const btn=$("spinButton"),wheel=$("spinWheel");btn.disabled=true;btn.textContent="La roue tourne…";
- const vip=highestPurchasedVip(),prizes=Number(vip.slice(1))<=3?[{label:"Merci",amount:0,weight:45},{label:"500 Ar",amount:500,weight:30},{label:"1 000 Ar",amount:1000,weight:20},{label:"5 000 Ar",amount:5000,weight:5}]:[{label:"Merci",amount:0,weight:40},{label:"1 000 Ar",amount:1000,weight:25},{label:"3 000 Ar",amount:3000,weight:20},{label:"5 000 Ar",amount:5000,weight:12},{label:"10 000 Ar",amount:10000,weight:3}];
+ const vip=highestPurchasedVip(),prizes=spinPrizesForVip(vip);renderSpinWheel(prizes);
  let roll=Math.random()*prizes.reduce((a,p)=>a+p.weight,0),prize=prizes[0];for(const p of prizes){roll-=p.weight;if(roll<=0){prize=p;break;}}
- wheel.style.transform=`rotate(${1440+Math.floor(Math.random()*360)}deg)`;
+ const prizeIndex=prizes.findIndex(p=>p.label===prize.label&&p.amount===prize.amount),step=360/prizes.length,turns=5+Math.floor(Math.random()*3),target=turns*360-(prizeIndex+.5)*step;wheel.style.transform=`rotate(${target}deg)`;
  try{
-  await new Promise(resolve=>setTimeout(resolve,4100));
+  await new Promise(resolve=>setTimeout(resolve,7600));
   const key=fridayKey(),claimRef=doc(db,"vipSpinClaims",currentUser.uid+"_"+key),userRef=doc(db,"users",currentUser.uid);
   await runTransaction(db,async tx=>{
    const [claimSnap,userSnap]=await Promise.all([tx.get(claimRef),tx.get(userRef)]);
