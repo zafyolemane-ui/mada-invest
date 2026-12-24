@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — espace membre et gestion des demandes"><title>MADA INVEST</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MADA INVEST">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <meta name="version" content="MADA-2026-12-07-MULTI-VIP-TASKS">
 <!-- MADA INVEST build: 2026-11-28; Admin UID corrected -->
 <style>
@@ -133,7 +138,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <section class="page active" id="home"><div class="welcome"><h2>Bienvenue, <span id="helloName">Membre</span> 👋</h2><p>Votre espace MADA INVEST</p></div>
 <div class="stats"><div class="stat" data-go="wallet"><small>Solde disponible</small><strong id="myBalance">0 Ar</strong><small id="balanceHint">Choisissez un plan pour débloquer le retrait</small></div><div class="stat" data-go="plans"><small>Plan actif</small><strong id="myActivePlan">Aucun</strong><small>Toucher pour voir les plans</small></div><div class="stat" data-go="history"><small>Demandes en attente</small><strong id="myPending">0</strong><small>Toucher pour consulter</small></div><div class="stat" data-go="history"><small>Compte</small><strong>Actif</strong><small>Historique du compte</small></div></div>
 
-<div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
+<div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button><button class="btn light hidden" id="homeChatBtn" onclick="go('chat');renderChatGate()">💬 Chat VIP</button></div></div>
 <div class="panel"><h3>Mon identifiant membre</h3><p class="sub">Votre identifiant personnel MADA INVEST.</p><div class="ref-box"><b id="myMemberId">Chargement...</b></div></div>
 <div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
 <section class="page" id="tasks"><div class="panel"><div class="task-banner"><h3>✓ Tâches du jour</h3><p>Suivez vos activités quotidiennes</p></div><p class="sub">Effectuez les activités quotidiennes et validez-les. Jusqu’à 4 tâches par jour. Après 5 secondes, la validation est envoyée directement à Firestore et le crédit interne est ajouté à votre solde et à votre historique.</p><div class="plan-active-box"><b>Plan VIP :</b> <span id="taskPlanName">Aucun</span><br><b>GAIN / TÂCHE :</b> <span class="task-daily-gain" id="taskPerGain">—</span><br><b>Total de gain indicatif :</b> <span class="task-daily-gain" id="taskDailyGain">—</span><br><b>Tâches du jour :</b> <span id="taskProgressCount">0 / 0</span><br><b>Valide jusqu'au :</b> <span id="taskValidUntil">—</span><br><b>État :</b> <span id="taskCycleState">Vérification…</span><div class="countdown" id="taskCountdown">4 tâches par plan actif et par jour</div></div><div id="dailyTasks"></div><p class="sub" id="taskProgress">0/4 terminées aujourd’hui</p></div></section>
@@ -577,23 +582,15 @@ async function renderTeam(){
  personalInvite();
  const target=$("teamMembers");target.innerHTML='<div class="empty">Chargement de votre équipe…</div>';
  try{
-  // Lire uniquement les profils rattachés à cet utilisateur, sans scanner toute la collection.
-  const profilesFrom = async (parentIds) => {
-   if(!parentIds.length)return [];
-   const chunks=[];
-   for(let i=0;i<parentIds.length;i+=30){
-    const part=parentIds.slice(i,i+30);
-    const q=part.length===1
-      ? query(collection(db,"publicProfiles"),where("referredByUid","==",part[0]),limit(30))
-      : query(collection(db,"publicProfiles"),where("referredByUid","in",part),limit(30));
-    const snap=await getDocs(q);
-    chunks.push(...snap.docs.map(d=>({uid:d.id,...d.data()})));
-   }
-   return chunks;
-  };
-  const level1=await profilesFrom([currentUser.uid]);
-  const level2=await profilesFrom(level1.map(p=>p.uid));
-  const level3=await profilesFrom(level2.map(p=>p.uid));
+  // Lecture directe des profils publics Firestore.
+  const snap=await getDocs(collection(db,"publicProfiles"));
+  const profiles=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(p=>p.uid&&p.uid!==currentUser.uid);
+  const byUid=new Map(profiles.map(p=>[p.uid,p]));
+  const level1=profiles.filter(p=>p.referredByUid===currentUser.uid);
+  const level1Ids=new Set(level1.map(p=>p.uid));
+  const level2=profiles.filter(p=>level1Ids.has(p.referredByUid));
+  const level2Ids=new Set(level2.map(p=>p.uid));
+  const level3=profiles.filter(p=>level2Ids.has(p.referredByUid));
   const visible=[
    {level:1,people:level1.filter(p=>teamActivePlans(p).length)},
    {level:2,people:level2.filter(p=>teamActivePlans(p).length)},
@@ -839,7 +836,7 @@ function renderSpinGate(){
 }
 function renderChatGate(){
  const gate=$("chatGate"),area=$("chatArea"),nav=$("chatNav");if(!gate||!area)return;
- const eligible=hasEverPurchasedVip();nav?.classList.toggle("hidden",!eligible);gate.classList.toggle("hidden",eligible);area.classList.toggle("hidden",!eligible);
+ const eligible=hasEverPurchasedVip();nav?.classList.toggle("hidden",!eligible);document.getElementById("homeChatBtn")?.classList.toggle("hidden",!eligible);gate.classList.toggle("hidden",eligible);area.classList.toggle("hidden",!eligible);
  gate.textContent=eligible?"":"Accès refusé : seuls les membres ayant déjà acheté au moins un plan VIP V1 à V6 peuvent participer au Chat.";
  if(eligible&&currentUser&&!isAdmin&&!stopChatMessages)startChatMessages();
  if(!eligible&&stopChatMessages){stopChatMessages();stopChatMessages=null;$("chatMessages").innerHTML="";}
@@ -912,5 +909,11 @@ $("spinButton").onclick=async()=>{
 async function logout(){await signOut(auth);}
 $("memberOut").onclick=logout;$("adminOut").onclick=logout;
 
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(err => console.warn("MADA INVEST offline support:", err)); });
+}
 </script>
 </body></html>
