@@ -176,6 +176,7 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, updateDoc, serverTimestamp, getDocs, runTransaction, limit, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCypnXEzyN5Tdb4ZFVKH1yhOJ7huPXFtww",
@@ -192,6 +193,15 @@ const TASK_API = null;
 // Deux liens distincts : /?member=1 pour les membres et /?admin=1 pour l’Admin.
 const AUTH_MODE = new URLSearchParams(location.search).get("admin") === "1" ? "admin" : "member";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const SUPABASE_URL = "https://rioldtjdhkbsatlmtugq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_eSARGFAjQS_pMbY5megGBg_gfKUDSsr";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  accessToken: async () => {
+    if (!currentUser) throw new Error("Session Firebase absente.");
+    return await currentUser.getIdToken();
+  },
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+});
 // Garder la session sur cet appareil après fermeture/réouverture du navigateur.
 const authReady = setPersistence(auth, browserLocalPersistence);
 const $ = id => document.getElementById(id);
@@ -830,24 +840,47 @@ function renderChatGate(){
  const gate=$("chatGate"),area=$("chatArea"),nav=$("chatNav");if(!gate||!area)return;
  const eligible=hasEverPurchasedVip();nav?.classList.toggle("hidden",!eligible);gate.classList.toggle("hidden",eligible);area.classList.toggle("hidden",!eligible);
  gate.textContent=eligible?"":"Accès refusé : seuls les membres ayant déjà acheté au moins un plan VIP V1 à V6 peuvent participer au Chat.";
- if(eligible&&!stopChatMessages&&currentUser&&!isAdmin)startChatMessages();
+ if(eligible&&currentUser&&!isAdmin&&!stopChatMessages)startChatMessages();
  if(!eligible&&stopChatMessages){stopChatMessages();stopChatMessages=null;$("chatMessages").innerHTML="";}
 }
+function renderSupabaseChatMessages(rows){
+ const messages=(rows||[]).slice().reverse();
+ $("chatMessages").innerHTML=messages.map(m=>`<div class="chat-msg"><small><b>${esc(m.member_name||"Membre")}</b> · ${esc(m.created_at?new Date(m.created_at).toLocaleString("fr-FR"):"")}</small>${esc(m.message||"")}</div>`).join("")||'<div class="empty">Aucun message pour le moment. Soyez le premier à écrire !</div>';
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+async function loadChatMessages(){
+ const {data,error}=await supabase.from("vip_chat_messages").select("id,firebase_uid,member_name,message,created_at").order("created_at",{ascending:false}).limit(15);
+ if(error)throw error;
+ renderSupabaseChatMessages(data);
+}
 function startChatMessages(){
- const q=query(collection(db,"vipChatMessages"),orderBy("createdAt","desc"),limit(15));
- stopChatMessages=onSnapshot(q,snap=>{
-  const messages=snap.docs.map(d=>({id:d.id,...d.data()})).reverse();
-  $("chatMessages").innerHTML=messages.map(m=>`<div class="chat-msg"><small><b>${esc(m.name||"Membre")}</b> · ${esc(m.createdAt?.toDate?m.createdAt.toDate().toLocaleString("fr-FR"):"")}</small>${esc(m.text||"")}</div>`).join("")||'<div class="empty">Aucun message pour le moment. Soyez le premier à écrire !</div>';
-  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
- },err=>{const status=$("chatStatus");if(status)status.textContent="Impossible de charger les messages : "+friendlyError(err);console.warn("Chat VIP:",err);notify("Impossible de charger le Chat VIP : "+friendlyError(err),"error");});
+ let stopped=false,busy=false;
+ const poll=async()=>{
+  if(stopped||busy||!currentUser)return;
+  busy=true;
+  try{await loadChatMessages();const status=$("chatStatus");if(status)status.textContent="Chat connecté · actualisation automatique.";}
+  catch(err){const status=$("chatStatus");if(status)status.textContent="Impossible de charger les messages : "+(err.message||String(err));console.warn("Chat Supabase:",err);}
+  finally{busy=false;}
+ };
+ poll();
+ const timer=setInterval(poll,4000);
+ stopChatMessages=()=>{stopped=true;clearInterval(timer);};
 }
 $("chatForm").onsubmit=async e=>{
  e.preventDefault();if(!currentUser||!hasEverPurchasedVip()){renderChatGate();return;}
  const textValue=$("chatInput").value.trim();if(!textValue)return;
  const submit=e.submitter||$("chatSendBtn");if(submit)submit.disabled=true;
  const status=$("chatStatus");if(status)status.textContent="Envoi du message…";
- try{await addDoc(collection(db,"vipChatMessages"),{uid:currentUser.uid,name:profileData.name||currentUser.displayName||"Membre",text:textValue,createdAt:serverTimestamp()});$("chatInput").value="";if(status)status.textContent="Message envoyé.";}
- catch(err){const message=friendlyError(err);if(status)status.textContent="Échec de l’envoi : "+message;notify("Message non envoyé : "+message,"error");console.error("Envoi Chat VIP:",err);}
+ try{
+  const {error}=await supabase.from("vip_chat_messages").insert({
+   firebase_uid:currentUser.uid,
+   member_name:profileData.name||currentUser.displayName||"Membre",
+   message:textValue
+  });
+  if(error)throw error;
+  $("chatInput").value="";if(status)status.textContent="Message envoyé.";
+  await loadChatMessages();
+ }catch(err){const message=err.message||friendlyError(err);if(status)status.textContent="Échec de l’envoi : "+message;notify("Message non envoyé : "+message,"error");console.error("Envoi Chat Supabase:",err);}
  finally{if(submit)submit.disabled=false;}
 };
 $("spinButton").onclick=async()=>{
