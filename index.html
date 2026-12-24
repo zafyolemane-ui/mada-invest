@@ -132,6 +132,8 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <section class="page active" id="home"><div class="welcome"><h2>Bienvenue, <span id="helloName">Membre</span> 👋</h2><p>Votre espace MADA INVEST</p></div>
 <div class="stats"><div class="stat" data-go="wallet"><small>Solde disponible</small><strong id="myBalance">0 Ar</strong><small id="balanceHint">Choisissez un plan pour débloquer le retrait</small></div><div class="stat" data-go="plans"><small>Plan actif</small><strong id="myActivePlan">Aucun</strong><small>Toucher pour voir les plans</small></div><div class="stat" data-go="history"><small>Demandes en attente</small><strong id="myPending">0</strong><small>Toucher pour consulter</small></div><div class="stat" data-go="history"><small>Compte</small><strong>Actif</strong><small>Historique du compte</small></div></div>
 
+<div class="panel"><h3>💬 Chat MADA INVEST</h3><p class="sub">Eo amin’ny Accueil ny resaka iombonana. Afaka mandray anjara ny mpikambana efa nividy VIP V1–V6, na efa lany daty aza ny plan. Hafatra 15 farany no aseho.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" id="chatSendBtn" type="submit">Envoyer</button></form><div id="chatStatus" class="sub" role="status" aria-live="polite" style="margin-top:8px"></div></div></div>
+
 <div class="panel"><h3>Accès rapide</h3><div class="actions"><button class="btn primary" onclick="go('deposit')">＋ Dépôt</button><button class="btn light" onclick="go('withdraw')">↑ Retrait</button><button class="btn light" onclick="go('plans')">Plans VIP</button></div></div>
 <div class="panel"><h3>Mon identifiant membre</h3><p class="sub">Votre identifiant personnel MADA INVEST.</p><div class="ref-box"><b id="myMemberId">Chargement...</b></div></div>
 <div class="panel"><h3>Mon lien personnel</h3><p class="sub">Partagez ce lien. Les inscriptions effectuées avec ce lien seront rattachées à votre équipe.</p><div class="ref-box"><div class="ref-link" id="myInviteLink">Chargement…</div><div class="actions"><button class="btn primary small" onclick="copyInvite()">Copier mon lien</button><button class="btn light small" onclick="go('team')">Voir mon équipe</button></div></div></div></section>
@@ -163,13 +165,13 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <section class="page" id="profile"><div class="panel"><h3>Mon profil MADA INVEST</h3><div class="ref-box" style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#0a5438,#d7b85a);display:grid;place-items:center;color:#fff;font-size:24px">🌳</div><div><b id="profileNameDisplay">Membre</b><div class="sub">Espace membre officiel</div><b id="profilePlanDisplay">Aucun plan VIP</b></div></div><div class="meta">Identifiant : <b id="profileMemberId">—</b><br>E-mail : <b id="profileEmailDisplay">—</b><br>Solde disponible : <b id="profileBalanceDisplay">0 Ar</b></div><form id="profileForm"><div class="field"><label>Nom complet</label><input id="profileNameInput" required maxlength="80"></div><div class="field"><label>Téléphone</label><input id="profilePhoneInput" required maxlength="20"></div><button class="btn primary full" type="submit">Enregistrer mes informations</button></form></div></section>
 <section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Tâche terminée">Tâches</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
 <section class="page" id="spin"><div class="panel"><h3>🎡 MADA SPIN VIP</h3><p class="sub">Réservé aux membres ayant déjà acheté au moins un plan VIP. Ouverture chaque vendredi de 18h00 à 18h30 (heure de Madagascar), un seul tour par vendredi.</p><div id="spinGate" class="notice">Vérification de votre plan VIP…</div><div class="spin-wheel" id="spinWheel"><b>SPIN</b></div><div class="spin-prizes" id="spinPrizes"><h4>🎁 LOTS À GAGNER</h4><div class="spin-prize-groups"><div class="spin-prize-group"><b>VIP V1 – V3</b><span>🙏 Merci</span><span>500 Ar</span><span>1 000 Ar</span><span>5 000 Ar</span></div><div class="spin-prize-group"><b>VIP V4 – V6</b><span>🙏 Merci</span><span>1 000 Ar</span><span>3 000 Ar</span><span>5 000 Ar</span><span>10 000 Ar</span></div></div><small>Les lots applicables dépendent du VIP le plus élevé déjà acheté.</small></div><button class="btn primary full" id="spinButton" type="button">🎡 ROULER</button><div id="spinResult" class="notice" style="margin-top:12px;text-align:center">Bonne chance !</div></div></section>
-<section class="page" id="chat"><div class="panel"><h3>💬 Discussion commune VIP</h3><p class="sub">Discussion commune réservée aux membres ayant déjà acheté au moins un plan VIP V1 à V6, même si le plan a expiré. Pas de messages privés · 15 derniers messages affichés automatiquement.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" id="chatSendBtn" type="submit">Envoyer</button></form><div id="chatStatus" class="sub" role="status" aria-live="polite" style="margin-top:8px"></div></div></div></section>
+
 <section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Points bonus d’équipe (non retirables)</b><br>Niveau 1 : 10 % de points<br>Niveau 2 : 2 % de points<br>Niveau 3 : 1 % de points<br><small>Ces points sont distincts du Solde disponible. Ils ne sont pas convertibles en argent et ne peuvent pas faire l’objet d’une demande de retrait.</small></div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
 <div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
 <div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
 </main>
-<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button data-page="spin" id="spinNav" class="hidden"><span>🎡</span>Spin</button><button data-page="chat" id="chatNav" class="hidden"><span>💬</span>Chat VIP</button><button data-page="profile"><span>♙</span>Profil</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
+<nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button data-page="spin" id="spinNav" class="hidden"><span>🎡</span>Spin</button><button data-page="profile"><span>♙</span>Profil</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
 <div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
 
 <script type="module">
@@ -574,21 +576,43 @@ function teamActivePlans(member){
 async function renderTeam(){
  if(!currentUser||isAdmin)return;
  personalInvite();
- const target=$("teamMembers");target.innerHTML='<div class="empty">Chargement de votre équipe…</div>';
+ const target=$("teamMembers");
+ target.innerHTML='<div class="empty">Chargement de votre équipe…</div>';
  try{
-  // Lire uniquement les profils rattachés à cet utilisateur, sans scanner toute la collection.
+  // publicProfiles contient le lien de parrainage; users peut contenir l'historique VIP
+  // des anciens membres. On combine les deux sans modifier leurs données.
   const profilesFrom = async (parentIds) => {
-   if(!parentIds.length)return [];
-   const chunks=[];
-   for(let i=0;i<parentIds.length;i+=30){
-    const part=parentIds.slice(i,i+30);
+   const unique=[...new Set(parentIds.filter(Boolean))];
+   if(!unique.length)return [];
+   const found=[];
+   for(let i=0;i<unique.length;i+=30){
+    const part=unique.slice(i,i+30);
     const q=part.length===1
-      ? query(collection(db,"publicProfiles"),where("referredByUid","==",part[0]),limit(30))
-      : query(collection(db,"publicProfiles"),where("referredByUid","in",part),limit(30));
+      ? query(collection(db,"publicProfiles"),where("referredByUid","==",part[0]),limit(1000))
+      : query(collection(db,"publicProfiles"),where("referredByUid","in",part),limit(1000));
     const snap=await getDocs(q);
-    chunks.push(...snap.docs.map(d=>({uid:d.id,...d.data()})));
+    found.push(...snap.docs.map(d=>({uid:d.id,...d.data()})));
    }
-   return chunks;
+   const uniqueProfiles=[...new Map(found.map(p=>[p.uid,p])).values()];
+   return Promise.all(uniqueProfiles.map(async p=>{
+    try{
+     const memberSnap=await getDoc(doc(db,"users",p.uid));
+     if(!memberSnap.exists())return p;
+     const u=memberSnap.data()||{};
+     const purchased=[...(Array.isArray(p.purchasedPlans)?p.purchasedPlans:[]),...(Array.isArray(u.purchasedPlans)?u.purchasedPlans:[])];
+     const active=[...(Array.isArray(p.activePlans)?p.activePlans:[]),...(Array.isArray(u.activePlans)?u.activePlans:[])];
+     return {
+      ...u,...p,uid:p.uid,
+      purchasedPlans:[...new Set(purchased)],
+      activePlans:[...new Set(active)],
+      activePlansData:{...(u.activePlansData||{}),...(p.activePlansData||{})},
+      activePlan:u.activePlan||p.activePlan||null
+     };
+    }catch(readErr){
+     // Raha tsy azo vakina ny users, mbola ampiasaina ny publicProfiles.
+     return p;
+    }
+   }));
   };
   const level1=await profilesFrom([currentUser.uid]);
   const level2=await profilesFrom(level1.map(p=>p.uid));
@@ -603,10 +627,13 @@ async function renderTeam(){
   $("teamL3").textContent=visible[2].people.length;
   const sections=visible.map(group=>group.people.length?`<div class="panel" style="margin:12px 0"><h3>Niveau ${group.level}</h3>${group.people.map(m=>{
    const plans=teamActivePlans(m).map(c=>"VIP"+c.slice(1)).join(" · ");
-   return `<div class="list-item"><div class="item-top"><b>${esc(m.name||"Membre")}</b><span class="status ok">Plan actif</span></div><div class="meta">Plan(s) actif(s) : <b>${esc(plans)}</b><br>ID : ${esc(m.memberId||"—")}</div></div>`;
+   return `<div class="list-item"><div class="item-top"><b>${esc(m.name||"Membre")}</b><span class="status ok">VIP déjà acheté</span></div><div class="meta">Plan(s) acheté(s) : <b>${esc(plans)}</b><br>ID : ${esc(m.memberId||"—")}</div></div>`;
   }).join("")}</div>`:"").join("");
-  target.innerHTML=sections||'<div class="empty">Tsy mbola misy olona manana plan VIP actif ao amin’ny ekipanao.</div>';
- }catch(err){target.innerHTML='<div class="empty">Tsy afaka mampiseho ny ekipa: '+esc(friendlyError(err))+'</div>';console.warn("Équipe Firestore:",err);}
+  target.innerHTML=sections||'<div class="empty">Tsy mbola misy olona ao amin’ny ekipanao efa nividy plan VIP V1 à V6.</div>';
+ }catch(err){
+  target.innerHTML='<div class="empty">Tsy afaka mampiseho ny ekipa: '+esc(friendlyError(err))+'</div>';
+  console.warn("Équipe Firestore:",err);
+ }
 }
 function renderRequestList(type,target){
  const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
