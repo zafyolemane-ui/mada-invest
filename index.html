@@ -156,13 +156,13 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <button class="btn primary full">Déclarer mon dépôt</button></form>
 <div id="depSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de dépôt a été enregistrée et attend la vérification de l’administrateur. Votre solde n’est pas crédité avant validation.</small></div></div></section>
 <section class="page" id="withdraw"><div class="panel"><h3 class="section-title">↑ Retrait</h3><h3>Retirer mon solde disponible</h3><p class="sub">Les demandes sont examinées par l’équipe et soumises à validation de l’administrateur.</p>
-<div class="notice">⏸️ Retraits temporairement en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).<br><b>Après la reprise — calendrier des retraits :</b><div class="withdraw-days"><div class="withdraw-day"><strong>LUNDI</strong><span>VIP 1 · VIP 4</span></div><div class="withdraw-day"><strong>MARDI</strong><span>VIP 2 · VIP 5</span></div><div class="withdraw-day"><strong>MERCREDI</strong><span>VIP 3 · VIP 6</span></div><div class="withdraw-day"><strong>JEUDI</strong><span>VIP 4 · VIP 5</span></div><div class="withdraw-day"><strong>VENDREDI</strong><span>VIP 1 · VIP 2 · VIP 3 · VIP 6</span></div></div><br>Horaires : lundi à vendredi, 09h00–21h00 (heure de Madagascar).<br><b>Minimum : 10 000 Ar · Maximum : 200 000 Ar · Frais : 5 % · Un retrait par jour.</b></div>
+<div class="notice">⏸️ Retraits temporairement en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).<br><b>Après la reprise — calendrier des retraits :</b><div class="withdraw-days"><div class="withdraw-day"><strong>LUNDI</strong><span>VIP 1 · VIP 4</span></div><div class="withdraw-day"><strong>MARDI</strong><span>VIP 2 · VIP 5</span></div><div class="withdraw-day"><strong>MERCREDI</strong><span>VIP 3 · VIP 6</span></div><div class="withdraw-day"><strong>JEUDI</strong><span>VIP 4 · VIP 5</span></div><div class="withdraw-day"><strong>VENDREDI</strong><span>VIP 1 · VIP 2 · VIP 3 · VIP 6</span></div></div><br>Horaires : lundi à vendredi, 09h00–21h00 (heure de Madagascar).<br><b>Minimum : 10 000 Ar · Maximum : 50 000 Ar · Frais : 5 % · Un retrait par jour.</b></div>
 <div class="ref-box" style="margin-bottom:12px">Solde disponible : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Vérification du compte</b></div>
 <div class="pay-card"><div class="payment-label">AIRTEL MONEY</div><div class="pay-number">035 036 0153</div><button class="btn light small" type="button" onclick="copyPayment('0350360153')">Copier</button></div>
 <div class="pay-card"><div class="payment-label">MVola</div><div class="pay-number">034 543 4492</div><button class="btn light small" type="button" onclick="copyPayment('0345434492')">Copier</button></div>
 <div class="pay-card"><div class="payment-label">ORANGE MONEY</div><div class="pay-number">037 670 7495</div><button class="btn light small" type="button" onclick="copyPayment('0376707495')">Copier</button></div>
 <form id="wForm"><div class="field"><label>Moyen de réception</label><select id="wMethod"><option>MVola</option><option>Orange Money</option><option>Airtel Money</option></select></div>
-<div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="200000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais automatiques 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
+<div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="50000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais automatiques 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
 <div class="field"><label>Numéro qui recevra l’argent</label><input id="wNumber" inputmode="tel" required></div>
 <button class="btn primary full">Soumettre ma demande</button></form>
 <div id="withSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de retrait a été enregistrée. Elle reste en attente jusqu’à vérification par l’administrateur.</small></div></div></section>
@@ -397,7 +397,7 @@ function renderHome(){
  const vipWithdraw=withdrawVipDayAllowed();
  const dayNames={Mon:"lundi",Tue:"mardi",Wed:"mercredi",Thu:"jeudi",Fri:"vendredi",Sat:"samedi",Sun:"dimanche"};
  $("withdrawEligibility").textContent=areTasksPaused()?"PAUSE jusqu’au 02/01/2027 à 09h00":(!active?"Choisissez d'abord un plan VIP":(vipWithdraw.allowed?`Autorisé aujourd’hui — ${vipWithdraw.vip}`:`Non autorisé aujourd’hui — VIP requis : ${(vipWithdraw.allowedVips.join(", ")||"aucun")} (VIP le plus élevé : ${vipWithdraw.vip||"aucun"})`));
- $("wAmount").max=Math.min(200000,balance);
+ $("wAmount").max=Math.min(50000,balance);
  $("myActivePlan").textContent=active?activePlanCodes().join(" + "):"Aucun";
 }
 function renderMine(){
@@ -785,7 +785,7 @@ function isWithdrawWindowOpen(){
  return h>=9&&h<21&&withdrawVipDayAllowed().allowed;
 }
 $("wForm").onsubmit=async e=>{
- e.preventDefault();const amount=+$("wAmount").value;if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL)){alert("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");return;}if(!isWithdrawWindowOpen()){const rule=withdrawVipDayAllowed();alert(`Retrait non autorisé aujourd’hui. VIP le plus élevé : ${rule.vip||"aucun"}. VIP autorisés aujourd’hui : ${(rule.allowedVips.join(", ")||"aucun")}. Horaires : 09h00–21h00 (heure de Madagascar).`);return;}if(amount<10000||amount>200000){alert("Le retrait doit être entre 10 000 Ar et 200 000 Ar.");return;}
+ e.preventDefault();const amount=+$("wAmount").value;if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL)){alert("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");return;}if(!isWithdrawWindowOpen()){const rule=withdrawVipDayAllowed();alert(`Retrait non autorisé aujourd’hui. VIP le plus élevé : ${rule.vip||"aucun"}. VIP autorisés aujourd’hui : ${(rule.allowedVips.join(", ")||"aucun")}. Horaires : 09h00–21h00 (heure de Madagascar).`);return;}if(amount<10000||amount>50000){alert("Le retrait doit être entre 10 000 Ar et 50 000 Ar.");return;}
  const btn=e.submitter;if(btn)btn.disabled=true;$("withSuccess").classList.remove("show");
  try{await submitRequest("Retrait",{amount,method:$("wMethod").value,number:$("wNumber").value.trim(),fee:Math.round(amount*0.05),netAmount:amount-Math.round(amount*0.05)});e.target.reset();showSent("withSuccess");}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
