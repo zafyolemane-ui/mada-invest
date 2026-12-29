@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1b31"><meta name="description" content="MADA INVEST — espace membre et gestion des demandes"><title>MADA INVEST</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -113,6 +113,76 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 .notice{background:#fff8df;border-color:#f2df9b;color:#70510a}
 @media(max-width:480px){.wrap{padding-left:10px;padding-right:10px}.panel{padding:12px}.pay-number{font-size:20px}}
 
+
+
+/* MADA INVEST — compatibilité Android / petits écrans
+   Ajustements de mise en page uniquement : aucune fonctionnalité supprimée. */
+html { width:100%; min-width:0; overflow-x:hidden; }
+body { width:100%; min-width:0; overflow-x:hidden; -webkit-text-size-adjust:100%; }
+img, svg, video, canvas { max-width:100%; }
+button, input, select, textarea { max-width:100%; }
+button, .btn, .nav button { min-height:40px; touch-action:manipulation; }
+.auth-wrap { min-height:100vh; min-height:100dvh; }
+.auth-card { min-width:0; }
+.head-row { min-width:0; gap:8px; flex-wrap:wrap; }
+.head-brand { min-width:0; }
+.head-brand > span, .head-brand b { overflow-wrap:anywhere; }
+.wrap { width:100%; min-width:0; }
+.panel, .stat, .plan, .task-card, .list-item { min-width:0; }
+.stats, .team-grid, .metrics, .spin-prize-groups { min-width:0; }
+.stats > *, .team-grid > *, .metrics > *, .spin-prize-groups > * { min-width:0; }
+.stat strong, .metric b, .payment-number, .pay-number { overflow-wrap:anywhere; }
+.plan-top, .task-head, .item-top { min-width:0; }
+.plan-title, .task-info { min-width:0; overflow-wrap:anywhere; }
+.nav { padding-bottom:env(safe-area-inset-bottom, 0px); }
+.nav-inner { width:100%; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+.nav button { flex:0 0 auto; }
+.plan-list { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.vip-table { max-width:none; }
+.chat-box, .history-tabs { -webkit-overflow-scrolling:touch; }
+.chat-compose { min-width:0; }
+.chat-compose input { width:1%; }
+@media (max-width:600px) {
+  .auth-wrap { padding:14px 10px; }
+  .auth-card { width:100%; max-width:460px; padding:19px; border-radius:20px; }
+  .entry-hero { margin:-19px -19px 18px; padding:21px 18px 19px; }
+  .entry-brand { font-size:clamp(16px, 5vw, 21px); gap:8px; }
+  .entry-brand .logo { width:68px; height:54px; }
+  .entry-hero h1 { font-size:clamp(20px, 6vw, 25px); }
+  header { padding:10px 11px; }
+  .head-brand { font-size:clamp(15px, 4.5vw, 19px); gap:7px; }
+  .head-brand .logo { width:48px; height:38px; }
+  .pill { padding:7px 8px; font-size:11px; }
+  .wrap { margin:11px auto; padding:0 10px calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .welcome { padding:15px; }
+  .welcome h2 { font-size:19px; }
+  .stat, .panel, .plan { padding:11px; }
+  .stat strong { font-size:clamp(15px, 4.5vw, 19px); }
+  .panel h3 { overflow-wrap:anywhere; }
+  .team-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .team-stat b { font-size:clamp(15px, 4.5vw, 20px); }
+  .metrics { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .spin-wheel { width:min(250px, 78vw); height:min(250px, 78vw); }
+  .actions { gap:6px; }
+  .actions button, .actions .btn { flex:1 1 auto; }
+  input, select, textarea { min-width:0; }
+}
+@media (max-width:360px) {
+  .auth-card { padding:15px; }
+  .entry-hero { margin:-15px -15px 16px; padding:18px 15px; }
+  .wrap { padding-left:8px; padding-right:8px; }
+  .stats { gap:6px; }
+  .stat, .panel { padding:9px; }
+  .team-grid { gap:4px; }
+  .team-stat { padding:8px 2px; }
+  .nav-inner { grid-template-columns:repeat(9, minmax(54px, 1fr)); }
+  .nav button { min-width:54px; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .auth-wrap { min-height:100vh; align-items:start; }
+  .auth-card { margin:12px auto; }
+}
+
 </style>
 </head>
 <body>
@@ -156,20 +226,20 @@ header{background:linear-gradient(110deg,#052719,#0b583b)}
 <button class="btn primary full">Déclarer mon dépôt</button></form>
 <div id="depSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de dépôt a été enregistrée et attend la vérification de l’administrateur. Votre solde n’est pas crédité avant validation.</small></div></div></section>
 <section class="page" id="withdraw"><div class="panel"><h3 class="section-title">↑ Retrait</h3><h3>Retirer mon solde disponible</h3><p class="sub">Les demandes sont examinées par l’équipe et soumises à validation de l’administrateur.</p>
-<div class="notice">⏸️ Retraits temporairement en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).<br><b>Après la reprise — calendrier des retraits :</b><div class="withdraw-days"><div class="withdraw-day"><strong>LUNDI</strong><span>VIP 1 · VIP 4</span></div><div class="withdraw-day"><strong>MARDI</strong><span>VIP 2 · VIP 5</span></div><div class="withdraw-day"><strong>MERCREDI</strong><span>VIP 3 · VIP 6</span></div><div class="withdraw-day"><strong>JEUDI</strong><span>VIP 4 · VIP 5</span></div><div class="withdraw-day"><strong>VENDREDI</strong><span>VIP 1 · VIP 2 · VIP 3 · VIP 6</span></div></div><br>Horaires : lundi à vendredi, 09h00–21h00 (heure de Madagascar).<br><b>Minimum : 10 000 Ar · Maximum : 50 000 Ar · Frais : 5 % · Un retrait par jour.</b></div>
+<div class="notice">⏸️ Retraits temporairement en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).<br><b>Après la reprise — calendrier des retraits :</b><div class="withdraw-days"><div class="withdraw-day"><strong>LUNDI</strong><span>VIP 1 · VIP 4 · VIP 7</span></div><div class="withdraw-day"><strong>MARDI</strong><span>VIP 2 · VIP 5 · VIP 8</span></div><div class="withdraw-day"><strong>MERCREDI</strong><span>VIP 3 · VIP 6 · VIP 9</span></div><div class="withdraw-day"><strong>JEUDI</strong><span>VIP 4 · VIP 5 · VIP 10</span></div><div class="withdraw-day"><strong>VENDREDI</strong><span>VIP 1 · VIP 2 · VIP 3 · VIP 6</span></div></div><br>Horaires : lundi à vendredi, 09h00–21h00 (heure de Madagascar).<br><b>Minimum : 10 000 Ar · Maximum : 100 000 Ar · Frais : 5 % · Un retrait par jour.</b></div>
 <div class="ref-box" style="margin-bottom:12px">Solde disponible : <b id="withdrawBalance">0 Ar</b><br>Statut : <b id="withdrawEligibility">Vérification du compte</b></div>
 <div class="pay-card"><div class="payment-label">AIRTEL MONEY</div><div class="pay-number">035 036 0153</div><button class="btn light small" type="button" onclick="copyPayment('0350360153')">Copier</button></div>
 <div class="pay-card"><div class="payment-label">MVola</div><div class="pay-number">034 543 4492</div><button class="btn light small" type="button" onclick="copyPayment('0345434492')">Copier</button></div>
 <div class="pay-card"><div class="payment-label">ORANGE MONEY</div><div class="pay-number">037 670 7495</div><button class="btn light small" type="button" onclick="copyPayment('0376707495')">Copier</button></div>
 <form id="wForm"><div class="field"><label>Moyen de réception</label><select id="wMethod"><option>MVola</option><option>Orange Money</option><option>Airtel Money</option></select></div>
-<div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="50000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais automatiques 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
+<div class="field"><label>Montant demandé (Ar)</label><input id="wAmount" type="number" min="10000" max="100000" required></div><div class="fee-preview" id="withdrawFeePreview">Frais automatiques 5 % : 0 Ar<br>Montant net estimé : 0 Ar</div>
 <div class="field"><label>Numéro qui recevra l’argent</label><input id="wNumber" inputmode="tel" required></div>
 <button class="btn primary full">Soumettre ma demande</button></form>
 <div id="withSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de retrait a été enregistrée. Elle reste en attente jusqu’à vérification par l’administrateur.</small></div></div></section>
 <section class="page" id="profile"><div class="panel"><h3>Mon profil MADA INVEST</h3><div class="ref-box" style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#0a5438,#d7b85a);display:grid;place-items:center;color:#fff;font-size:24px">🌳</div><div><b id="profileNameDisplay">Membre</b><div class="sub">Espace membre officiel</div><b id="profilePlanDisplay">Aucun plan VIP</b></div></div><div class="meta">Identifiant : <b id="profileMemberId">—</b><br>E-mail : <b id="profileEmailDisplay">—</b><br>Solde disponible : <b id="profileBalanceDisplay">0 Ar</b></div><form id="profileForm"><div class="field"><label>Nom complet</label><input id="profileNameInput" required maxlength="80"></div><div class="field"><label>Téléphone</label><input id="profilePhoneInput" required maxlength="20"></div><button class="btn primary full" type="submit">Enregistrer mes informations</button></form></div></section>
 <section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Tâche terminée">Tâches</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
-<section class="page" id="spin"><div class="panel"><h3>🎡 MADA SPIN VIP</h3><p class="sub">Réservé aux membres ayant déjà acheté au moins un plan VIP. Ouverture chaque vendredi de 18h00 à 18h30 (heure de Madagascar), un seul tour par vendredi.</p><div id="spinGate" class="notice">Vérification de votre plan VIP…</div><div class="spin-wheel" id="spinWheel"><b>SPIN</b></div><div class="spin-prizes" id="spinPrizes"><h4>🎁 LOTS À GAGNER</h4><div class="spin-prize-groups"><div class="spin-prize-group"><b>VIP V1 – V3</b><span>🙏 Merci</span><span>500 Ar</span><span>1 000 Ar</span><span>5 000 Ar</span></div><div class="spin-prize-group"><b>VIP V4 – V6</b><span>🙏 Merci</span><span>1 000 Ar</span><span>3 000 Ar</span><span>5 000 Ar</span><span>10 000 Ar</span></div></div><small>Les lots applicables dépendent du VIP le plus élevé déjà acheté.</small></div><button class="btn primary full" id="spinButton" type="button">🎡 ROULER</button><div id="spinResult" class="notice" style="margin-top:12px;text-align:center">Bonne chance !</div></div></section>
-<section class="page" id="chat"><div class="panel"><h3>💬 Discussion commune VIP</h3><p class="sub">Discussion commune réservée aux membres ayant déjà acheté au moins un plan VIP V1 à V6, même si le plan a expiré. Pas de messages privés · 15 derniers messages affichés automatiquement.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" id="chatSendBtn" type="submit">Envoyer</button></form><div id="chatStatus" class="sub" role="status" aria-live="polite" style="margin-top:8px"></div></div></div></section>
+<section class="page" id="spin"><div class="panel"><h3>🎡 MADA SPIN VIP</h3><p class="sub">Réservé aux membres ayant déjà acheté au moins un plan VIP. Ouverture chaque vendredi de 18h00 à 18h30 (heure de Madagascar), un seul tour par vendredi.</p><div id="spinGate" class="notice">Vérification de votre plan VIP…</div><div class="spin-wheel" id="spinWheel"><b>SPIN</b></div><div class="spin-prizes" id="spinPrizes"><h4>🎁 LOTS À GAGNER</h4><div class="spin-prize-groups"><div class="spin-prize-group"><b>VIP V1 – V3</b><span>🙏 Merci</span><span>500 Ar</span><span>1 000 Ar</span><span>5 000 Ar</span></div><div class="spin-prize-group"><b>VIP V4 – V10</b><span>🙏 Merci</span><span>1 000 Ar</span><span>3 000 Ar</span><span>5 000 Ar</span><span>10 000 Ar</span></div></div><small>Les lots applicables dépendent du VIP le plus élevé déjà acheté.</small></div><button class="btn primary full" id="spinButton" type="button">🎡 ROULER</button><div id="spinResult" class="notice" style="margin-top:12px;text-align:center">Bonne chance !</div></div></section>
+<section class="page" id="chat"><div class="panel"><h3>💬 Discussion commune VIP</h3><p class="sub">Discussion commune réservée aux membres ayant déjà acheté au moins un plan VIP V1 à V10, même si le plan a expiré. Pas de messages privés · 15 derniers messages affichés automatiquement.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" id="chatSendBtn" type="submit">Envoyer</button></form><div id="chatStatus" class="sub" role="status" aria-live="polite" style="margin-top:8px"></div></div></div></section>
 <section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Points bonus d’équipe (non retirables)</b><br>Niveau 1 : 10 % de points<br>Niveau 2 : 2 % de points<br>Niveau 3 : 1 % de points<br><small>Ces points sont distincts du Solde disponible. Ils ne sont pas convertibles en argent et ne peuvent pas faire l’objet d’une demande de retrait.</small></div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
 <div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
@@ -218,9 +288,10 @@ const taskWatchState = Object.create(null);
 const fmt = n => Number(n||0).toLocaleString("fr-FR")+" Ar";
 const plans = [
 ["V1","5 000",100,400,64000],["V2","30 000",600,2400,384000],["V3","60 000",1200,4800,768000],["V4","120 000",2400,9600,1536000],
-["V5","250 000",5000,20000,3200000],["V6","450 000",9000,36000,5760000]
+["V5","250 000",5000,20000,3200000],["V6","450 000",9000,36000,5760000],["V7","650 000",13000,52000,8320000],
+["V8","850 000",17000,68000,10880000],["V9","1 000 000",20000,80000,12800000],["V10","2 000 000",40000,160000,25600000]
 ];
-$("planList").innerHTML = `<div class="vip-heading"><b>👑 NOS 6 PLANS VIP MADA INVEST</b><small>Gain par tâche · Gain par jour · Durée : 160 jours</small></div><table class="vip-table"><thead><tr><th>PLAN</th><th>💰 PRIX</th><th>🎁 GAIN / TÂCHE</th><th>📈 GAIN / JOUR</th><th>📅 DURÉE</th></tr></thead><tbody>${plans.map(p=>`<tr><td>${p[0]}<button class="choose-btn" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir</button></td><td>${p[1]} Ar</td><td>${fmt(p[2])}</td><td>${fmt(p[3])}<small style="display:block;margin-top:4px;color:#075d2b;font-weight:900">Total : ${fmt(p[4])}</small></td><td class="duration">160 jours</td></tr>`).join("")}</tbody></table><div class="vip-foot">⏱️ <strong>4 tâches par jour</strong> · Durée <strong>160 jours</strong> · Minimum retrait <strong>10 000 Ar</strong></div>`;
+$("planList").innerHTML = `<div class="vip-heading"><b>👑 NOS 10 PLANS VIP MADA INVEST</b><small>Gain par tâche · Gain par jour · Durée : 160 jours</small></div><table class="vip-table"><thead><tr><th>PLAN</th><th>💰 PRIX</th><th>🎁 GAIN / TÂCHE</th><th>📈 GAIN / JOUR</th><th>📅 DURÉE</th></tr></thead><tbody>${plans.map(p=>`<tr><td>${p[0]}<button class="choose-btn" onclick="selectPlan('${p[0]}','${p[1]}')">Choisir</button></td><td>${p[1]} Ar</td><td>${fmt(p[2])}</td><td>${fmt(p[3])}<small style="display:block;margin-top:4px;color:#075d2b;font-weight:900">Total : ${fmt(p[4])}</small></td><td class="duration">160 jours</td></tr>`).join("")}</tbody></table><div class="vip-foot">⏱️ <strong>4 tâches par jour</strong> · Durée <strong>160 jours</strong> · Minimum retrait <strong>10 000 Ar</strong></div>`;
 
 function showError(id, message){ const el=$(id); el.textContent=message; el.style.display="block"; }
 let toastTimer=null;
@@ -397,7 +468,7 @@ function renderHome(){
  const vipWithdraw=withdrawVipDayAllowed();
  const dayNames={Mon:"lundi",Tue:"mardi",Wed:"mercredi",Thu:"jeudi",Fri:"vendredi",Sat:"samedi",Sun:"dimanche"};
  $("withdrawEligibility").textContent=areTasksPaused()?"PAUSE jusqu’au 02/01/2027 à 09h00":(!active?"Choisissez d'abord un plan VIP":(vipWithdraw.allowed?`Autorisé aujourd’hui — ${vipWithdraw.vip}`:`Non autorisé aujourd’hui — VIP requis : ${(vipWithdraw.allowedVips.join(", ")||"aucun")} (VIP le plus élevé : ${vipWithdraw.vip||"aucun"})`));
- $("wAmount").max=Math.min(50000,balance);
+ $("wAmount").max=Math.min(100000,balance);
  $("myActivePlan").textContent=active?activePlanCodes().join(" + "):"Aucun";
 }
 function renderMine(){
@@ -433,15 +504,15 @@ function todayMadagascarKey(date=new Date()){
  const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`;
 }
 function activePlanCodes(data=profileData){
- const codes=Array.isArray(data.activePlans)?data.activePlans.filter(c=>/^V[1-6]$/.test(c)):[];
- if(!codes.length&&data.activePlan?.status==="Actif"&&/^V[1-6]$/.test(data.activePlan.code))codes.push(data.activePlan.code);
+ const codes=Array.isArray(data.activePlans)?data.activePlans.filter(c=>/^V(?:[1-9]|10)$/.test(c)):[];
+ if(!codes.length&&data.activePlan?.status==="Actif"&&/^V(?:[1-9]|10)$/.test(data.activePlan.code))codes.push(data.activePlan.code);
  return [...new Set(codes)];
 }
 // Droit Spin/Chat : tout membre ayant déjà acheté au moins un plan VIP.
 // La preuve est conservée même si le plan n'est plus actif.
 function purchasedPlanCodes(data=profileData){
  const found=[];
- const add=value=>{if(typeof value==="string"&&/^V[1-6]$/.test(value))found.push(value);};
+ const add=value=>{if(typeof value==="string"&&/^V(?:[1-9]|10)$/.test(value))found.push(value);};
  (Array.isArray(data.purchasedPlans)?data.purchasedPlans:[]).forEach(item=>add(typeof item==="string"?item:item?.code));
  Object.keys(data.activePlansData||{}).forEach(add);
  activePlanCodes(data).forEach(add);
@@ -454,8 +525,8 @@ function purchasedPlanCodes(data=profileData){
 function hasEverPurchasedVip(data=profileData){return purchasedPlanCodes(data).length>0;}
 function highestPurchasedVip(data=profileData){const codes=purchasedPlanCodes(data);return codes.sort((a,b)=>Number(b.slice(1))-Number(a.slice(1)))[0]||null;}
 const WITHDRAW_VIP_DAYS={
- Mon:["V1","V4"],Tue:["V2","V5"],Wed:["V3","V6"],
- Thu:["V4","V5"],Fri:["V1","V2","V3","V6"]
+ Mon:["V1","V4","V7"],Tue:["V2","V5","V8"],Wed:["V3","V6","V9"],
+ Thu:["V4","V5","V10"],Fri:["V1","V2","V3","V6"]
 };
 function highestActiveVip(data=profileData){
  const codes=activePlanCodes(data);
@@ -494,7 +565,7 @@ function renderDailyTasks(){
   $("taskProgress").textContent="Tâches temporairement en pause jusqu’au 2 janvier 2027.";
   return;
  }
- const codes=activePlanCodes(),rates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000};
+ const codes=activePlanCodes(),rates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000,V7:13000,V8:17000,V9:20000,V10:40000};
  const totalTasks=codes.length*4,totalDone=codes.reduce((n,c)=>n+tasksDoneToday(c).length,0);
  const totalDaily=codes.reduce((n,c)=>n+(rates[c]||0)*4,0);
  $("taskDailyGain").textContent=codes.length?fmt(totalDaily):"—";
@@ -522,14 +593,14 @@ async function submitTaskCredit(taskId, button){
  if(!currentUser||isAdmin)return;
  button.disabled=true;button.textContent="Validation en cours…";
  try{
-  const match=/^(V[1-6])_(task0[1-4])$/.exec(taskId);
+  const match=/^(V(?:[1-9]|10))_(task0[1-4])$/.exec(taskId);
   if(!match)throw new Error("Tâche invalide.");
   const planCode=match[1],baseTaskId=match[2],userRef=doc(db,"users",currentUser.uid),day=todayMadagascarKey(),completedAt=new Date().toISOString();
   const credited=await runTransaction(db,async tx=>{
    const snap=await tx.get(userRef);if(!snap.exists())throw new Error("Profil membre introuvable.");
    const u=snap.data(),codes=activePlanCodes(u);
    if(!codes.includes(planCode))throw new Error("Ce plan VIP n’est pas actif.");
-   const rates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000},rate=rates[planCode]||0;
+   const rates={V1:100,V2:600,V3:1200,V4:2400,V5:5000,V6:9000,V7:13000,V8:17000,V9:20000,V10:40000},rate=rates[planCode]||0;
    const allStates={...(u.planTaskStates||{})};let state=allStates[planCode]||{date:"",done:[],times:{}};
    if(!allStates[planCode]&&u.activePlan?.code===planCode)state={date:u.simulationTasksDate||"",done:u.simulationTasksDone||[],times:u.simulationTaskCompletedAt||{}};
    const done=state.date===day&&Array.isArray(state.done)?state.done:[];
@@ -558,7 +629,7 @@ document.addEventListener("click",e=>{
  if(areTasksPaused()){if(start){e.preventDefault();notify("Les tâches reprendront le 2 janvier 2027.","error");}return;}
  if(!start)return;
  if(!currentUser||isAdmin)return;
- const legacyId=start.dataset.task,id=start.dataset.taskStart||legacyId,match=/^(V[1-6])_(task0[1-4])$/.exec(id);
+ const legacyId=start.dataset.task,id=start.dataset.taskStart||legacyId,match=/^(V(?:[1-9]|10))_(task0[1-4])$/.exec(id);
  if(!match||!activePlanCodes().includes(match[1])||tasksDoneToday(match[1]).includes(match[2])||tasksDoneToday(match[1]).length>=4||start.disabled)return;
  if(legacyId){submitTaskCredit(id,start);return;}
  start.disabled=true;taskWatchState[id]=Date.now()+5000;
@@ -758,7 +829,7 @@ async function selectPlan(code,priceText){
    const activatedAt=new Date().toISOString();
    const nextCodes=[...legacy,code],plansData={...(u.activePlansData||{}),[code]:{code,price,activatedAt,status:"Actif"}};
    const nextActivePlan={code,price,activatedAt,status:"Actif"};
-   const purchasedPlans=[...new Set([...(Array.isArray(u.purchasedPlans)?u.purchasedPlans:[]).map(x=>typeof x==="string"?x:x?.code).filter(x=>/^V[1-6]$/.test(x)),...legacy,code])];
+   const purchasedPlans=[...new Set([...(Array.isArray(u.purchasedPlans)?u.purchasedPlans:[]).map(x=>typeof x==="string"?x:x?.code).filter(x=>/^V(?:[1-9]|10)$/.test(x)),...legacy,code])];
    tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:nextActivePlan,purchasedPlans,planActivatedAt:serverTimestamp()});
    tx.set(pubRef,{uid:currentUser.uid,memberId:u.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name:u.name||currentUser.displayName||"Membre",...(u.referredByUid?{referredByUid:u.referredByUid}:{}),activePlans:nextCodes,purchasedPlans,activePlan:nextActivePlan},{merge:true});
   });
@@ -785,7 +856,7 @@ function isWithdrawWindowOpen(){
  return h>=9&&h<21&&withdrawVipDayAllowed().allowed;
 }
 $("wForm").onsubmit=async e=>{
- e.preventDefault();const amount=+$("wAmount").value;if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL)){alert("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");return;}if(!isWithdrawWindowOpen()){const rule=withdrawVipDayAllowed();alert(`Retrait non autorisé aujourd’hui. VIP le plus élevé : ${rule.vip||"aucun"}. VIP autorisés aujourd’hui : ${(rule.allowedVips.join(", ")||"aucun")}. Horaires : 09h00–21h00 (heure de Madagascar).`);return;}if(amount<10000||amount>50000){alert("Le retrait doit être entre 10 000 Ar et 50 000 Ar.");return;}
+ e.preventDefault();const amount=+$("wAmount").value;if(Date.now()<Date.parse(TASKS_PAUSE_UNTIL)){alert("Retraits en pause jusqu’au 2 janvier 2027 à 09h00 (heure de Madagascar).");return;}if(!isWithdrawWindowOpen()){const rule=withdrawVipDayAllowed();alert(`Retrait non autorisé aujourd’hui. VIP le plus élevé : ${rule.vip||"aucun"}. VIP autorisés aujourd’hui : ${(rule.allowedVips.join(", ")||"aucun")}. Horaires : 09h00–21h00 (heure de Madagascar).`);return;}if(amount<10000||amount>100000){alert("Le retrait doit être entre 10 000 Ar et 100 000 Ar.");return;}
  const btn=e.submitter;if(btn)btn.disabled=true;$("withSuccess").classList.remove("show");
  try{await submitRequest("Retrait",{amount,method:$("wMethod").value,number:$("wNumber").value.trim(),fee:Math.round(amount*0.05),netAmount:amount-Math.round(amount*0.05)});e.target.reset();showSent("withSuccess");}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
@@ -837,7 +908,7 @@ function renderSpinGate(){
 function renderChatGate(){
  const gate=$("chatGate"),area=$("chatArea"),nav=$("chatNav");if(!gate||!area)return;
  const eligible=hasEverPurchasedVip();nav?.classList.toggle("hidden",!eligible);document.getElementById("homeChatBtn")?.classList.toggle("hidden",!eligible);gate.classList.toggle("hidden",eligible);area.classList.toggle("hidden",!eligible);
- gate.textContent=eligible?"":"Accès refusé : seuls les membres ayant déjà acheté au moins un plan VIP V1 à V6 peuvent participer au Chat.";
+ gate.textContent=eligible?"":"Accès refusé : seuls les membres ayant déjà acheté au moins un plan VIP V1 à V10 peuvent participer au Chat.";
  if(eligible&&currentUser&&!isAdmin&&!stopChatMessages)startChatMessages();
  if(!eligible&&stopChatMessages){stopChatMessages();stopChatMessages=null;$("chatMessages").innerHTML="";}
 }
