@@ -240,7 +240,7 @@ button, .btn, .nav button { min-height:40px; touch-action:manipulation; }
 <section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Tâche terminée">Tâches</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
 <section class="page" id="spin"><div class="panel"><h3>🎡 MADA SPIN VIP</h3><p class="sub">Réservé aux membres ayant déjà acheté au moins un plan VIP. Ouverture chaque vendredi de 18h00 à 18h30 (heure de Madagascar), un seul tour par vendredi.</p><div id="spinGate" class="notice">Vérification de votre plan VIP…</div><div class="spin-wheel" id="spinWheel"><b>SPIN</b></div><div class="spin-prizes" id="spinPrizes"><h4>🎁 LOTS À GAGNER</h4><div class="spin-prize-groups"><div class="spin-prize-group"><b>VIP V1 – V3</b><span>🙏 Merci</span><span>500 Ar</span><span>1 000 Ar</span><span>5 000 Ar</span></div><div class="spin-prize-group"><b>VIP V4 – V10</b><span>🙏 Merci</span><span>1 000 Ar</span><span>3 000 Ar</span><span>5 000 Ar</span><span>10 000 Ar</span></div></div><small>Les lots applicables dépendent du VIP le plus élevé déjà acheté.</small></div><button class="btn primary full" id="spinButton" type="button">🎡 ROULER</button><div id="spinResult" class="notice" style="margin-top:12px;text-align:center">Bonne chance !</div></div></section>
 <section class="page" id="chat"><div class="panel"><h3>💬 Discussion commune VIP</h3><p class="sub">Discussion commune réservée aux membres ayant déjà acheté au moins un plan VIP V1 à V10, même si le plan a expiré. Pas de messages privés · 15 derniers messages affichés automatiquement.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" id="chatSendBtn" type="submit">Envoyer</button></form><div id="chatStatus" class="sub" role="status" aria-live="polite" style="margin-top:8px"></div></div></div></section>
-<section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Points bonus d’équipe (non retirables)</b><br>Niveau 1 : 10 % de points<br>Niveau 2 : 2 % de points<br>Niveau 3 : 1 % de points<br><small>Ces points sont distincts du Solde disponible. Ils ne sont pas convertibles en argent et ne peuvent pas faire l’objet d’une demande de retrait.</small></div><div id="teamMembers"></div></div></section>
+<section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Bonus automatique d’équipe</b><br>Niveau 1 : 10 % du prix VIP acheté<br>Niveau 2 : 2 % du prix VIP acheté<br>Niveau 3 : 1 % du prix VIP acheté<br><small>Le bonus est ajouté au Solde disponible après chaque achat VIP confirmé. Un même achat ne peut générer le bonus qu’une seule fois.</small></div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
 <div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
 <div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
@@ -815,25 +815,36 @@ async function selectPlan(code,priceText){
  const price=Number(String(priceText).replace(/[^0-9]/g,""));if(!Number.isFinite(price)||price<=0){notify("Prix du plan invalide. Réessayez.","error");return;}
  const currentCodes=activePlanCodes();if(currentCodes.includes(code)){notify("Vous possédez déjà "+code+".","error");return;}
  if(!confirm("Voulez-vous ajouter "+code+" à vos plans actifs pour "+fmt(price)+" ? Les plans déjà actifs seront conservés. Le prix sera déduit une seule fois de votre solde."))return;
+ const purchaseId=Date.now().toString()+"_"+code;
  try{
   await runTransaction(db,async tx=>{
    const ref=doc(db,"users",currentUser.uid),pubRef=doc(db,"publicProfiles",currentUser.uid);
-   const snap=await tx.get(ref),pubSnap=await tx.get(pubRef);if(!snap.exists())throw new Error("Profil membre introuvable.");
+   const snap=await tx.get(ref);await tx.get(pubRef);if(!snap.exists())throw new Error("Profil membre introuvable.");
    const u=snap.data(),balance=Math.max(0,Number(u.balance||0)),credits=Math.max(0,Number(u.simulationCredits||0));
    const codes=Array.isArray(u.activePlans)?u.activePlans.slice():[];
    const legacy=u.activePlan?.status==="Actif"&&u.activePlan.code&&!codes.includes(u.activePlan.code)?[...codes,u.activePlan.code]:codes;
    if(legacy.includes(code))throw new Error("Vous possédez déjà ce plan VIP.");
    if(balance+credits<price)throw new Error("Solde insuffisant. Effectuez un dépôt et attendez sa validation.");
    const useCredits=Math.min(credits,price),remaining=price-useCredits,ledger=Array.isArray(u.ledger)?u.ledger.slice(-99):[];
-   ledger.push({type:"Activation plan",amount:-price,direction:"debit",note:"Achat d’un plan VIP supplémentaire",plan:code,createdAt:new Date().toISOString()});
-   const activatedAt=new Date().toISOString();
-   const nextCodes=[...legacy,code],plansData={...(u.activePlansData||{}),[code]:{code,price,activatedAt,status:"Actif"}};
-   const nextActivePlan={code,price,activatedAt,status:"Actif"};
+   ledger.push({type:"Activation plan",amount:-price,direction:"debit",note:"Achat d’un plan VIP supplémentaire",plan:code,purchaseId,createdAt:new Date().toISOString()});
+   const activatedAt=purchaseId;
+   const nextCodes=[...legacy,code],plansData={...(u.activePlansData||{}),[code]:{code,price,activatedAt,status:"Actif",purchaseId}};
+   const nextActivePlan={code,price,activatedAt,status:"Actif",purchaseId};
    const purchasedPlans=[...new Set([...(Array.isArray(u.purchasedPlans)?u.purchasedPlans:[]).map(x=>typeof x==="string"?x:x?.code).filter(x=>/^V(?:[1-9]|10)$/.test(x)),...legacy,code])];
    tx.update(ref,{balance:Math.max(0,balance-remaining),simulationCredits:credits-useCredits,ledger,activePlans:nextCodes,activePlansData:plansData,activePlan:nextActivePlan,purchasedPlans,planActivatedAt:serverTimestamp()});
    tx.set(pubRef,{uid:currentUser.uid,memberId:u.memberId||("MADA-"+currentUser.uid.slice(0,8).toUpperCase()),name:u.name||currentUser.displayName||"Membre",...(u.referredByUid?{referredByUid:u.referredByUid}:{}),activePlans:nextCodes,purchasedPlans,activePlan:nextActivePlan},{merge:true});
   });
-  notify("Plan "+code+" ajouté. Vos anciens VIP restent actifs.","success");go("home");
+  try{
+   const token=await currentUser.getIdToken(true);
+   const response=await fetch("/api/credit-referral",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({planCode:code,purchaseId})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.ok)throw new Error(result.error||"Bonus non crédité par le serveur.");
+   notify("Plan "+code+" ajouté. Bonus équipe crédité automatiquement.","success");
+  }catch(bonusError){
+   console.error("Referral bonus:",bonusError);
+   notify("Plan "+code+" acheté. Attention : bonus équipe non confirmé, contactez l’administrateur.","error");
+  }
+  go("home");
  }catch(err){notify(friendlyError(err),"error");}
 }
 function showSent(id){const box=$(id);box.classList.add("show");box.scrollIntoView({behavior:"smooth",block:"nearest"});}
