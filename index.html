@@ -11,7 +11,7 @@
 <meta name="version" content="MADA-2026-12-07-MULTI-VIP-TASKS">
 <!-- MADA INVEST build: 2026-11-28; Admin UID corrected -->
 <style>
-:root{--navy:#073b2a;--teal:#15966b;--blue:#176b4b;--bg:#f4f8f4;--ink:#173329;--muted:#718078;--line:#dce8df}
+:root{--navy:#073b2a;--teal:#15966b;--blue:#176b4b;--bg:#f3f8f4;--ink:#173329;--muted:#718078;--line:#dce8df;--gold:#d6b34d}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
 .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px 16px;background:radial-gradient(circle at 15% 10%,#4dd6b0 0,transparent 32%),radial-gradient(circle at 90% 90%,#4b78e8 0,transparent 34%),linear-gradient(145deg,#07172c,#123b56 58%,#0a263d)}
@@ -183,6 +183,19 @@ button, .btn, .nav button { min-height:40px; touch-action:manipulation; }
   .auth-card { margin:12px auto; }
 }
 
+
+/* MADA INVEST — finition vert émeraude et or */
+.welcome{background:linear-gradient(120deg,#075239,#0d7650)!important}
+header{background:linear-gradient(105deg,#062b1c,#0b6541)!important}
+.nav button.active{color:#08724b!important}
+.panel,.stat,.ref-box{border-color:#dce8df}
+.section-title{color:#08724b!important}
+.actions button[onclick="go('deposit')"],.actions button[onclick="go('withdraw')"]{background:linear-gradient(110deg,#0b6541,#15966b)!important;border-color:#08724b!important}
+.profile-head{display:flex;align-items:center;gap:14px}
+.profile-avatar-wrap{width:76px;height:76px;flex:0 0 76px;border-radius:20px;background:linear-gradient(135deg,#075239,#d6b34d);display:grid;place-items:center;overflow:hidden;color:#fff;font-size:30px;border:2px solid #d6b34d}
+.profile-avatar{width:100%;height:100%;object-fit:cover}
+.profile-head-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.profile-photo-btn{display:inline-block;margin-top:4px;padding:8px 10px;font-size:11px}
 </style>
 </head>
 <body>
@@ -237,7 +250,7 @@ button, .btn, .nav button { min-height:40px; touch-action:manipulation; }
 <div class="field"><label>Numéro qui recevra l’argent</label><input id="wNumber" inputmode="tel" required></div>
 <button class="btn primary full">Soumettre ma demande</button></form>
 <div id="withSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de retrait a été enregistrée. Elle reste en attente jusqu’à vérification par l’administrateur.</small></div></div></section>
-<section class="page" id="profile"><div class="panel"><h3>Mon profil MADA INVEST</h3><div class="ref-box" style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#0a5438,#d7b85a);display:grid;place-items:center;color:#fff;font-size:24px">🌳</div><div><b id="profileNameDisplay">Membre</b><div class="sub">Espace membre officiel</div><b id="profilePlanDisplay">Aucun plan VIP</b></div></div><div class="meta">Identifiant : <b id="profileMemberId">—</b><br>E-mail : <b id="profileEmailDisplay">—</b><br>Solde disponible : <b id="profileBalanceDisplay">0 Ar</b></div><form id="profileForm"><div class="field"><label>Nom complet</label><input id="profileNameInput" required maxlength="80"></div><div class="field"><label>Téléphone</label><input id="profilePhoneInput" required maxlength="20"></div><button class="btn primary full" type="submit">Enregistrer mes informations</button></form></div></section>
+<section class="page" id="profile"><div class="panel"><h3>Mon profil MADA INVEST</h3><div class="ref-box profile-head"><div class="profile-avatar-wrap"><img id="profileAvatar" alt="Photo de profil" class="profile-avatar hidden"><span id="profileAvatarFallback">🌳</span></div><div class="profile-head-info"><b id="profileNameDisplay">Membre</b><div class="sub">Espace membre officiel</div><b id="profilePlanDisplay">Aucun plan VIP</b><label class="btn light profile-photo-btn" for="profilePhotoInput">📷 Changer ma photo</label><input id="profilePhotoInput" type="file" accept="image/*" class="hidden"></div></div><div class="meta">Identifiant : <b id="profileMemberId">—</b><br>E-mail : <b id="profileEmailDisplay">—</b><br>Solde disponible : <b id="profileBalanceDisplay">0 Ar</b></div><form id="profileForm"><div class="field"><label>Nom complet</label><input id="profileNameInput" required maxlength="80"></div><div class="field"><label>Téléphone</label><input id="profilePhoneInput" required maxlength="20"></div><button class="btn primary full" type="submit">Enregistrer mes informations</button></form></div></section>
 <section class="page" id="history"><div class="panel"><h3>Historique</h3><div class="history-tabs" id="historyTabs"><button class="active" data-history-filter="all">Tout</button><button data-history-filter="Dépôt">Dépôts</button><button data-history-filter="Retrait">Retraits</button><button data-history-filter="Tâche terminée">Tâches</button><button data-history-filter="Gains">Gains et bonus</button><button type="button" onclick="go('team')">Équipe</button></div><div id="myHistory"></div></div></section>
 <section class="page" id="spin"><div class="panel"><h3>🎡 MADA SPIN VIP</h3><p class="sub">Réservé aux membres ayant déjà acheté au moins un plan VIP. Ouverture chaque vendredi de 18h00 à 18h30 (heure de Madagascar), un seul tour par vendredi.</p><div id="spinGate" class="notice">Vérification de votre plan VIP…</div><div class="spin-wheel" id="spinWheel"><b>SPIN</b></div><div class="spin-prizes" id="spinPrizes"><h4>🎁 LOTS À GAGNER</h4><div class="spin-prize-groups"><div class="spin-prize-group"><b>VIP V1 – V3</b><span>🙏 Merci</span><span>500 Ar</span><span>1 000 Ar</span><span>5 000 Ar</span></div><div class="spin-prize-group"><b>VIP V4 – V10</b><span>🙏 Merci</span><span>1 000 Ar</span><span>3 000 Ar</span><span>5 000 Ar</span><span>10 000 Ar</span></div></div><small>Les lots applicables dépendent du VIP le plus élevé déjà acheté.</small></div><button class="btn primary full" id="spinButton" type="button">🎡 ROULER</button><div id="spinResult" class="notice" style="margin-top:12px;text-align:center">Bonne chance !</div></div></section>
 <section class="page" id="chat"><div class="panel"><h3>💬 Discussion commune VIP</h3><p class="sub">Discussion commune réservée aux membres ayant déjà acheté au moins un plan VIP V1 à V10, même si le plan a expiré. Pas de messages privés · 15 derniers messages affichés automatiquement.</p><div id="chatGate" class="notice">Vérification de votre plan VIP…</div><div id="chatArea" class="hidden"><div class="chat-box" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off" required><button class="btn primary" id="chatSendBtn" type="submit">Envoyer</button></form><div id="chatStatus" class="sub" role="status" aria-live="polite" style="margin-top:8px"></div></div></div></section>
@@ -453,6 +466,8 @@ function renderHome(){
  renderDailyTasks();
  if($("profileNameDisplay")){
   $("profileNameDisplay").textContent=profileData.name||currentUser?.displayName||"Membre";
+  const avatar=$("profileAvatar"),fallback=$("profileAvatarFallback");
+  if(avatar&&fallback){if(profileData.profileImage){avatar.src=profileData.profileImage;avatar.classList.remove("hidden");fallback.classList.add("hidden");}else{avatar.removeAttribute("src");avatar.classList.add("hidden");fallback.classList.remove("hidden");}}
   $("profilePlanDisplay").textContent=activePlanCodes().length?"Plans "+activePlanCodes().join(" + "):"Aucun plan VIP";
   $("profileMemberId").textContent=profileData.memberId||"—";
   $("profileEmailDisplay").textContent=currentUser?.email||"—";
@@ -897,6 +912,19 @@ async function copyText(value,label){
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}else{const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();if(!document.execCommand("copy"))throw new Error("copy failed");t.remove();}alert(label+" copié.");}
  catch(_){prompt("Copiez ce texte :",value);}
 }
+
+$("profilePhotoInput").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;if(!currentUser||isAdmin){notify("Connectez-vous comme membre pour modifier la photo.","error");return;}
+ if(!file.type.startsWith("image/")){notify("Veuillez choisir une image.","error");e.target.value="";return;}
+ try{
+  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+  const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=dataUrl;});
+  const canvas=document.createElement("canvas"),max=420,scale=Math.min(1,max/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+  canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL("image/jpeg",0.78);
+  if(compressed.length>850000){throw new Error("Image trop volumineuse après compression. Choisissez une autre photo.");}
+  await updateDoc(doc(db,"users",currentUser.uid),{profileImage:compressed});profileData.profileImage=compressed;renderHome();notify("Photo de profil enregistrée.","success");
+ }catch(err){notify(friendlyError(err),"error");}finally{e.target.value="";}
+});
 
 $("profileForm").onsubmit=async e=>{
  e.preventDefault();if(!currentUser||isAdmin)return;
