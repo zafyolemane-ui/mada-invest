@@ -1,54 +1,53 @@
-const crypto = require("crypto");
+const crypto = require('crypto');
 
-const PROJECT_ID = "mada-invest";
-const ADMIN_UID = "RX9Qq7W8eaa3CA4ztjByzPEcBR43";
-
+const PROJECT_ID = 'mada-invest';
+const ADMIN_UID = 'RX9Qq7W8eaa3CA4ztjByzPEcBR43';
 const API_KEY = process.env.FIREBASE_API_KEY;
 const SERVICE_ACCOUNT_RAW = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 
 function b64url(value) {
-  return Buffer.from(value).toString("base64url");
+  return Buffer.from(value).toString('base64url');
 }
 
 async function getGoogleAccessToken() {
   if (!SERVICE_ACCOUNT_RAW) {
-    throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON manquant.");
+    throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON manquant dans Vercel.');
   }
 
   const sa = JSON.parse(SERVICE_ACCOUNT_RAW);
   const now = Math.floor(Date.now() / 1000);
 
   const header = b64url(JSON.stringify({
-    alg: "RS256",
-    typ: "JWT"
+    alg: 'RS256',
+    typ: 'JWT'
   }));
 
-  const payload = b64url(JSON.stringify({
+  const claim = b64url(JSON.stringify({
     iss: sa.client_email,
-    scope: "https://www.googleapis.com/auth/cloud-platform",
-    aud: "https://oauth2.googleapis.com/token",
+    scope: 'https://www.googleapis.com/auth/cloud-platform',
+    aud: 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600
   }));
 
-  const unsigned = `${header}.${payload}`;
+  const unsigned = `${header}.${claim}`;
 
-  const signer = crypto.createSign("RSA-SHA256");
-  signer.update(unsigned);
-  signer.end();
+  const signature = crypto
+    .createSign('RSA-SHA256')
+    .update(unsigned)
+    .sign(sa.private_key, 'base64url');
 
-  const signature = signer.sign(sa.private_key, "base64url");
   const assertion = `${unsigned}.${signature}`;
 
   const response = await fetch(
-    "https://oauth2.googleapis.com/token",
+    'https://oauth2.googleapis.com/token',
     {
-      method: "POST",
+      method: 'POST',
       headers: {
-        "Content-Type": "application/x-www-form-urlencoded"
+        'Content-Type': 'application/x-www-form-urlencoded'
       },
       body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
         assertion
       })
     }
@@ -57,126 +56,151 @@ async function getGoogleAccessToken() {
   const data = await response.json();
 
   if (!response.ok || !data.access_token) {
-    throw new Error("Tsy nahazo Google access token.");
+    throw new Error(
+      data.error_description || data.error ||
+      'Google access token failed.'
+    );
   }
 
   return data.access_token;
 }
 
-async function verifyAdmin(idToken) {
+async function verifyAdmin(req) {
+  const auth = req.headers.authorization || '';
+  const idToken = auth.startsWith('Bearer ')
+    ? auth.slice(7)
+    : '';
+
+  if (!idToken) {
+    throw new Error('Connexion administrateur requise.');
+  }
+
+  if (!API_KEY) {
+    throw new Error('FIREBASE_API_KEY manquant dans Vercel.');
+  }
+
   const response = await fetch(
     `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${API_KEY}`,
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify({ idToken })
     }
   );
 
   const data = await response.json();
 
-  if (!response.ok || !data.users || !data.users.length) {
-    return false;
+  if (!response.ok || !data.users || !data.users[0]) {
+    throw new Error('Session invalide. Reconnectez-vous.');
   }
 
-  return data.users[0].localId === ADMIN_UID;
+  if (data.users[0].localId !== ADMIN_UID) {
+    throw new Error('Action réservée à l’administrateur.');
+  }
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "POST") {
+  if (req.method !== 'POST') {
     return res.status(405).json({
-      success: false,
-      message: "Méthode non autorisée."
+      ok: false,
+      error: 'Méthode non autorisée.'
     });
   }
 
   try {
-    if (!API_KEY || !SERVICE_ACCOUNT_RAW) {
-      return res.status(500).json({
-        success: false,
-        message: "Configuration Firebase manquante."
-      });
-    }
-
-    const authHeader = req.headers.authorization || "";
-    const idToken = authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : "";
-
-    if (!idToken) {
-      return res.status(401).json({
-        success: false,
-        message: "Connexion Admin requise."
-      });
-    }
-
-    const isAdmin = await verifyAdmin(idToken);
-
-    if (!isAdmin) {
-      return res.status(403).json({
-        success: false,
-        message: "Accès réservé à l'Admin."
-      });
-    }
+    await verifyAdmin(req);
 
     const { uid, action } = req.body || {};
 
     if (
-      typeof uid !== "string" ||
-      !uid.trim() ||
+      typeof uid !== 'string' ||
+      !uid ||
       uid === ADMIN_UID
     ) {
       return res.status(400).json({
-        success: false,
-        message: "UID membre invalide."
+        ok: false,
+        error: 'UID membre invalide.'
       });
     }
 
-    if (!["block", "unblock"].includes(action)) {
+    if (action !== 'block' && action !== 'unblock') {
       return res.status(400).json({
-        success: false,
-        message: "Action invalide."
+        ok: false,
+        error: 'Action invalide.'
       });
     }
 
     const accessToken = await getGoogleAccessToken();
 
-    const response = await fetch(
+    const authResponse = await fetch(
       `https://identitytoolkit.googleapis.com/v1/projects/${PROJECT_ID}/accounts:update`,
       {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Authorization": `Bearer ${accessToken}`,
-          "Content-Type": "application/json"
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           localId: uid,
-          disable: action === "block"
+          disable: action === 'block'
         })
       }
     );
 
-    const result = await response.json();
+    const authData = await authResponse.json();
 
-    if (!response.ok) {
-      return res.status(400).json({
-        success: false,
-        message: result.error?.message || "Tsy nahomby ny fanovana."
+    if (!authResponse.ok) {
+      throw new Error(
+        authData.error?.message ||
+        'Firebase Auth tsy nanaiky ny fanovana.'
+      );
+    }
+
+    const status = action === 'block'
+      ? 'BLOQUE'
+      : 'ACTIF';
+
+    const firestoreUrl =
+      `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(uid)}?updateMask.fieldPaths=accessStatus`;
+
+    const dbResponse = await fetch(firestoreUrl, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        fields: {
+          accessStatus: {
+            stringValue: status
+          }
+        }
+      })
+    });
+
+    const dbData = await dbResponse.json().catch(() => ({}));
+
+    if (!dbResponse.ok) {
+      return res.status(502).json({
+        ok: false,
+        error:
+          'Niova ny fidirana Firebase Auth, saingy tsy voatahiry ny sata ao amin’ny profil Firestore. Jereo ny permission an’ny service account. ' +
+          (dbData.error?.message || '')
       });
     }
 
     return res.status(200).json({
-      success: true,
-      status: action === "block" ? "BLOQUE" : "ACTIF",
-      message: action === "block"
-        ? "Kaonty voasakana."
-        : "Kaonty navela hiditra indray."
+      ok: true,
+      uid,
+      accessStatus: status
     });
 
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Erreur serveur."
+    return res.status(400).json({
+      ok: false,
+      error: error.message || 'Erreur serveur.'
     });
   }
 };
