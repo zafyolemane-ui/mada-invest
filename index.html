@@ -254,7 +254,7 @@ header{background:linear-gradient(105deg,#062b1c,#0b6541)!important}
 <section class="page" id="team"><div class="panel"><h3>Mon équipe</h3><p class="sub">Personnes inscrites avec votre lien personnel, puis niveaux indirects.</p><div class="ref-box" style="margin:12px 0"><b>Lien personnel d’inscription</b><div id="myInviteLinkTeam" style="overflow-wrap:anywhere;margin:8px 0">Chargement…</div><button class="btn primary small" type="button" onclick="copyInvite()">Copier mon lien</button></div><div class="team-grid"><div class="team-stat"><b id="teamL1">0</b><small>Niveau 1</small></div><div class="team-stat"><b id="teamL2">0</b><small>Niveau 2</small></div><div class="team-stat"><b id="teamL3">0</b><small>Niveau 3</small></div></div><div class="notice"><b>Bonus automatique d’équipe</b><br>Niveau 1 : 10 % du prix VIP acheté<br>Niveau 2 : 2 % du prix VIP acheté<br>Niveau 3 : 1 % du prix VIP acheté<br><small>Le bonus est ajouté au Solde disponible après chaque achat VIP confirmé. Un même achat ne peut générer le bonus qu’une seule fois.</small></div><div id="teamMembers"></div></div></section>
 <section class="page" id="admin"><div class="welcome"><h2>ADMIN PANEL</h2><p>Gestion des demandes dépôt et retrait</p></div>
 <div class="stats"><div class="stat"><small>Membres enregistrés</small><strong id="nMembers">0</strong></div><div class="stat"><small>Dépôts en attente</small><strong id="nDep">0</strong></div><div class="stat"><small>Retraits en attente</small><strong id="nWith">0</strong></div><div class="stat"><small>Total demandes</small><strong id="nAll">0</strong></div></div>
-<div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
+<div class="panel"><h3>Demandes de retrait</h3><div id="withList"></div></div><div class="panel"><h3>Demandes de dépôt</h3><p class="sub">Le bouton VALIDER crédite le solde interne après vérification indépendante de la transaction reçue. Ne validez jamais un dépôt sans preuve de paiement réelle.</p><button class="btn light small" type="button" data-action="sync-legacy">Synchroniser les anciennes demandes déjà validées</button><div id="depList"></div></div><div class="panel"><h3>Historique complet des demandes</h3><p class="sub">Dépôts et retraits de tous les membres, quel que soit leur statut.</p><div id="adminHistory"></div></div><div class="panel"><h3>Membres enregistrés</h3><div id="memberList"></div></div></section>
 </main>
 <nav class="nav"><div class="nav-inner" id="memberNav"><button class="active" data-page="home"><span>⌂</span>Accueil</button><button data-page="tasks"><span>✓</span>Tâches</button><button data-page="deposit"><span>↓</span>Dépôt</button><button data-page="withdraw"><span>↑</span>Retrait</button><button data-page="plans"><span>↗</span>Plans</button><button data-page="history"><span>☷</span>Historique</button><button data-page="team"><span>👥</span>Équipe</button><button data-page="spin" id="spinNav" class="hidden"><span>🎡</span>Spin</button><button data-page="chat" id="chatNav" class="hidden"><span>💬</span>Chat VIP</button><button data-page="profile"><span>♙</span>Profil</button><button id="memberOut"><span>⇥</span>Sortir</button></div>
 <div class="nav-inner hidden" id="adminNav" style="grid-template-columns:repeat(3,1fr)"><button class="active" data-page="admin"><span>▦</span>Admin</button><button data-page="history"><span>☷</span>Historique</button><button id="adminOut"><span>⇥</span>Sortir</button></div></nav></div>
@@ -399,7 +399,8 @@ $("resetPassBtn").onclick=async()=>{
 };
 function friendlyError(err){
  const code=err?.code||"";
- if(code==="auth/email-already-in-use")return "E-mail déjà utilisé.";
+ if(code==="auth/user-disabled")return "Ce compte MADA INVEST est bloqué par l’administrateur. Contactez l’administration.";
+ if(code==="auth/email-already-in-use")return "E-mail déjà utilisé. Un compte existant avec cette adresse ne peut pas être recréé.";
  if(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found")return "E-mail ou mot de passe incorrect.";
  if(code==="auth/weak-password")return "Le mot de passe doit contenir au moins 6 caractères.";
  if(code==="permission-denied")return "Accès refusé par les règles Firestore. Vérifiez les règles de sécurité.";
@@ -708,7 +709,11 @@ function renderAdmin(){
 }
 function renderMembers(members){
  $("nMembers").textContent=members.length;
- $("memberList").innerHTML=members.length?members.map(m=>`<div class="list-item"><b>${esc(m.name)}</b><div class="meta>ID membre : ${esc(m.memberId||("MADA-"+String(m.uid||m.id||"").slice(0,8).toUpperCase()))}<br>${esc(m.phone)}<br>${esc(m.email)}</div></div>`).join(""):'<div class="empty">Aucun membre.</div>';
+ $("memberList").innerHTML=members.length?members.map(m=>{
+  const uid=m.uid||m.id||"";
+  const blocked=m.accessStatus==="BLOQUE";
+  return `<div class="list-item"><div class="item-top"><b>${esc(m.name||"Membre")}</b><span class="status ${blocked?"no":"ok"}">${blocked?"BLOQUÉ":"ACTIF"}</span></div><div class="meta">ID membre : ${esc(m.memberId||("MADA-"+String(uid).slice(0,8).toUpperCase()))}<br>${esc(m.phone||"")}<br>${esc(m.email||"")}</div><div class="actions"><button class="btn ${blocked?"primary":"danger"} small" data-action="${blocked?"unblock-member":"block-member"}" data-uid="${esc(uid)}">${blocked?"DÉBLOQUER":"BLOQUER"}</button></div></div>`;
+ }).join(""):'<div class="empty">Aucun membre.</div>';
 }
 async function reviewRequest(requestId, status){
  await runTransaction(db,async tx=>{
@@ -775,12 +780,23 @@ async function syncLegacyDeposits(){
  }
  notify(count?count+" ancienne(s) demande(s) synchronisée(s). Vérifiez les justificatifs.":"Aucune ancienne demande à synchroniser.","success");
 }
+async function setMemberAccess(uid,action){
+ if(!uid)throw new Error("UID membre absent.");
+ const token=await currentUser.getIdToken(true);
+ const response=await fetch("/api/member-access",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({uid,action})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.ok)throw new Error(result.error||"La modification du compte a échoué.");
+ notify(action==="block"?"Compte membre bloqué.":"Compte membre débloqué.","success");
+}
 document.addEventListener("click",async e=>{
  const b=e.target.closest("button[data-action]");if(!b)return;
  if(!isAdmin||currentUser?.uid!==ADMIN_UID){alert("Action réservée à l'administrateur.");return;}
  b.disabled=true;
  try{
   if(b.dataset.action==="sync-legacy")await syncLegacyDeposits();
+  else if(b.dataset.action==="block-member"||b.dataset.action==="unblock-member"){
+   await setMemberAccess(b.dataset.uid,b.dataset.action==="block-member"?"block":"unblock");
+  }
   else{
    const status=b.dataset.action==="approve"?"Validé":"Refusé";
    await reviewRequest(b.dataset.id,status);
