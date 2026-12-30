@@ -223,6 +223,7 @@ button, .btn, .nav button { min-height:40px; touch-action:manipulation; }
 <div class="field"><label>Montant (Ar, minimum 5 000 Ar)</label><input id="dAmount" type="number" min="5000" step="1" required></div>
 <div class="field"><label>Votre numéro expéditeur</label><input id="dSender" inputmode="tel" placeholder="Numéro depuis lequel vous avez envoyé l’argent" required></div>
 <div class="field"><label>Référence de la transaction</label><input id="dReference" placeholder="Référence indiquée sur le reçu" required></div>
+<div class="field"><label>Capture du reçu / preuve de paiement</label><input id="dProofFile" type="file" accept="image/*" capture="environment" required style="padding:12px;background:#fff;border:1px solid #d8e0dc;border-radius:12px;width:100%;box-sizing:border-box"><small class="sub">Makà sary ny reçu na fidio ao amin’ny galerie, dia ampidiro eto.</small><img id="dProofPreview" alt="Aperçu de la preuve de paiement" style="display:none;max-width:100%;max-height:220px;object-fit:contain;margin-top:10px;border-radius:12px;border:1px solid #d8e0dc"></div>
 <button class="btn primary full">Déclarer mon dépôt</button></form>
 <div id="depSuccess" class="success-message" role="status">✓ Envoyé avec succès !<small>Votre demande de dépôt a été enregistrée et attend la vérification de l’administrateur. Votre solde n’est pas crédité avant validation.</small></div></div></section>
 <section class="page" id="withdraw"><div class="panel"><h3 class="section-title">↑ Retrait</h3><h3>Retirer mon solde disponible</h3><p class="sub">Les demandes sont examinées par l’équipe et soumises à validation de l’administrateur.</p>
@@ -681,7 +682,7 @@ function renderRequestList(type,target){
  const items=allRequests.filter(r=>r.type===type).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
  $(target).innerHTML=items.length?items.map(r=>{
   const d=r.details||{};
-  const extra=type==="Dépôt"?`Référence transaction : ${esc(d.reference||"—")}<br>Numéro expéditeur : ${esc(d.senderNumber||"—")}<br><b>Crédit de simulation : validation Admin.</b>`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}`;
+  const extra=type==="Dépôt"?`Référence transaction : ${esc(d.reference||"—")}<br>Numéro expéditeur : ${esc(d.senderNumber||"—")}${d.proofImage?`<br><b>Preuve de paiement :</b><br><a href="${esc(d.proofImage)}" target="_blank" rel="noopener"><img src="${esc(d.proofImage)}" alt="Capture du reçu" style="display:block;max-width:100%;max-height:220px;object-fit:contain;margin-top:8px;border:1px solid #d8e0dc;border-radius:10px"></a>`:"<br><b>Preuve de paiement non jointe.</b>"}<br><b>Crédit interne : validation Admin après vérification.</b>`:`Numéro réception : ${esc(d.number)}<br>Bénéficiaire : ${esc(d.beneficiary)}`;
   return `<div class="list-item"><div class="item-top"><b>${esc(r.memberName)} — ${fmt(d.amount)}</b><span class="status ${statusClass(r.status)}">${esc(r.status||"En attente")}</span></div><div class="meta">Téléphone : ${esc(r.phone)}<br>E-mail : ${esc(r.email)}<br>Moyen : ${esc(d.method)}<br>${extra}${type==="Retrait"?`<br>Frais 5 % : ${fmt(d.fee||0)}<br>Net estimé : ${fmt(d.netAmount??(Number(d.amount||0)-Number(d.fee||0)))}`:""}<br>Date : ${esc(r.date)}<br>ID : ${esc(r.id)}</div>${r.status==="En attente"?`<div class="actions"><button class="btn primary small" data-action="approve" data-id="${esc(r.id)}">VALIDER</button><button class="btn danger small" data-action="reject" data-id="${esc(r.id)}">REFUSER</button></div>`:""}</div>`;
  }).join(""):'<div class="empty">Aucune demande.</div>';
 }
@@ -849,11 +850,31 @@ async function selectPlan(code,priceText){
 }
 function showSent(id){const box=$(id);box.classList.add("show");box.scrollIntoView({behavior:"smooth",block:"nearest"});}
 window.copyPayment=value=>copyText(value,"Numéro");
+window.depositProofImage="";
+$("dProofFile").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0],preview=$("dProofPreview");
+ window.depositProofImage="";preview.removeAttribute("src");preview.style.display="none";
+ if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Veuillez choisir une image du reçu.");e.target.value="";return;}
+ try{
+  const dataUrl=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onerror=()=>reject(new Error("Lecture de l’image impossible."));
+   reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error("Image illisible."));img.onload=()=>{
+    const max=1100,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",0.62));
+   };img.src=reader.result;};reader.readAsDataURL(file);
+  });
+  if(dataUrl.length>850000)throw new Error("Sary mbola lehibe loatra. Maka capture mazava kokoa na ahena ny habeny.");
+  window.depositProofImage=dataUrl;preview.src=dataUrl;preview.style.display="block";
+ }catch(err){alert(err.message||"Tsy afaka mamaky ilay sary.");e.target.value="";}
+});
 $("depForm").onsubmit=async e=>{
  e.preventDefault();const amount=+$("dAmount").value;
  if(amount<5000){alert("Le dépôt minimum est de 5 000 Ar.");return;}
  const btn=e.submitter;if(btn)btn.disabled=true;$("depSuccess").classList.remove("show");
- try{await submitRequest("Dépôt",{amount,method:$("dMethod").value,senderNumber:$("dSender").value.trim(),reference:$("dReference").value.trim()});e.target.reset();showSent("depSuccess");}
+ if(!window.depositProofImage){alert("Veuillez joindre la capture du reçu de paiement.");return;}
+ try{await submitRequest("Dépôt",{amount,method:$("dMethod").value,senderNumber:$("dSender").value.trim(),reference:$("dReference").value.trim(),proofImage:window.depositProofImage});e.target.reset();window.depositProofImage="";$("dProofPreview").removeAttribute("src");$("dProofPreview").style.display="none";showSent("depSuccess");}
  catch(err){alert(friendlyError(err));}finally{if(btn)btn.disabled=false;}
 };
 $("wAmount").addEventListener("input",()=>{
