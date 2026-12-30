@@ -725,8 +725,30 @@ function renderAdmin(){
 }
 function renderMembers(members){
  $("nMembers").textContent=members.length;
- $("memberList").innerHTML=members.length?members.map(m=>`<div class="list-item"><b>${esc(m.name)}</b><div class="meta>ID membre : ${esc(m.memberId||("MADA-"+String(m.uid||m.id||"").slice(0,8).toUpperCase()))}<br>${esc(m.phone)}<br>${esc(m.email)}</div></div>`).join(""):'<div class="empty">Aucun membre.</div>';
+ $("memberList").innerHTML=members.length?members.map(m=>{
+  const uid=m.uid||m.id||"", blocked=String(m.accessStatus||"ACTIF").toUpperCase()==="BLOQUE";
+  return `<div class="list-item"><div class="item-top"><b>${esc(m.name||"Membre")}</b><span class="status ${blocked?"bad":"ok"}">${blocked?"Bloqué":"Actif"}</span></div><div class="meta">ID membre : ${esc(m.memberId||("MADA-"+String(uid).slice(0,8).toUpperCase()))}<br>${esc(m.phone||"")}<br>${esc(m.email||"")}</div><div class="actions"><button class="btn ${blocked?"primary":"danger"} small" data-member-access="${blocked?"unblock":"block"}" data-uid="${esc(uid)}">${blocked?"DÉBLOQUER":"BLOQUER"}</button></div></div>`;
+ }).join(""):'<div class="empty">Aucun membre.</div>';
 }
+async function changeMemberAccess(uid,action){
+ if(!isAdmin||currentUser?.uid!==ADMIN_UID)throw new Error("Action réservée à l’administrateur.");
+ if(!uid||uid===ADMIN_UID)throw new Error("Membre invalide.");
+ const token=await currentUser.getIdToken(true);
+ const response=await fetch("/api/member-access",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({uid,action})});
+ let result={};try{result=await response.json();}catch(_){ }
+ if(!response.ok||!result.ok)throw new Error(result.error||result.message||"Échec de la modification de l’accès membre.");
+ notify(action==="block"?"Compte membre bloqué.":"Compte membre débloqué.","success");
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-member-access]");if(!b)return;
+ if(!isAdmin||currentUser?.uid!==ADMIN_UID){alert("Action réservée à l’administrateur.");return;}
+ const action=b.dataset.memberAccess,uid=b.dataset.uid;
+ if(!confirm(action==="block"?"Voulez-vous vraiment bloquer ce membre ?":"Voulez-vous vraiment débloquer ce membre ?"))return;
+ b.disabled=true;
+ try{await changeMemberAccess(uid,action);}
+ catch(err){notify("Opération impossible : "+friendlyError(err),"error");}
+ finally{b.disabled=false;}
+});
 async function reviewRequest(requestId, status){
  await runTransaction(db,async tx=>{
   const reqRef=doc(db,"requests",requestId), reqSnap=await tx.get(reqRef);
